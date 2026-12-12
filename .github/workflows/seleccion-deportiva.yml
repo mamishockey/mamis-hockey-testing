@@ -1,0 +1,75 @@
+name: Música deportiva Mamis
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/seleccion-deportiva.yml']
+permissions:
+  contents: write
+concurrency: mamis-musica-testing
+jobs:
+  musica:
+    if: github.repository == 'mamishockey/mamis-hockey-testing' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar herramientas de audio
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fluidsynth timgm6mb-soundfont
+      - name: Preparar pistas y créditos
+        shell: python
+        run: |
+          from pathlib import Path
+          import base64, gzip, json, subprocess, urllib.parse, os
+          folder = Path('musica')
+          folder.mkdir(exist_ok=True)
+          tracks = []
+          def validate(path):
+              subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(path),'-map','0:a:0','-f','null','-'],check=True)
+
+          Path('/tmp/arreglo.mid').write_bytes(gzip.decompress(base64.b64decode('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')))
+          subprocess.run(['fluidsynth','-ni','-F','/tmp/arreglo.wav','-r','44100','/usr/share/sounds/sf2/TimGM6mb.sf2','/tmp/arreglo.mid'],check=True)
+          subprocess.run(['ffmpeg','-v','error','-y','-i','/tmp/arreglo.wav','-af','silenceremove=stop_periods=1:stop_duration=1:stop_threshold=-65dB,loudnorm=I=-15:TP=-1.5:LRA=8','-ar','44100','-b:a','160k','musica/tercer-tiempo.mp3'],check=True)
+          validate(folder/'tercer-tiempo.mp3')
+          tracks.append({"id": "tercer-tiempo", "nombre": "Tercer tiempo", "genero": "Fiestera", "estilo": "Cumbia", "autor": "Música original para Mamis Hockey", "credito": "Tercer tiempo · Instrumental original para Mamis Hockey"})
+          tracks[-1]['original'] = True
+
+          Path('/tmp/arreglo.mid').write_bytes(gzip.decompress(base64.b64decode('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')))
+          subprocess.run(['fluidsynth','-ni','-F','/tmp/arreglo.wav','-r','44100','/usr/share/sounds/sf2/TimGM6mb.sf2','/tmp/arreglo.mid'],check=True)
+          subprocess.run(['ffmpeg','-v','error','-y','-i','/tmp/arreglo.wav','-af','silenceremove=stop_periods=1:stop_duration=1:stop_threshold=-65dB,loudnorm=I=-15:TP=-1.5:LRA=8','-ar','44100','-b:a','160k','musica/vuelta-olimpica.mp3'],check=True)
+          validate(folder/'vuelta-olimpica.mp3')
+          tracks.append({"id": "vuelta-olimpica", "nombre": "Vuelta olímpica", "genero": "Fiestera", "estilo": "Cuarteto", "autor": "Música original para Mamis Hockey", "credito": "Vuelta olímpica · Instrumental original para Mamis Hockey"})
+          tracks[-1]['original'] = True
+
+          Path('/tmp/arreglo.mid').write_bytes(gzip.decompress(base64.b64decode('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')))
+          subprocess.run(['fluidsynth','-ni','-F','/tmp/arreglo.wav','-r','44100','/usr/share/sounds/sf2/TimGM6mb.sf2','/tmp/arreglo.mid'],check=True)
+          subprocess.run(['ffmpeg','-v','error','-y','-i','/tmp/arreglo.wav','-af','silenceremove=stop_periods=1:stop_duration=1:stop_threshold=-65dB,loudnorm=I=-15:TP=-1.5:LRA=8','-ar','44100','-b:a','160k','musica/pase-filtrado.mp3'],check=True)
+          validate(folder/'pase-filtrado.mp3')
+          tracks.append({"id": "pase-filtrado", "nombre": "Pase filtrado", "genero": "Latina", "estilo": "Reggaetón", "autor": "Música original para Mamis Hockey", "credito": "Pase filtrado · Instrumental original para Mamis Hockey"})
+          tracks[-1]['original'] = True
+
+          for title,category,style in [('Welcome to the Show', 'Motivacional', 'Rock de estadio'), ('Kick Shock', 'Fiestera', 'Electrónica bailable'), ('Hall of the Mountain King', 'Furor', 'Clásica · Grieg'), ('Impact Prelude', 'Épica', 'Cinemática'), ('Volatile Reaction', 'Furor', 'Acción orquestal')]:
+              slug = title.lower().replace(' ','-')
+              url = 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/'+urllib.parse.quote(title+'.mp3')
+              dest = folder/(slug+'.mp3')
+              if not dest.exists():
+                  tmp = Path('/tmp/descarga.mp3')
+                  subprocess.run(['curl','-fsSL','--retry','3','--max-time','90','--proto','=https',url,'-o',str(tmp)],check=True)
+                  validate(tmp)
+                  dest.write_bytes(tmp.read_bytes())
+              else:
+                  validate(dest)
+              credit = title+' — Kevin MacLeod (https://incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · Adaptación para video'
+              tracks.append(dict(id=slug,nombre=title,genero=category,estilo=style,autor='Kevin MacLeod',credito=credit,fuente=url))
+          (folder/'seleccion-v72.json').write_text(json.dumps(tracks,ensure_ascii=False,indent=2))
+          (folder/'CREDITOS-SELECCION.txt').write_text('\n'.join(t['credito']+(' · '+t['fuente'] if 'fuente' in t else '') for t in tracks)+'\n')
+          print('Pistas nuevas validadas:',len(tracks))
+
+      - name: Guardar selección en testing
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add musica/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Incorporar selección deportiva a testing'
+          git pull --rebase origin main
+          git push origin HEAD:main
