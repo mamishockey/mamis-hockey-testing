@@ -7816,12 +7816,17 @@ function mhUpdate(){const b=$('mhFloat'), c=$('mhCountdown');if(!b||!c)return;$(
   let detail='<b>Próxima fecha</b><span> A confirmar</span>';
   let short='A confirmar';
   if(f){
-    const timed=/^\d{1,2}:\d{2}$/.test(f.hora||'');const target=new Date(f.dia+'T'+(timed?f.hora.padStart(5,'0'):'00:00')+':00-03:00');const now=mhState.date?new Date(mhState.date+'T00:00:00-03:00'):new Date();const sec=Math.max(0,Math.floor((target-now)/1000));
+    const timed=/^\d{1,2}:\d{2}$/.test(f.hora||'');
+    const target=new Date(f.dia+'T'+(timed?f.hora.padStart(5,'0'):'00:00')+':00-03:00');
+    const real=new Date();
+    const horaArgentina=new Date(real.getTime()-3*3600000).toISOString().slice(11,23);
+    const now=mhState.date?new Date(mhState.date+'T'+horaArgentina+'-03:00'):real;
+    const sec=Math.max(0,Math.ceil((target-now)/1000));
     const days=Math.floor(sec/86400);
     const celda=(n,u)=>'<div class="mh-unit"><strong>'+String(n).padStart(2,'0')+'</strong><small>'+u+'</small></div>';
-    const valores=celda(days,days===1?'día':'días')+(timed?celda(Math.floor(sec/3600)%24,'h')+celda(Math.floor(sec/60)%60,'min'):'');
+    const valores=!timed && sec===0?'<b>Hoy</b>':celda(days,days===1?'día':'días')+celda(Math.floor(sec/3600)%24,'h')+celda(Math.floor(sec/60)%60,'min')+celda(sec%60,'seg');
     const fecha=esc(f.dia.split('-').reverse().slice(0,2).join('/'));
-    detail='<div class="mh-date"><b>Próxima fecha</b><small>'+fecha+' · '+(timed?esc(f.hora)+' h':'Horario a confirmar')+'</small></div><div class="mh-digits">'+valores+'</div>';
+    detail='<div class="mh-date"><b>'+(timed?'Próxima fecha':'Día de la próxima fecha')+'</b><small>'+fecha+' · '+(timed?esc(f.hora)+' h':'Horario a confirmar')+'</small></div><div class="mh-digits">'+valores+'</div>';
     short=days ? days+(days===1?' día':' días') : f.dia===mhDate()?'Hoy':'Menos de 1 día';
   }
   for(const id of ['mhCountdown','mhCountDetail']){
