@@ -1,43 +1,73 @@
 name: Biblioteca Musical Hockey
 
 on:
+
   workflow_dispatch:
+
   push:
+
     paths:
+
       - '.github/workflows/music-library.yml'
 
 permissions:
+
   contents: write
 
 jobs:
+
   descargar-musica:
+
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+
+    timeout-minutes: 15
 
     steps:
+
       - uses: actions/checkout@v4
 
-      - name: Descargar canciones
+      - name: Instalar FFmpeg
+
         run: |
+
+          sudo apt-get update
+
+          sudo apt-get install -y ffmpeg
+
+      - name: Descargar canciones
+
+        run: |
+
           set -e
+
           mkdir -p musica
 
           BASE="https://incompetech.com/music/royalty-free/mp3-royaltyfree"
 
           curl -fL --retry 2 "$BASE/Boogie%20Party.mp3" -o musica/boogie-party.mp3
+
           curl -fL --retry 2 "$BASE/Cool%20Rock.mp3" -o musica/cool-rock.mp3
 
           for f in musica/boogie-party.mp3 musica/cool-rock.mp3; do
+
             ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 "$f" | grep -qx mp3
+
           done
 
           printf '%s\n' "Boogie Party - Kevin MacLeod" "Cool Rock - Kevin MacLeod" "Fuente: https://incompetech.com" "Licencia: https://creativecommons.org/licenses/by/4.0/" > musica/CREDITOS.txt
 
       - name: Guardar biblioteca
+
         run: |
+
           git config user.name "github-actions[bot]"
+
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add musica/
+
           if git diff --cached --quiet; then exit 0; fi
+
           git commit -m "Agregar biblioteca musical"
+
           git push
