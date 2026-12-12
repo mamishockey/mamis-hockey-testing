@@ -945,6 +945,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 #mhCountDialog::backdrop{background:#15152580}
 #mhCountDetail span{display:block;margin:8px 0 16px;font-size:20px;font-weight:700}
 </style>
+<style>.otalbum{margin:8px 0;border:1px solid var(--line);border-radius:12px;padding:10px}.otalbum summary{cursor:pointer;font-weight:700}.otalbum[open] summary{margin-bottom:10px}.otalbum summary small{color:var(--muted)}</style>
 </head>
 <body>
 <svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none"><defs><filter id="tinta-escudo-octubre" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.1529 0.4275 0.6667 0.8745 1.0000 1.0000"/><feFuncG type="table" tableValues="0.0314 0.0667 0.1569 0.4118 0.8549 1.0000"/><feFuncB type="table" tableValues="0.1137 0.2392 0.3647 0.6078 0.9137 1.0000"/></feComponentTransfer></filter></defs></svg>
@@ -1208,8 +1209,8 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
     <div id="dispMenu">
       <p class="hint lead">Lo que se decidió en las reuniones de delegadas y las disposiciones del Tribunal de Disciplina y de GAVYM.</p>
       <button type="button" class="pt-op admop" data-act="dispSec" data-v="actas"><span class="pt-ic" aria-hidden="true">📝</span><span class="pt-tx"><b>Actas de reunión</b><small id="dispN-actas"></small></span><span class="pt-fl" aria-hidden="true">›</span></button>
-      <button type="button" class="pt-op admop" data-act="dispSec" data-v="tribunal"><span class="pt-ic" aria-hidden="true">⚖️</span><span class="pt-tx"><b>Tribunal de Disciplina</b><small id="dispN-tribunal"></small></span><span class="pt-fl" aria-hidden="true">›</span></button>
       <button type="button" class="pt-op admop" data-act="dispSec" data-v="gavym"><span class="pt-ic" aria-hidden="true">📣</span><span class="pt-tx"><b>GAVYM</b><small id="dispN-gavym"></small></span><span class="pt-fl" aria-hidden="true">›</span></button>
+      <button type="button" class="pt-op admop" data-act="dispSec" data-v="tribunal"><span class="pt-ic" aria-hidden="true">⚖️</span><span class="pt-tx"><b>Tribunal de Disciplina</b><small id="dispN-tribunal"></small></span><span class="pt-fl" aria-hidden="true">›</span></button>
     </div>
     <div id="dispSec" hidden></div>
   </div>
@@ -1292,11 +1293,11 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
       <div id="hsLista"></div>
     </section>
     <section class="sec">
-      <h2>Logo de la comisión</h2>
+      <details><summary>Escudo del boletín</summary>
       <p class="hint">Va arriba de todo en el boletín, y el boletín toma los colores del logo.</p>
       <div id="lcBox"></div>
-      <label class="ghost sm filebtn">Subir el logo<input type="file" id="lcFile" accept="image/*"></label>
-      <p class="hint" id="lcMsg"></p>
+      <label class="ghost sm filebtn">Cambiar escudo<input type="file" id="lcFile" accept="image/*"></label>
+      <p class="hint" id="lcMsg"></p></details>
     </section>
     </div>
     <div id="admFixture" class="admgrupo" hidden>
@@ -3747,6 +3748,27 @@ const api = {
 };
 const msgError = err => (err && err.message) || String(err || 'Algo salió mal.');
 
+let intentoPerfil = 0;
+function activarPerfil(rol, clave) {
+  if (st.rol !== rol) { st.adm.datos=null; st.adm.sec=''; st.lst=null; st.bol=null; st.visitaPerfil=null; }
+  st.clave=clave; st.rol=rol;
+  store.set('cp-clave',clave); store.set('cp-rol',rol);
+  if(rol && clave) store.set('cp-acceso-'+rol,clave);
+  mostrarTabs(); renderPublico(); renderPortada();
+}
+async function elegirPerfil(rol) {
+  const intento=++intentoPerfil;
+  if (!rol) { activarPerfil(null,null); ocultarPortada(); return setTab('equipos'); }
+  const clave=(st.rol===rol && st.clave)||store.get('cp-acceso-'+rol);
+  if(clave){
+    try {
+      const acceso=await api.rol(clave);
+      if(intento!==intentoPerfil)return;
+      if(acceso.rol===rol){activarPerfil(rol,clave); ocultarPortada(); contarVisita(); return setTab(rol==='comision'?'comision':'inicio');}
+    } catch(e){if(intento!==intentoPerfil)return;}
+  }
+  pedirClave(rol);
+}
 function pedirClave(quiere) {
   st.quiere = typeof quiere === 'string' ? quiere : null;
   const tit = st.quiere === 'comision' ? 'Entrar a Administración' : st.quiere === 'delegada' ? 'Entrar como delegada' : 'Entrar';
@@ -3766,14 +3788,15 @@ function entrar() {
   api.rol(clave).then(r => {
     const q = st.quiere;
     if (q === 'comision' && r.rol !== 'comision') throw new Error('Esa es la clave de las delegadas. Para entrar a Administración poné la clave de la administradora.');
-    st.clave = clave; st.rol = r.rol; store.set('cp-clave', clave); store.set('cp-rol', r.rol); guardarQuienDatos(quien);
+    if(q==='delegada' && r.rol!=='delegada') throw new Error('Para abrir el perfil de delegada, ingresá su clave.');
+    activarPerfil(r.rol,clave); guardarQuienDatos(quien);
     st.quiere = null;
     closeModal(); mostrarTabs(); renderPublico(); renderPortada(); contarVisita();
     if (q) ocultarPortada();
     setTab(q === 'delegada' ? 'inicio' : r.rol === 'comision' ? 'comision' : 'cargar');
   }).catch(err => { $('mErr').innerHTML = `<li>${esc(msgError(err))}</li>`; $('mErr').hidden = false; });
 }
-function salir() { st.clave = null; st.rol = null; st.adm.datos = null; st.lst = null; store.set('cp-clave', null); store.set('cp-rol', null); mostrarTabs(); renderPublico(); setTab('inicio'); mostrarPortada(); }
+function salir() { ++intentoPerfil; if(st.rol)store.set('cp-acceso-'+st.rol,null); st.clave = null; st.rol = null; st.adm.datos = null; st.lst = null; store.set('cp-clave', null); store.set('cp-rol', null); mostrarTabs(); renderPublico(); setTab('inicio'); mostrarPortada(); }
 function mostrarTabs() {
   // la fila de arriba es igual para todas; con clave aparece abajo la fila de lo que pueden cargar (otro tono).
   // Próxima va resaltada para delegadas y administradora porque ahí cargan día, hora y cancha.
@@ -3952,6 +3975,7 @@ function renderComision() {
   $('aPartidos').innerHTML = filas.map(x => x.html).join('') || `<p class="empty">${spHoy ? 'Este día no hubo partidos.' : 'No hay partidos de este día.'}</p>`;
   // pendientes de cargar, por fecha
   const pend = d.pendCarga || [];
+  $('aPend').closest('section').hidden = !pend.length;
   const gp = [];
   pend.forEach(f => { const k = f.categoria + ' · Fecha ' + Number(f.fechaNro); if (!gp.includes(k)) gp.push(k); });
   $('aPend').innerHTML = gp.map(k => `<p class="grupo">${esc(k)}</p>` + pend.filter(f => f.categoria + ' · Fecha ' + Number(f.fechaNro) === k).map(f =>
@@ -4150,7 +4174,7 @@ function renderDesc() {
 function renderLogoComision() {
   const d = st.adm.datos, pal = d.paleta;
   $('lcBox').innerHTML = d.logoComision ? `<div class="lcprev"><img src="${d.logoComision}" alt="Logo de la comisión"><div>${pal && pal.p1 ? `Colores del boletín: <span class="ccol" style="background:${esc(pal.p1)};width:22px;height:22px"></span>${pal.p2 ? `<span class="ccol" style="background:${esc(pal.p2)};width:22px;height:22px"></span>` : ''}` : 'Sin colores detectados: el boletín queda violeta.'}<br><button type="button" class="linkc" data-act="aLcQuitar">Quitar el logo</button></div></div>`
-    : '<p class="empty">Todavía no subiste el logo. Mientras tanto el boletín sale sin logo y en violeta.</p>';
+    : `<div class="lcprev"><img src="${esc(st.logoCom || LOGO_COMISION_BASE)}" alt="Escudo de la comisión"><p>El boletín usa el escudo de la comisión.</p></div>`;
 }
 // Colores principales de una imagen (para que el boletín tome los tonos del logo)
 function paletaDe(dataUrl) {
@@ -4421,7 +4445,7 @@ function verBoletinDemo(dia) {
   const n = diasDemo().indexOf(dia) + 1;
   const ant = diasDemo().filter(d => d < dia).slice(-1)[0] || '';
   const b = htmlBoletin_(CFG, CFG.categorias, { partidos: todos(), avisos: AVISOS_DEMO, fixture: FIXTURE_DEMO, sedes: SEDES_DEMO, tribunal: TRIBUNAL_DEMO, gavym: GAVYM_DEMO, descuentos: DESC_DEMO, sinPartidos: SIN_PARTIDOS_DEMO, actas: ACTAS_DEMO, listas: LISTAS_DEMO }, dia, n,
-    { logos: st.logos, logo: LOGO_COM_DEMO.logo, paleta: LOGO_COM_DEMO.paleta, desde: ant, sinPartidos: sinPDemo(dia) });
+    { logos: st.logos, logo: LOGO_COM_DEMO.logo || LOGO_COMISION_BASE, paleta: LOGO_COM_DEMO.paleta, desde: ant, sinPartidos: sinPDemo(dia) });
   modal('<div class="paper">' + '<' + 'style>' + b.css + '<' + '/style>' + b.body + '</div><div class="btns"><button type="button" class="primary" data-act="close">Cerrar</button></div>');
 }
 // ---------- equipos: logos y listas de buena fe ----------
@@ -5481,7 +5505,7 @@ function renderResultado() {
   el.innerHTML = `<div class="okbox"><b>Boletín N° ${r.numero} listo</b><div class="btns"><span class="ghost fake">Abrir PDF</span><span class="primary fake">Mandar por WhatsApp</span></div><p class="hint">En la demo estos botones no hacen nada. Abajo ves cómo queda el PDF.</p></div>`;
   const ant = diasDemo().filter(d => d < r.dia).slice(-1)[0] || '';
   const b = htmlBoletin_(CFG, CFG.categorias, { partidos: todos(), avisos: AVISOS_DEMO, fixture: FIXTURE_DEMO, sedes: SEDES_DEMO, tribunal: TRIBUNAL_DEMO, gavym: GAVYM_DEMO, descuentos: DESC_DEMO, sinPartidos: SIN_PARTIDOS_DEMO, actas: ACTAS_DEMO, listas: LISTAS_DEMO }, r.dia, r.numero,
-    { logos: st.logos, logo: LOGO_COM_DEMO.logo, paleta: LOGO_COM_DEMO.paleta, desde: ant, sinPartidos: sinPDemo(r.dia), grilla: !!r.grilla });
+    { logos: st.logos, logo: LOGO_COM_DEMO.logo || LOGO_COMISION_BASE, paleta: LOGO_COM_DEMO.paleta, desde: ant, sinPartidos: sinPDemo(r.dia), grilla: !!r.grilla });
   $('bPaper').innerHTML = '<' + 'style>' + b.css + '<' + '/style>' + b.body;   // partido a propósito: Apps Script corta el script si ve la etiqueta entera
   $('aPaperWrap').hidden = false;
 }
@@ -5560,7 +5584,7 @@ function bolOpts(bloques, numero) {
   const b = st.bol, d = st.adm.datos || {}, dia = bolDia();
   const ant = datosBol().boletines.filter(x => x.numero !== numero && x.dia < dia).map(x => x.dia).sort();
   const sp = datosBol().sinPartidos.find(x => x.dia === dia), sinP = b.modo === 'libre' || !sp ? null : sp.motivo || '';
-  return { logos: st.logos, logo: IS_GAS ? d.logoComision : LOGO_COM_DEMO.logo, paleta: (IS_GAS ? d.paleta : LOGO_COM_DEMO.paleta) || { p1: '#5a5ad9', p2: '#dceb56' }, desde: ant[ant.length - 1] || '',
+  return { logos: st.logos, logo: (IS_GAS ? d.logoComision : LOGO_COM_DEMO.logo) || st.logoCom || LOGO_COMISION_BASE, paleta: (IS_GAS ? d.paleta : LOGO_COM_DEMO.paleta) || { p1: '#5a5ad9', p2: '#dceb56' }, desde: ant[ant.length - 1] || '',
     sinPartidos: sinP, bloques: bloques.filter(k => b.modo === 'fecha' || k !== 'resultados'), sel: b.sel, titulo: b.titulo, intro: b.intro,
     comunicados: bloques.filter(esCom).map(k => Object.assign({ id: k }, b.com[k] || {})) };
 }
@@ -5715,7 +5739,7 @@ function demoBoletinArmado(dia, op) {
   }
   const numero = op.rehacer || bolProximo();
   const ant = bols.filter(x => x.numero !== numero && x.dia < dia).map(x => x.dia).sort();
-  const r = htmlBoletin_(CFG, CFG.categorias, datosBol(), dia, numero, { logos: st.logos, logo: LOGO_COM_DEMO.logo, paleta: LOGO_COM_DEMO.paleta, desde: ant[ant.length - 1] || '',
+  const r = htmlBoletin_(CFG, CFG.categorias, datosBol(), dia, numero, { logos: st.logos, logo: LOGO_COM_DEMO.logo || LOGO_COMISION_BASE, paleta: LOGO_COM_DEMO.paleta, desde: ant[ant.length - 1] || '',
     sinPartidos: libre ? null : sinPDemo(dia), bloques, sel: op.sel, titulo: op.titulo, intro: op.intro, comunicados: op.comunicados });
   if (!r.bloques.length && !op.titulo && !op.intro) throw new Error('El boletín quedó vacío: agregale al menos una sección con contenido.');
   sacar(bols, x => x.numero === numero);
@@ -6788,6 +6812,22 @@ const COPAS_NAC = [['oro', 'Copa de Oro', '#c9971c'], ['plata', 'Copa de Plata',
 const copaDe = (c, e) => st.otras === 'seven' ? null : COPAS_NAC.find(x => x[0] === (c.copas || {})[e]) || null;
 const MAX_FOTOS_EQ = 5;                                    // fotos por equipo en cada competencia
 const posicionesDe = c => Object.keys(c.puestos || {}).map(e => [e, Number(c.puestos[e])]).filter(x => x[1] > 0).sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0], 'es'));
+function galeriaEquipos(c, edita) {
+  const anterior=$('otrasBox').querySelector('details[data-album][open]');
+  const abierto=anterior && anterior.dataset.compe===claveCompe()?anterior.dataset.album:null;
+  const equipos=[...new Set(c.equipos)];
+  function carpeta(eq, fotos, inscrito) {
+    const nombre=eq || 'Otras fotos';
+    const agregar=edita && inscrito ? '<button type="button" class="ghost wide" data-act="otrasForm" data-v="fotos" data-e="'+esc(eq)+'">📷 Agregar fotos</button>' : '';
+    const contenido=(fotos.length?'<div class="otfotos">'+fotos.map(({f,i})=>`<button type="button" class="otfoto${f.equipo ? ' coneq' : ''}"${f.equipo ? ` style="${estiloEq(f.equipo)}"` : ''} data-act="otrasFoto" data-i="${i}" aria-label="Foto de ${esc(f.equipo || '')}"><img src="${esc(srcFoto(f))}" alt="" loading="lazy">${f.equipo ? `<span class="otfeq">${escudo(f.equipo)}<span>${esc(f.equipo)}</span></span>` : ''}</button>`).join('')+'</div>':'<p class="hint">Todavía no hay fotos de este equipo.</p>');
+    if(!inscrito)return '<div><h3>Otras fotos</h3>'+contenido+'</div>';
+    return '<details class="otalbum" data-compe="'+esc(claveCompe())+'" data-album="'+esc(nombre)+'"'+(nombre===abierto?' open':'')+'><summary>'+esc(nombre)+' <small>('+fotos.length+')</small></summary>'+agregar+
+      contenido+'</details>';
+  }
+  const fotos=c.fotos.map((f,i)=>({f,i}));
+  const otras=fotos.filter(({f})=>!equipos.includes(f.equipo));
+  return equipos.map(eq=>carpeta(eq,fotos.filter(({f})=>f.equipo===eq),true)).join('')+(otras.length?carpeta('',otras,false):'');
+}
 function renderOtras() {
   const el = $('otrasBox');
   if (!el) return;
@@ -6806,7 +6846,7 @@ function renderOtras() {
     datosOtras([['📅', 'Cuándo', rangoFechas(c.desde, c.hasta)], ['📍', 'Dónde', c.ciudad ? esc(c.ciudad) + (c.sede ? '<small>' + esc(c.sede) + '</small>' : '') : 'A confirmar'], ['📝', 'Inscripciones hasta', inscHtml(c.inscripcion)]]) +
     (c.instagram ? linkExt(urlInsta(c.instagram), '📷 Instagram: ' + esc(arroba(c.instagram)), 'ghost wide otinsta') : '') +
     (delg ? `<div class="btns otbtns"><button type="button" class="primary" data-act="otrasForm" data-v="anotar">🙋 Anotar a mi equipo</button><button type="button" class="ghost" data-act="otrasForm" data-v="datos">✏️ Datos del torneo</button></div>` : '') + '</section>';
-  h += `<section class="sec"><h2>Equipos participantes <small>${c.equipos.length}</small></h2>` + (c.equipos.length ? '<div class="otchips">' + c.equipos.map((e, i) => `<span class="otchip">${escudo(e)}${esc(e)}${delg ? `<button type="button" class="linkc" data-act="otrasQuitar" data-v="equipo" data-i="${i}" aria-label="Quitar ${esc(e)}">✕</button>` : ''}</span>`).join('') + '</div>' : '<p class="empty">Todavía no se anotó ningún equipo.</p>') + '</section>';
+  h += `<section class="sec"><h2>Equipos participantes <small>${c.equipos.length}</small></h2>` + (c.equipos.length ? '<div class="otchips">' + c.equipos.map((e, i) => `<span class="otchip"><button type="button" class="linkc" data-act="abrirAlbum" data-e="${esc(e)}">${escudo(e)}${esc(e)}</button>${delg ? `<button type="button" class="linkc" data-act="otrasQuitar" data-v="equipo" data-i="${i}" aria-label="Quitar ${esc(e)}">✕</button>` : ''}</span>`).join('') + '</div>' : '<p class="empty">Todavía no se anotó ningún equipo.</p>') + '</section>';
   const filaPos = ([e, n]) => `<div class="otprow${n <= 3 ? ' podio' : ''}"><span class="otn">${medalla(n)} ${n}°</span><span class="ote">${escudo(e)}${esc(e)}</span>${delg ? `<button type="button" class="linkc" data-act="otrasQuitar" data-v="puesto" data-e="${esc(e)}" aria-label="Quitar la posición de ${esc(e)}">✕</button>` : ''}</div>`;
   const conCopa = q === 'nacional' && pos.some(([e]) => copaDe(c, e));
   const posHtml = !conCopa ? pos.map(filaPos).join('') : COPAS_NAC.map(([k, t, col]) => [t, col, pos.filter(([e]) => (c.copas || {})[e] === k)])
@@ -6814,7 +6854,7 @@ function renderOtras() {
     .map(([t, col, l]) => `<p class="otcopa"${col ? ` style="--copa:${col}"` : ''}><span aria-hidden="true">🏆</span> ${esc(t)}</p>` + l.map(filaPos).join('')).join('');
   h += '<section class="sec"><h2>Posiciones</h2>' + (pos.length ? '<div class="otpos">' + posHtml + '</div>' : '<p class="empty">Todavía no hay posiciones cargadas.</p>') +
     (delg && c.equipos.length ? '<button type="button" class="ghost wide" data-act="otrasForm" data-v="puesto">🏅 Cargar en qué puesto quedó mi equipo</button>' : '') + '</section>';
-  h += `<section class="sec"><h2>Fotos <small>${c.fotos.length || ''}</small></h2>` + (delg ? '<button type="button" class="ghost wide" data-act="otrasForm" data-v="fotos">📷 Agregar fotos</button>' : '') + (c.fotos.length ? '<div class="otfotos">' + c.fotos.map((f, i) => `<button type="button" class="otfoto${f.equipo ? ' coneq' : ''}"${f.equipo ? ` style="${estiloEq(f.equipo)}"` : ''} data-act="otrasFoto" data-i="${i}" aria-label="Foto de ${esc(f.equipo || '')}"><img src="${esc(srcFoto(f))}" alt="" loading="lazy">${f.equipo ? `<span class="otfeq">${escudo(f.equipo)}<span>${esc(f.equipo)}</span></span>` : ''}</button>`).join('') + '</div>' +
+  h += `<section class="sec"><h2>Fotos <small>${c.fotos.length || ''}</small></h2>` + (delg && c.equipos.length ? '<button type="button" class="ghost wide" data-act="otrasForm" data-v="fotos">📷 Agregar fotos</button>' : '') + galeriaEquipos(c,delg) + (c.fotos.length ?
       audioLocalHtml() + '<div class="btns otvbtns"><button type="button" class="primary otvid" data-act="otrasVideo">▶ Ver el video</button><button type="button" class="ghost otcomp" data-act="otrasCompartir">📤 Compartir</button></div>' +
       '<p class="hint">Arma un video con todas las fotos y los equipos. Lo podés mandar por WhatsApp o subir a Instagram.</p>' : `<p class="empty">Todavía no hay fotos.</p><p class="hint otvidv">🎬 Cuando ${delg ? 'subas' : 'las delegadas suban'} fotos, acá aparece <b>▶ Ver el video</b>: pasa las fotos y lo podés compartir por WhatsApp o Instagram.</p>`) +
     '</section>';
@@ -6838,7 +6878,8 @@ function resumenOtras(q) {
     '</details></section>';
 }
 const selEquipo = (id, val, lista) => `<select class="in" id="${id}"><option value="">Elegí el equipo</option>${(lista || todosLosEquipos()).map(e => `<option${e === val ? ' selected' : ''}>${esc(e)}</option>`).join('')}</select>`;
-function formOtras(k) {
+function formOtras(k, equipo) {
+  if (!st.rol) return;
   const c = compeActual(), sev = st.otras === 'seven', nom = nombreCompe();
   const campo = (id, lab, html) => `<div class="field"><label for="${id}">${lab}</label>${html}</div>`;
   const inp = (id, v, extra) => `<input class="in" id="${id}" value="${esc(v || '')}" ${extra || ''}>`;
@@ -6854,8 +6895,8 @@ function formOtras(k) {
     puesto: ['¿En qué puesto quedó tu equipo?', campo('oEq', 'Equipo', selEquipo('oEq', '', c.equipos)) +
       (sev ? '' : campo('oCopa', '¿En qué copa quedaron?', `<select class="in" id="oCopa"><option value="">Elegí la copa</option>${COPAS_NAC.map(([k2, t]) => `<option value="${k2}">${t}</option>`).join('')}</select>`)) +
       campo('oPuesto', sev ? 'Puesto (1 = primero)' : 'Puesto en esa copa (1 = campeonas de la copa)', inp('oPuesto', '', 'type="number" min="1" max="300" inputmode="numeric"'))],
-    fotos: ['Subir fotos del ' + nom, campo('oEq', 'Equipo de las fotos', selEquipo('oEq', '', c.equipos.length ? c.equipos : null)) +
-      '<label class="ghost wide filebtn">📷 Elegir las fotos<input type="file" id="oFotosArch" accept="' + ACEPTA_IMG + '" multiple></label><p class="hint" id="oFotosN">Hasta ' + MAX_FOTOS_EQ + ' fotos por equipo. Primero elegí el equipo.</p>']
+    fotos: ['Subir fotos del ' + nom, campo('oEq', 'Equipo de las fotos', selEquipo('oEq', equipo || '', c.equipos)) +
+      '<label class="ghost wide filebtn">📷 Elegir las fotos<input type="file" id="oFotosArch" accept="' + ACEPTA_IMG + '" multiple></label><label class="ghost wide filebtn">Sacar una foto<input id="oCamFoto" type="file" accept="image/*" capture="environment"></label><p class="hint" id="oFotosN">Hasta ' + MAX_FOTOS_EQ + ' fotos por equipo.</p>']
   }[k];
   if (!f) return;
   modal(`<h3>${esc(f[0])}</h3>${f[1]}<ul class="errs" id="oErr" hidden></ul><div class="btns"><button type="button" class="ghost" data-act="close">Cancelar</button><button type="button" class="primary" data-act="otrasGuardar" data-v="${k}">Guardar</button></div>`);
@@ -6957,8 +6998,8 @@ const VID_TIT = 3200, VID_FOTO = 3600, VID_FIN = 6500;
 let cancionLocal = null;
 let audioPresentacion = null;
 function audioLocalHtml() {
-  return '<input id="otAudioLocal" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" hidden>' +
-    '<button type="button" class="ghost" data-act="elegirAudioLocal">' + (cancionLocal ? 'Cambiar canción' : 'Agregar música desde mi dispositivo') + '</button>' +
+  return '<p class="hint">Música del video (opcional)</p><input id="otAudioLocal" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" hidden>' +
+    '<button type="button" class="ghost" data-act="elegirAudioLocal">' + (cancionLocal ? 'Cambiar canción' : 'Elegir canción de mi dispositivo') + '</button>' +
     (cancionLocal ? '<p class="hint">'+esc(cancionLocal.nombre)+' · <button type="button" class="linkc" data-act="quitarAudioLocal">Quitar música</button></p>' : '');
 }
 function seleccionarAudioLocal(archivo) {
@@ -7393,15 +7434,15 @@ document.addEventListener('click', e => {
     case 'admSec': mostrarAdm(b.dataset.v); return window.scrollTo(0, 0);
     case 'visActualizar': return cargarVisitas();
     case 'actualizar': return actualizar();
-    case 'ptPublico': ocultarPortada(); return setTab('equipos');
+    case 'ptPublico': return elegirPerfil(null);
     case 'verAnterior': closeModal(); st.antDesde = st.tab; return setTab('anterior');
     case 'ptAnterior': st.antDesde = 'portada'; ocultarPortada(); return setTab('anterior');
     case 'antVolver': if (st.antDesde === 'portada') { setTab('inicio'); return mostrarPortada(); } return setTab(st.antDesde && st.antDesde !== 'anterior' ? st.antDesde : 'inicio');
     case 'antTorneo': st.ant = { torneo: b.dataset.v, eq: '' }; return cargarAnterior(true);
     case 'verEquipo': closeModal(); st.fil = { eq: b.dataset.v, fx: '' }; return setTab('inicio');
     case 'verInfoEquipo': return verInfoEquipo(b.dataset.v);
-    case 'ptDelegada': if (st.rol) { ocultarPortada(); return setTab('inicio'); } return pedirClave('delegada');
-    case 'ptAdmin': if (st.rol === 'comision') { ocultarPortada(); return setTab('comision'); } return pedirClave('comision');
+    case 'ptDelegada': return elegirPerfil('delegada');
+    case 'ptAdmin': return elegirPerfil('comision');
     case 'reuSec': st.reu = st.reu || {}; st.reu.sec = b.dataset.v; renderReunion(); return window.scrollTo(0, 0);
     case 'iVerMas': {
       const k = b.dataset.v, vt = st.verTodo || (st.verTodo = {}), y = window.scrollY; vt[k] = !vt[k]; if (k === 'tarj') renderSanciones(); else renderInicio();
@@ -7422,6 +7463,12 @@ document.addEventListener('click', e => {
     case 'otrasMenu': return menuOtras($('hOtrasMenu').hidden);
     case 'otras': menuOtras(false); if ($('portada') && !$('portada').hidden) ocultarPortada(); if (st.tab !== 'otras') st.tabAntesOtras = st.tab; st.otras = b.dataset.v || st.otras; return setTab('otras');
     case 'otrasVolver': return setTab(st.tabAntesOtras && st.tabAntesOtras !== 'otras' && VISTAS[st.tabAntesOtras] ? st.tabAntesOtras : 'inicio');
+    case 'abrirAlbum': {
+      const albums=[...$('otrasBox').querySelectorAll('details[data-album]')];
+      const album=albums.find(item=>item.dataset.album===b.dataset.e);
+      if(album){albums.forEach(item=>item.open=item===album);album.querySelector('summary').focus();album.scrollIntoView({block:'center'});}
+      return;
+    }
     case 'otrasFoto': return verFotoOtras(i);
     case 'otrasQuitarFotoP': return confirmarQuitarFoto(i);
     case 'otrasVideo': return videoOtras();
@@ -7437,7 +7484,7 @@ document.addEventListener('click', e => {
     case 'otrasExpLink': return mandarLinkVideo();
     case 'otrasVer': st.otras = b.dataset.v; return renderOtras();
     case 'otrasSeven': st.otrasSeven = b.dataset.v; return renderOtras();
-    case 'otrasForm': return formOtras(b.dataset.v);
+    case 'otrasForm': return formOtras(b.dataset.v,b.dataset.e);
     case 'otrasGuardar': return guardarOtras(b.dataset.v);
     case 'otrasQuitar': return quitarOtras(b.dataset.v, i, b.dataset.e);
     case 'docNuevo': return formDoc(b.dataset.t, -1);
@@ -7557,6 +7604,7 @@ document.addEventListener('change', e => {
     case 'iSimDia': renderSimDias(); break;
     case 'otCat': st.otrasNac = t.value; renderOtras(); return;
     case 'oLogoArch': { const fl = t.files && t.files[0]; achicarLogo(fl, 240).then(u => u.length > 47000 ? achicarLogo(fl, 170) : u).then(u => { st.otrasLogoPend = u; $('oLogoPrev').innerHTML = `<img src="${u}" alt="">`; }).catch(err => { $('oErr').innerHTML = `<li>${esc(msgError(err))}</li>`; $('oErr').hidden = false; }); t.value = ''; return; }
+    case 'oCamFoto':
     case 'oFotosArch': {
       const eqF = $('oEq') ? $('oEq').value : '', yaTiene = compeActual().fotos.filter(f => f.equipo === eqF).length, quedan = MAX_FOTOS_EQ - yaTiene - (st.otrasFotosPend || []).length;
       const todas = [...(t.files || [])].filter(x => String(x.type || 'image/').indexOf('image/') === 0);
@@ -7641,7 +7689,7 @@ function renderPortada() {
   const anio = (String(nombreApp()).match(/\d{4}/) || String(CFG.torneo || '').match(/\d{4}/) || [''])[0];
   $('ptLiga').textContent = anio ? 'Torneo ' + anio : 'Torneo';
   $('ptTemp').textContent = CFG.liga || '';
-  const ya = r => (st.rol === r || (r === 'delegada' && st.rol === 'comision')) ? '<span class="pt-ya">✓ Ya entraste</span>' : '';
+  const ya = r => (st.rol === r) ? '<span class="pt-ya">✓ Ya entraste</span>' : '';
   $('ptOps').innerHTML = `<button type="button" class="pt-op pt-pub" data-act="ptPublico"><span class="pt-ic" aria-hidden="true">📊</span><span class="pt-tx"><b>Perfil público</b><small>Equipos, resultados, tablas, próxima fecha, fixture y disposiciones. Sin clave.</small></span><span class="pt-fl" aria-hidden="true">›</span></button>
     <button type="button" class="pt-op pt-del" data-act="ptDelegada"><span class="pt-ic" aria-hidden="true">🏑</span><span class="pt-tx"><b>Perfil delegada</b><small>Cargar los partidos y la lista de buena fe de tu equipo.</small>${ya('delegada')}</span><span class="pt-fl" aria-hidden="true">›</span></button>
     <button type="button" class="pt-op pt-adm" data-act="ptAdmin"><span class="pt-ic" aria-hidden="true">🔑</span><span class="pt-tx"><b>Perfil administración</b><small>Verificar planillas, corregir y armar el boletín.</small>${ya('comision')}</span><span class="pt-fl" aria-hidden="true">›</span></button>`;
@@ -7693,6 +7741,7 @@ function init(data) {
   st.form.tarjetas = (st.form.tarjetas || []).map(x => (x.c ? x : Object.assign({}, x, { c: x.color ? { [x.color]: 1 } : {} })));
   st.paso = data.paso || 1;
   st.clave = store.get('cp-clave'); st.rol = st.clave ? store.get('cp-rol') : null;
+  if (st.clave && st.rol) store.set('cp-acceso-'+st.rol,st.clave);
   if (st.clave && !st.rol) api.rol(st.clave).then(r => { st.rol = r.rol; store.set('cp-rol', r.rol); mostrarTabs(); renderPublico(); }).catch(() => salir());
   if (!IS_GAS) $('demoNote').hidden = false;
   // Arranca enseguida con lo último que se vio (resultados, novedades…) y lo actualiza cuando contesta la planilla
@@ -7755,11 +7804,12 @@ function mhOpen(examples = false) {
   const preview = examples === true;
   let cards;
   if (preview) {
-    cards = mhExampleCards();
+    cards = [{type:'birthday',title:'¡Feliz cumpleaños, Casandra!',team:'Panteras',num:7}, ...mhExampleCards()];
+    st.mhEjemplos=cards;
   } else {
     const events=mhEvents();if(!events.some(e=>e.type==='birthday'&&e.team==='Panteras'&&Number(e.num)===7))events.unshift({type:'birthday',title:'¡Feliz cumpleaños, Casandra!',team:'Panteras',num:7,demo:true});cards = events;
   }
-  $('mhEvents').innerHTML = mhCards(cards);
+  $('mhEvents').innerHTML = preview ? cards.map((e,i)=>'<button type="button" class="ghost wide" style="margin-top:8px;text-align:left" data-mh-example="'+i+'">'+esc(e.icon||'🎂')+' '+esc(e.title)+' ›</button>').join('') : mhCards(cards);
   $('mhTabToday').setAttribute('aria-pressed', String(!preview));
   $('mhTabExamples').setAttribute('aria-pressed', String(preview));
   $('mhOverlay').hidden = false;
@@ -7778,6 +7828,16 @@ $('admMenu').insertAdjacentHTML('beforeend','<button type="button" class="hub-ad
 $('admMenu').insertAdjacentHTML('afterend','<section id="mhAdmin" class="admgrupo sec" hidden><button type="button" class="linkc volver" data-act="admSec" data-v="">← Volver a Administración</button><h2>Mamis Hub</h2><label><input id="mhEnabled" type="checkbox"> Activar Mamis Hub</label><div class="field"><label>Simular fecha (vacío = hoy)</label><input id="mhTestDate" type="date" class="in"></div><div class="field"><label>Nombre de prueba (solo en este navegador)</label><input id="mhAlias" class="in" maxlength="40" placeholder="Nombre ficticio"><button id="mhBirthdayTest" class="ghost" type="button">Probar cumpleaños del 24/08</button><button id="mhResetDate" class="ghost" type="button">Volver a fecha real</button></div><div class="field"><label>Fecha del anuncio</label><input id="mhNoticeDate" type="date" class="in"><input id="mhNoticeTitle" class="in" maxlength="80" placeholder="Título"><textarea id="mhNoticeText" class="in" maxlength="1000" placeholder="Mensaje"></textarea><button id="mhNoticeSave" class="ghost" type="button">Programar anuncio local</button></div><div id="mhNotices"></div></section>');
 $('mhTabToday').onclick = () => mhOpen();
 $('mhTabExamples').onclick = () => mhOpen(true);
+$('mhEvents').addEventListener('click',ev=>{
+  const boton=ev.target.closest('[data-mh-example]');
+  if(!boton)return;
+  const evento=st.mhEjemplos[Number(boton.dataset.mhExample)];
+  $('mhEvents').innerHTML=mhCards([{...evento,demo:true}])+'<button type="button" class="ghost wide" id="mhVolverEjemplos">‹ Volver a los ejemplos</button>';
+  $('mhVolverEjemplos').onclick=()=>mhOpen(true);
+  $('mhVolverEjemplos').focus({preventScroll:true});
+  $('mhOverlay').querySelector('.mh-panel').scrollTop=0;
+  mhCelebrate();
+});
 function openAnnouncementExamplesFromLink() {
   if (location.hash === '#anuncios') mhOpen(true);
 }
