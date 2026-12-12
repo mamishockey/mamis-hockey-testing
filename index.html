@@ -1000,7 +1000,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 #mhDock .mh-digits,#mhCountDetail .mh-digits{display:grid;justify-items:center;gap:5px}
 .mh-dia-grande{font:700 30px/1 "Barlow Condensed",sans-serif;color:#eff887}.mh-hora{display:flex;gap:5px}
 .mh-cumples{list-style:none;padding:0;margin:12px 0}.mh-cumples li{padding:5px}.mh-cumples img,.arb-foto{width:38px;height:38px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:7px}
-</style><style>.acceso-arbitral{width:100%;margin-top:18px;border-top:1px solid #ffffff36;padding-top:10px}.acceso-arbitral .pt-ant{margin:0}#vArbitros .volver{margin-top:16px}</style></head>
+</style><style>.acceso-arbitral{width:100%;margin-top:18px;border-top:1px solid #ffffff36;padding-top:10px}.acceso-arbitral .pt-ant{margin:0}#vArbitros .volver{margin-top:16px}</style><style>.uso-fila{margin:.65rem 0}.uso-fila>div{display:flex;justify-content:space-between;gap:12px}.uso-fila progress{width:100%;height:9px;accent-color:var(--accent)}</style></head>
 <body>
 <svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none"><defs><filter id="tinta-escudo-octubre" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.1529 0.4275 0.6667 0.8745 1.0000 1.0000"/><feFuncG type="table" tableValues="0.0314 0.0667 0.1569 0.4118 0.8549 1.0000"/><feFuncB type="table" tableValues="0.1137 0.2392 0.3647 0.6078 0.9137 1.0000"/></feComponentTransfer></filter></defs></svg>
 <section class="portada" id="portada" hidden aria-label="Menú principal">
@@ -1060,7 +1060,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
     <div class="bandas" id="destacado" hidden></div>
     <div class="hrow">
       <div class="hcol"><button type="button" class="amenu" id="menuPerfilActual" data-act="portada" aria-label="Volver al menú principal">⌂ Menú</button><button type="button" class="amenu" data-act="reglamento">📖 Reglamento</button></div>
-      <div class="hcol hotras" id="hOtras" hidden><button type="button" class="amenu otbtn" id="bOtras" data-act="otrasMenu" aria-expanded="false" aria-controls="hOtrasMenu"><span class="ottx">Otras competencias</span><span class="otfl" aria-hidden="true">▾</span></button><div class="hotrasmenu" id="hOtrasMenu" hidden><button type="button" class="amenu" data-act="otras" data-v="nacional">Nacional</button><button type="button" class="amenu" data-act="otras" data-v="seven">Seven</button></div></div>
+      <div class="hcol hotras" id="hOtras" hidden><button type="button" class="amenu otbtn" id="bOtras" data-act="otrasMenu" aria-expanded="false" aria-controls="hOtrasMenu"><span class="ottx">Otras competencias</span><span class="otfl" aria-hidden="true">▾</span></button><div class="hotrasmenu" id="hOtrasMenu" hidden><button type="button" class="amenu" data-act="otras" data-v="nacional">Nacional</button><button type="button" class="amenu" data-act="otras" data-v="seven">Seven</button><button type="button" class="amenu" data-act="verCortos">Torneos cortos</button></div></div>
     </div>
     <h1 id="h1">Actualidad</h1>
     <nav class="tabs" id="tabs" aria-label="Secciones">
@@ -1099,6 +1099,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 </main>
 
 <main id="vArbitros" hidden><div class="wrap"><button class="linkc volver" type="button" data-act="portada">‹ Volver al menú</button><section class="sec"><h2>Árbitros</h2><div id="arbBox"></div></section></div></main>
+<main id="vCortos" hidden><div class="wrap"><section class="sec"><h2>Torneos cortos</h2><div id="cortosPublico"></div></section></div></main>
 <main id="vEquipos" hidden>
   <div class="wrap">
     <div id="eqPub"></div>
@@ -1292,11 +1293,13 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
       <button type="button" class="pt-op admop" data-act="admSec" data-v="boletin"><span class="pt-ic" aria-hidden="true">✅</span><span class="pt-tx"><b>Verificar partidos</b><small>Verificar las planillas, armar y mandar el boletín, y tarjetas.</small><span class="admbadge" id="admBadgeBol"></span></span><span class="pt-fl" aria-hidden="true">›</span></button>
       <button type="button" class="pt-op admop" data-act="admSec" data-v="fixture"><span class="pt-ic" aria-hidden="true">📅</span><span class="pt-tx"><b>Fixture y fechas</b><small>Fixture, próxima fecha, partidos suspendidos y fechas para recuperar, modificar partidos verificados, simulación y pase a las copas.</small><span class="admbadge" id="admBadgeFx"></span></span><span class="pt-fl" aria-hidden="true">›</span></button>
       <button type="button" class="pt-op admop chica" data-act="admSec" data-v="otros"><span class="pt-ic" aria-hidden="true">👥</span><span class="pt-tx"><b>Equipos y más</b><small>Escudos y listas de buena fe, reglamento, canchas, fin del torneo, pruebas.</small></span><span class="pt-fl" aria-hidden="true">›</span></button>
-      <button type="button" class="pt-op admop chica" data-act="admSec" data-v="visitas"><span class="pt-ic" aria-hidden="true">📈</span><span class="pt-tx"><b>Visitas</b><small>Cuántas entran a la app, por perfil y por día.</small></span><span class="pt-fl" aria-hidden="true">›</span></button>
+      <button type="button" class="pt-op admop" data-act="admSec" data-v="torneos"><span class="pt-ic">🏆</span><span class="pt-tx"><b>Torneos cortos</b><small>Crear una liga o una copa y cargar resultados.</small></span><span class="pt-fl">›</span></button>
+      <button type="button" class="pt-op admop chica" data-act="admSec" data-v="visitas"><span class="pt-ic" aria-hidden="true">📈</span><span class="pt-tx"><b>Métricas</b><small>Uso por perfil, sección y franja horaria.</small></span><span class="pt-fl" aria-hidden="true">›</span></button>
     </div>
+    <div id="admCortos" class="admgrupo" hidden><button class="linkc volver" data-act="admSec" data-v="">‹ Volver a Administración</button><h2>Torneos cortos</h2><div id="cortosAdmin"></div></div>
     <div id="admVisitas" class="admgrupo" hidden>
       <button type="button" class="linkc volver" data-act="admSec" data-v="">← Volver al menú de Administración</button>
-      <p class="admtit">📈 Visitas</p>
+      <p class="admtit">📈 Métricas</p>
       <div id="visBox"></div>
       <button type="button" class="ghost wide" data-act="admSec" data-v="">← Volver al menú de Administración</button>
     </div>
@@ -2830,47 +2833,6 @@ const HISTORIAL_INICIAL_ = {
   goleadoras: [["Suricatas", 25, "Jugadora de ejemplo 1", 22], ["ADC", 13, "Jugadora de ejemplo 2", 18], ["Panteras", 34, "Jugadora de ejemplo 3", 17], ["Los Canales", 10, "Jugadora de ejemplo 4", 10], ["Panteras", 15, "Jugadora de ejemplo 5", 10], ["Ribera Roja", 9, "Jugadora de ejemplo 6", 9], ["Suricatas", 31, "Jugadora de ejemplo 7", 9], ["Suricatas", 6, "Jugadora de ejemplo 8", 8], ["Ribera Roja", 13, "Jugadora de ejemplo 9", 7], ["Panteras", 5, "Jugadora de ejemplo 10", 7], ["Panteras", 18, "Jugadora de ejemplo 11", 7], ["Ribera Roja", 19, "Jugadora de ejemplo 12", 6], ["CUC Negro", 27, "Jugadora de ejemplo 13", 6], ["Medea", 32, "Jugadora de ejemplo 14", 6], ["Panteras", 11, "Jugadora de ejemplo 15", 5], ["Suricatas", 2, "Jugadora de ejemplo 16", 5], ["ADC", 22, "Jugadora de ejemplo 17", 5], ["CAI Blanco", 19, "Jugadora de ejemplo 18", 5], ["Suricatas", 17, "Jugadora de ejemplo 19", 5], ["CUC Azul", 18, "Jugadora de ejemplo 20", 5], ["CUC Azul", 15, "Jugadora de ejemplo 21", 5], ["ADC", 79, "Jugadora de ejemplo 22", 5], ["ADC", 5, "Jugadora de ejemplo 23", 5], ["CAI Blanco", 58, "Jugadora de ejemplo 24", 4], ["San Jorge Naranja", 27, "Jugadora de ejemplo 25", 4], ["ADC", 3, "Jugadora de ejemplo 26", 4], ["CAI Rojo", 18, "Jugadora de ejemplo 27", 4], ["Los Canales", 12, "Jugadora de ejemplo 28", 4], ["Limay Rojo", 99, "Jugadora de ejemplo 29", 4], ["Limay Rojo", 20, "Jugadora de ejemplo 30", 4], ["San Jorge", 28, "Jugadora de ejemplo 31", 4], ["Fénix", 10, "Jugadora de ejemplo 32", 4], ["San Jorge", 13, "Jugadora de ejemplo 33", 4], ["San Jorge", 8, "Jugadora de ejemplo 34", 4], ["Los Canales", 11, "Jugadora de ejemplo 35", 4], ["CUC Negro", 36, "Jugadora de ejemplo 36", 4], ["CAI Blanco", 69, "Jugadora de ejemplo 37", 4], ["Ribera Verde", 3, "Jugadora de ejemplo 38", 4]]
 };
 
-// Resumen de las visitas (lo usan el servidor y la demo). filas: [fecha 'yyyy-MM-ddTHH:mm', perfil, dispositivo, tipo]
-function resumenVisitas_(filas, hoyIso) {
-  const PERF = ['publico', 'delegada', 'comision'];
-  const diaMenos = (iso, n) => { const p = iso.split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2] - n)); return d.toISOString().slice(0, 10); };
-  const dias = [];
-  for (let i = 13; i >= 0; i--) dias.push({ d: diaMenos(hoyIso, i), publico: 0, delegada: 0, comision: 0 });
-  const idxDia = {}; dias.forEach((x, i) => { idxDia[x.d] = i; });
-  const hace7 = diaMenos(hoyIso, 6), hace30 = diaMenos(hoyIso, 29);
-  const r = { total: 0, hoy: 0, semana: 0, mes: 0, desde: '', porPerfil: { publico: 0, delegada: 0, comision: 0 },
-    personas: { total: 0, publico: 0, delegada: 0, comision: 0, semana: 0 }, porTipo: {}, horas: Array(24).fill(0), dias: dias };
-  const disp = {}, dispPerf = { publico: {}, delegada: {}, comision: {} }, disp7 = {}, dispTipo = {};
-  filas.forEach(f => {
-    const fecha = String(f[0] || ''), dia = fecha.slice(0, 10), perfil = PERF.indexOf(f[1]) >= 0 ? f[1] : 'publico', d = String(f[2] || '') || ('sin-' + r.total), tipo = f[3] || 'Otro';
-    if (!/^\d{4}-\d{2}-\d{2}/.test(dia)) return;
-    r.total++; r.porPerfil[perfil]++;
-    if (!r.desde || dia < r.desde) r.desde = dia;
-    if (dia === hoyIso) r.hoy++;
-    if (dia >= hace7 && dia <= hoyIso) { r.semana++; disp7[d] = 1; }
-    if (dia >= hace30 && dia <= hoyIso) r.mes++;
-    if (idxDia[dia] !== undefined) dias[idxDia[dia]][perfil]++;
-    const h = Number(fecha.slice(11, 13)); if (h >= 0 && h < 24) r.horas[h]++;
-    disp[d] = 1; dispPerf[perfil][d] = 1; dispTipo[d] = tipo;
-  });
-  // quién entró (los que pusieron su nombre) y las últimas entradas
-  const quien = {}, conFecha = filas.filter(f => /^\d{4}-\d{2}-\d{2}/.test(String(f[0] || '')));
-  r.sinNombre30 = 0;
-  conFecha.forEach(f => {
-    const fecha = String(f[0]), dia = fecha.slice(0, 10), nom = String(f[4] || '').trim(), eq = String(f[5] || '').trim();
-    if (dia < hace30 || dia > hoyIso) return;
-    if (!nom) { r.sinNombre30++; return; }
-    const k = nom.toLowerCase() + '|' + eq.toLowerCase(), x = quien[k] || (quien[k] = { nombre: nom, equipo: eq, perfil: 'delegada', visitas: 0, ultima: '' });
-    x.visitas++; if (fecha >= x.ultima) { x.ultima = fecha; x.perfil = f[1] === 'comision' ? 'comision' : 'delegada'; }
-  });
-  r.quienes = Object.keys(quien).map(k => quien[k]).sort((a, b) => a.ultima < b.ultima ? 1 : a.ultima > b.ultima ? -1 : 0);
-  r.ultimas = conFecha.slice().sort((a, b) => String(a[0]) < String(b[0]) ? 1 : String(a[0]) > String(b[0]) ? -1 : 0).slice(0, 25)
-    .map(f => ({ fecha: String(f[0]), perfil: PERF.indexOf(f[1]) >= 0 ? f[1] : 'publico', nombre: String(f[4] || ''), equipo: String(f[5] || ''), tipo: String(f[3] || '') }));
-  r.personas.total = Object.keys(disp).length; r.personas.semana = Object.keys(disp7).length;
-  PERF.forEach(p => { r.personas[p] = Object.keys(dispPerf[p]).length; });
-  Object.keys(dispTipo).forEach(d => { const t = dispTipo[d]; r.porTipo[t] = (r.porTipo[t] || 0) + 1; });
-  return r;
-}
 /* COMPARTIDO:FIN */
 
 // ---------- configuración y datos de ejemplo (solo demo; jugadoras y resultados inventados) ----------
@@ -3822,7 +3784,7 @@ function restaurarPerfilPestana() {
   }
 }
 function activarPerfil(rol, clave) {
-  if (st.rol !== rol) { st.adm.datos=null; st.adm.sec=''; st.lst=null; st.bol=null; st.visitaPerfil=null; }
+  if (st.rol !== rol) { st.adm.datos=null; st.adm.sec=''; st.lst=null; st.bol=null; }
   st.clave=clave; st.rol=rol;
   arbitroActivo=null;
   guardarPerfilPestana(rol);
@@ -3838,7 +3800,7 @@ async function elegirPerfil(rol) {
     try {
       const acceso=await api.rol(clave);
       if(intento!==intentoPerfil)return;
-      if(acceso.rol===rol){activarPerfil(rol,clave); ocultarPortada(); contarVisita(); return setTab(rol==='comision'?'comision':'cargar');}
+      if(acceso.rol===rol){activarPerfil(rol,clave); ocultarPortada(); return setTab(rol==='comision'?'comision':'cargar');}
     } catch(e){if(intento!==intentoPerfil)return;}
   }
   pedirClave(rol);
@@ -3849,30 +3811,28 @@ function pedirClave(quiere) {
   const txt = st.quiere === 'comision' ? 'Poné la clave de la administradora.' : st.quiere === 'delegada' ? 'Poné la clave de las delegadas.' : 'Poné la clave de las delegadas o la de la administradora.';
   modal(`<h3>${tit}</h3><p class="hint">${txt} Este dispositivo la va a recordar.</p>
     <input class="in" id="mClave" type="password" autocomplete="section-${st.quiere || 'torneo'} current-password" aria-label="Clave">
-    ${quienGuardado() ? '' : camposQuien()}
     ${IS_GAS ? '' : '<p class="hint">En la demo: delegadas <b>5678</b>, administradora <b>1234</b>.</p>'}
     <ul class="errs" id="mErr" hidden></ul>
     <div class="btns"><button type="button" class="ghost" data-act="close">Cancelar</button><button type="button" class="primary" data-act="entrar">Entrar</button></div>`);
   setTimeout(() => { const el = $('mClave'); if (el) el.focus(); }, 60);
 }
 function entrar() {
-  const clave = $('mClave').value.trim(), quien = $('mNom') ? leerQuien() : quienGuardado();
+  const clave = $('mClave').value.trim();
   $('mErr').hidden = true;
-  if (!quien || !quien.nombre) { $('mErr').innerHTML = '<li>Poné tu nombre.</li>'; $('mErr').hidden = false; return; }
   const q=st.quiere, intento=++intentoPerfil, campo=$('mClave');
   const vigente=()=>intento===intentoPerfil && $('mClave')===campo && !$('modal').hidden;
   api.rol(clave).then(r => {
     if(!vigente())return;
     if (q === 'comision' && r.rol !== 'comision') throw new Error('Esa es la clave de las delegadas. Para entrar a Administración poné la clave de la administradora.');
     if(q==='delegada' && r.rol!=='delegada') throw new Error('Para abrir el perfil de delegada, ingresá su clave.');
-    activarPerfil(r.rol,clave); guardarQuienDatos(quien);
+    activarPerfil(r.rol,clave);
     st.quiere = null;
-    closeModal(); mostrarTabs(); renderPublico(); renderPortada(); contarVisita();
+    closeModal(); mostrarTabs(); renderPublico(); renderPortada();
     if (q) ocultarPortada();
     setTab(r.rol === 'comision' ? 'comision' : 'cargar');
   }).catch(err => { if(!vigente())return; $('mErr').innerHTML = `<li>${esc(msgError(err))}</li>`; $('mErr').hidden = false; });
 }
-function salir() { guardarPerfilPestana(null); ++intentoPerfil; if(st.rol)store.set('cp-acceso-'+st.rol,null); st.clave = null; st.rol = null; st.adm.datos = null; st.lst = null; store.set('cp-clave', null); store.set('cp-rol', null); mostrarTabs(); renderPublico(); setTab('inicio'); mostrarPortada(); }
+function salir() { guardarPerfilPestana(null); ++intentoPerfil; if(st.rol)store.set('cp-acceso-'+st.rol,null); st.clave = null; st.rol = null; st.adm.datos = null; st.lst = null; store.set('cp-clave', null); store.set('cp-rol', null); mostrarTabs(); renderPublico(); st.omitirUso=true; setTab('inicio'); st.omitirUso=false; mostrarPortada(); }
 function mostrarTabs() {
   // la fila de arriba es igual para todas; con clave aparece abajo la fila de lo que pueden cargar (otro tono).
   // Próxima va resaltada para delegadas y administradora porque ahí cargan día, hora y cancha.
@@ -3887,114 +3847,144 @@ function mostrarTabs() {
   $('rolTxt').textContent = st.rol === 'comision' ? 'Entraste como administradora.' : st.rol === 'delegada' ? 'Entraste como delegada.' : '';
 }
 // Administración: primero un menú (Boletín / Fixture y fechas / Equipos y más) y después cada parte
-// ---------- quién es: nombre y equipo de la delegada o la administradora en este dispositivo (lo ve la administradora en Visitas) ----------
-const quienGuardado = () => { const q = store.get('cp-quien'); return q && q.nombre ? q : null; };
-function camposQuien() {
-  const q = quienGuardado() || { nombre: st.form && st.form.delegada || '', equipo: '' };
-  return `<div class="field"><label for="mNom">Tu nombre</label><input class="in" id="mNom" maxlength="40" autocomplete="name" value="${esc(q.nombre || '')}"></div>
-    <div class="field"><label for="mEqQ">Tu equipo</label><select class="in" id="mEqQ"><option value="">(ninguno)</option>${todosLosEquipos().map(e => `<option${e === q.equipo ? ' selected' : ''}>${esc(e)}</option>`).join('')}</select></div>
-`;
+// Cada fila contiene exclusivamente el nombre de un contador y su total.
+let baseUso, perfilUso='',seccionUso='';
+const perfilesUso={publico:'Público',delegada:'Delegada',comision:'Administración',arbitros:'Árbitros'};
+const areasAdm={boletin:'Verificar partidos',fixture:'Fixture y fechas',otros:'Equipos y más',visitas:'Métricas',hub:'Mamis Hub',torneos:'Torneos cortos'};
+const franjasUso=['00–06','06–12','12–18','18–24'];
+function abrirUso(){
+  if(!baseUso)baseUso=new Promise((ok,no)=>{
+    const req=indexedDB.open('mamis-contadores',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('totales');
+    req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error);
+  }).catch(e=>{baseUso=null;throw e;});
+  return baseUso;
 }
-const leerQuien = () => ({ nombre: ($('mNom') && $('mNom').value || '').trim().slice(0, 40), equipo: $('mEqQ') ? $('mEqQ').value : '' });
-function guardarQuienDatos(q) {
-  if (!q || !q.nombre) return;
-  store.set('cp-quien', q);
-  if (st.form && !st.form.delegada) { st.form.delegada = q.nombre; remember(); }
+function registrarUso(vista,area){
+  const perfil=vista==='arbitros'?'arbitros':st.rol||'publico';
+  const seccion=area?'Administración · '+areasAdm[area]:vista==='otras'?(st.otras==='seven'?'Seven':'Nacional'):VISTAS[vista][1];
+  if(perfilUso===perfil && seccionUso===seccion)return;
+  const hora=Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'America/Argentina/Buenos_Aires'}).format(new Date()));
+  const claves=['s/'+seccion,'f/'+Math.floor(hora/6)];
+  if(perfilUso!==perfil)claves.push('p/'+perfil);
+  perfilUso=perfil;seccionUso=seccion;
+  abrirUso().then(db=>{
+    const tabla=db.transaction('totales','readwrite').objectStore('totales');
+    claves.forEach(k=>{const r=tabla.get(k);r.onsuccess=()=>tabla.put((r.result||0)+1,k);});
+  }).catch(()=>{});
 }
-// los dispositivos que ya tenían la clave guardada: se pregunta una sola vez
-function pedirQuien() {
-  modal(`<h3>¿Cómo te llamás?</h3>${camposQuien()}
-    <ul class="errs" id="mErr" hidden></ul>
-    <div class="btns"><button type="button" class="ghost" data-act="quienNo">Ahora no</button><button type="button" class="primary" data-act="quienGuardar">Guardar</button></div>`);
+async function cargarVisitas(){
+  if(st.rol!=='comision')return;
+  const el=$('visBox');
+  try{
+    const db=await abrirUso();
+    const valores=await new Promise((ok,no)=>{
+      const tabla=db.transaction('totales').objectStore('totales'),r=tabla.openCursor(),v={};
+      r.onsuccess=()=>{const c=r.result;if(!c)return ok(v);v[c.key]=c.value;c.continue();};r.onerror=()=>no(r.error);
+    });
+    if(st.rol!=='comision'||st.adm.sec!=='visitas')return;
+    const barras=(titulo,datos)=>{
+      const total=datos.reduce((n,x)=>n+x[1],0);
+      return '<section class="sec"><h2>'+titulo+'</h2>'+datos.map(([et,n])=>{
+        const p=total?100*n/total:0;
+        return '<div class="uso-fila"><div><b>'+esc(et)+'</b><span>'+n+' · '+p.toLocaleString("es-AR",{maximumFractionDigits:1})+'%</span></div><progress max="100" value="'+p+'"></progress></div>';
+      }).join('')+'</section>';
+    };
+    const secciones=Object.entries(valores).filter(([k])=>k.startsWith('s/')).map(([k,n])=>[k.slice(2),n]).sort((a,b)=>b[1]-a[1]);
+    const franjas=franjasUso.map((t,i)=>[t+' h',valores['f/'+i]||0]),suma=franjas.reduce((n,x)=>n+x[1],0);
+    const puntos=franjas.map((x,i)=>[20+i*90,94-(suma?84*x[1]/suma:0)]);
+    const curva=suma?'<svg viewBox="0 0 310 100" aria-hidden="true" style="display:block;width:100%;max-height:140px"><path d="M20 94H290" stroke="currentColor" opacity=".2"/><polyline points="'+puntos.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="3"/>'+puntos.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="var(--accent)"/>').join('')+'</svg>':'';
+    el.innerHTML='<p class="hint">Totales de este navegador. Cada apertura de perfil cuenta un ingreso y cada cambio de sección cuenta un uso.</p>'+
+      barras('Ingresos por perfil',Object.entries(perfilesUso).map(([k,v])=>[v,valores['p/'+k]||0]).sort((a,b)=>b[1]-a[1]))+
+      barras('Secciones más usadas',secciones)+barras('Uso por franja horaria · Argentina',franjas).replace('</h2>','</h2>'+curva);
+  }catch(e){el.textContent='El navegador no permitió consultar los contadores.';}
 }
-function guardarQuien() {
-  const q = leerQuien();
-  if (!q.nombre) { $('mErr').innerHTML = '<li>Poné tu nombre.</li>'; $('mErr').hidden = false; return; }
-  guardarQuienDatos(q); closeModal(); st.visitaPerfil = null; contarVisita();
-}
-
-// ---------- visitas: cada vez que alguien abre la app queda anotado (perfil, un número al azar del dispositivo y si es iPhone, Android o compu) ----------
-const PERF_VIS = [['publico', 'Público', '#5a5ad9'], ['delegada', 'Delegadas', '#8bbf2a'], ['comision', 'Administración', '#e0609b']];
-function contarVisita() {
-  const perfil = st.rol === 'comision' ? 'comision' : st.rol === 'delegada' ? 'delegada' : 'publico';
-  if (!IS_GAS || st.visitaPerfil === perfil) return;
-  if (st.rol && !quienGuardado() && !st.quienNo && !st.quienPregunto && (!$('modal') || $('modal').hidden)) { st.quienPregunto = true; return pedirQuien(); }
-  st.visitaPerfil = perfil;
-  const q = quienGuardado() || {};
-  let disp = store.get('cp-disp');
-  if (!disp) { disp = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); store.set('cp-disp', disp); }
-  const ua = navigator.userAgent || '', tipo = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPhone' : /Android/i.test(ua) ? 'Android' : 'Compu';
-  llamar('registrarVisita', { perfil: perfil, disp: disp, tipo: tipo, nombre: q.nombre || '', equipo: q.equipo || '' }).catch(() => { st.visitaPerfil = null; });
-}
-// demo: visitas inventadas de los últimos 40 días
-function visitasDemo() {
-  let sem = 7; const azar = () => { sem = (sem * 9301 + 49297) % 233280; return sem / 233280; };
-  const filas = [], hoyD = hoyDemo(), base = new Date(hoyD + 'T12:00:00');
-  const disp = (pref, n) => pref + Math.floor(azar() * n);
-  for (let d = 39; d >= 0; d--) {
-    const f = new Date(base.getTime() - d * 864e5), iso = f.toISOString().slice(0, 10), finde = f.getDay() === 0 || f.getDay() === 6;
-    const n = Math.round((finde ? 55 : 22) + azar() * 18 + (39 - d) * 0.6);
-    for (let k = 0; k < n; k++) {
-      const r = azar(), perfil = r < 0.8 ? 'publico' : r < 0.97 ? 'delegada' : 'comision';
-      const h = finde ? 9 + Math.floor(azar() * 13) : 18 + Math.floor(azar() * 5);
-      const dv = perfil === 'publico' ? disp('p', 140) : perfil === 'delegada' ? disp('d', 17) : 'a1', nd = perfil === 'delegada' ? Number(dv.slice(1)) : -1;
-      filas.push([iso + 'T' + String(h).padStart(2, '0') + ':' + String(Math.floor(azar() * 60)).padStart(2, '0'), perfil, dv, dv.charCodeAt(dv.length - 1) % 4 === 0 ? 'Android' : dv.charCodeAt(dv.length - 1) % 7 === 0 ? 'Compu' : 'iPhone',
-        perfil === 'comision' ? 'Administradora' : nd >= 0 ? NOMBRES_DEMO[nd % NOMBRES_DEMO.length] : '', nd >= 0 ? (EQUIPOS_DEMO[nd % EQUIPOS_DEMO.length] || '') : '']);
-    }
+const claveCortos='mamis-testing:torneos-cortos';
+function leerCortos(){return JSON.parse(localStorage.getItem(claveCortos)||'[]');}
+function rondasCortas(t){
+  if(t.formato==='liga')return Array.from({length:t.equipos.length-1+t.equipos.length%2},(_,i)=>ronda(t.equipos,i));
+  const capacidad=2**Math.ceil(Math.log2(t.equipos.length));
+  let pares=Array.from({length:capacidad/2},(_,i)=>[t.equipos[i],t.equipos[capacidad-1-i]||null]),rondas=[];
+  while(true){
+    const r=rondas.length;rondas.push(pares);
+    if(pares.length===1)break;
+    const ganan=pares.map(([a,b],i)=>{
+      if(r===0&&!b)return a;
+      const g=t.goles[r+'-'+i];
+      return a&&b&&g?(g[0]>g[1]?a:b):null;
+    });
+    pares=Array.from({length:ganan.length/2},(_,i)=>ganan.slice(i*2,i*2+2));
   }
-  return resumenVisitas_(filas, hoyD);
+  return rondas;
 }
-// "hoy 20:15", "ayer 9:30" o "martes 3/12 18:05"
-function cuandoVis(f) {
-  const d = String(f || '').slice(0, 10), h = String(f || '').slice(11, 16), hoyV = IS_GAS ? hoy() : hoyDemo();
-  if (!d) return '';
-  const dif = Math.round((new Date(hoyV + 'T12:00:00') - new Date(d + 'T12:00:00')) / 864e5), dt = new Date(d + 'T12:00:00');
-  const dia = dif === 0 ? 'hoy' : dif === 1 ? 'ayer' : ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][dt.getDay()] + ' ' + dt.getDate() + '/' + (dt.getMonth() + 1);
-  return dia + (h ? ' ' + h.replace(/^0/, '') : '');
+function tablaCorta(t,rondas){
+  const tabla=new Map(t.equipos.map(eq=>[eq,{eq,pj:0,pts:0,dif:0,gf:0}]));
+  rondas.forEach((r,i)=>r.forEach(([a,b],j)=>{
+    const g=t.goles[i+'-'+j];if(!g)return;
+    [a,b].forEach((eq,k)=>{const v=tabla.get(eq),d=g[k]-g[1-k];v.pj++;v.pts+=d>0?3:d===0?1:0;v.dif+=d;v.gf+=g[k];});
+  }));
+  return [...tabla.values()].sort((a,b)=>b.pts-a.pts||b.dif-a.dif||b.gf-a.gf||a.eq.localeCompare(b.eq,'es'));
 }
-function cargarVisitas() {
-  if (!$('visBox')) return;
-  if (!st.visitas) $('visBox').innerHTML = '<p class="hint">Cargando…</p>';
-  (IS_GAS ? llamar('comisionVisitas', st.clave) : intentar(visitasDemo))
-    .then(r => { st.visitas = r; renderVisitas(); })
-    .catch(err => { $('visBox').innerHTML = `<p class="empty">No se pudo traer: ${esc(msgError(err))}</p>`; });
+function verCortos(){
+  const admin=st.rol==='comision'&&st.tab==='comision'&&st.adm.sec==='torneos';
+  const el=$(admin?'cortosAdmin':'cortosPublico'),lista=leerCortos();
+  const t=lista.find(t=>t.id===st.torneoCorto)||lista[0];
+  el.innerHTML=(admin?'<button class="primary" data-act="nuevoCorto">Crear torneo</button>':'')+
+    (!t?'<p class="hint">Todavía no hay torneos cortos.</p>':'<label>Torneo<select class="in" id="selectorCorto">'+lista.map(x=>'<option value="'+esc(x.id)+'" '+(t===x?'selected':'')+'>'+esc(x.nombre)+'</option>').join('')+'</select></label>');
+  if(!t)return;
+  st.torneoCorto=t.id;
+  const rondas=rondasCortas(t);
+  let h='<h3>'+esc(t.nombre)+'</h3><p class="hint">'+(t.formato==='liga'?'Todos contra todos':'Eliminación directa')+' · '+t.equipos.length+' equipos · '+rondas.length+' rondas</p>';
+  if(t.formato==='liga')h+='<table><thead><tr><th>Equipo</th><th>PJ</th><th>Pts.</th><th>Dif.</th></tr></thead><tbody>'+tablaCorta(t,rondas).map(v=>'<tr><td>'+esc(v.eq)+'</td><td>'+v.pj+'</td><td>'+v.pts+'</td><td>'+v.dif+'</td></tr>').join('')+'</tbody></table>';
+  rondas.forEach((r,i)=>{
+    const d=new Date(t.inicio+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+i*t.intervalo);
+    h+='<h3>'+(t.formato==='copa'&&r.length===1?'Final':'Ronda '+(i+1))+' · '+esc(fmtDia(d.toISOString().slice(0,10)))+'</h3>';
+    r.forEach(([a,b],j)=>{
+      const k=i+'-'+j,g=t.goles[k],libre=t.formato==='copa'&&i===0&&!b;
+      h+='<div class="pend"><div>'+esc(a||'Por definir')+(libre?' · pasa de ronda':' vs '+esc(b||'Por definir'))+(g?' <b>'+g.join(' – ')+'</b>':'')+'</div>'+
+        (admin&&a&&b?'<button class="linkc" data-act="puntuarCorto" data-v="'+k+'">'+(g?'Editar':'Resultado')+'</button>':'')+'</div>';
+      if(t.formato==='copa'&&r.length===1&&g)h+='<p><b>🏆 Campeón: '+esc(g[0]>g[1]?a:b)+'</b></p>';
+    });
+  });
+  el.insertAdjacentHTML('beforeend',h);
 }
-function renderVisitas() {
-  const r = st.visitas, el = $('visBox');
-  if (!r || !el) return;
-  if (!r.total) { el.innerHTML = '<p class="empty">Todavía no hay visitas anotadas. Se empiezan a contar desde esta versión de la app.</p>'; return; }
-  const num = n => Number(n || 0).toLocaleString('es-AR');
-  const tile = (n, t, cls) => `<div class="vistile${cls ? ' ' + cls : ''}"><b>${num(n)}</b><span>${t}</span></div>`;
-  const maxP = Math.max(1, ...PERF_VIS.map(([k]) => r.porPerfil[k] || 0));
-  const maxD = Math.max(1, ...r.dias.map(d => d.publico + d.delegada + d.comision));
-  const hMax = r.horas.indexOf(Math.max(...r.horas));
-  const tipos = [['iPhone', '📱 iPhone'], ['Android', '🤖 Android'], ['Compu', '💻 Compu'], ['Otro', 'Otro']].filter(([k]) => r.porTipo[k]);
-  const totT = tipos.reduce((a, [k]) => a + r.porTipo[k], 0) || 1;
-  el.innerHTML = `<div class="vistiles">${tile(r.hoy, 'hoy')}${tile(r.semana, 'últimos 7 días')}${tile(r.mes, 'últimos 30 días')}${tile(r.total, 'en total', 'tot')}</div>` +
-    `<p class="hint">Entraron <b>${num(r.personas.total)} personas distintas</b> (${num(r.personas.semana)} en los últimos 7 días). Se cuenta desde el ${esc(fmtLargo_(r.desde))}.</p>` +
-    '<section class="sec"><h2>Por perfil</h2>' + PERF_VIS.map(([k, t, c]) => `<div class="visbar"><div class="vbt"><b>${t}</b><span>${num(r.porPerfil[k])} ${r.porPerfil[k] === 1 ? 'visita' : 'visitas'} · ${num(r.personas[k])} ${r.personas[k] === 1 ? 'persona' : 'personas'}</span></div>` +
-      `<div class="vbb"><i style="width:${Math.max(2, Math.round(100 * (r.porPerfil[k] || 0) / maxP))}%;background:${c}"></i></div></div>`).join('') + '</section>' +
-    '<section class="sec"><h2>Últimos 14 días</h2><div class="visdias" role="img" aria-label="Visitas por día de los últimos 14 días">' + r.dias.map(d => {
-      const tot = d.publico + d.delegada + d.comision, dia = new Date(d.d + 'T12:00:00');
-      return `<div class="vdcol" title="${esc(fmtLargo_(d.d))}: ${tot} visitas"><span class="vdn">${tot || ''}</span><div class="vdbar" style="height:${Math.round(100 * tot / maxD)}%">` +
-        PERF_VIS.map(([k, , c]) => d[k] ? `<i style="flex:${d[k]};background:${c}"></i>` : '').join('') + `</div><span class="vdl">${dia.getDate()}</span></div>`;
-    }).join('') + '</div><div class="visley">' + PERF_VIS.map(([, t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('') + '</div></section>' +
-    `<section class="sec"><h2>Desde dónde entran</h2><div class="vistipos">${tipos.map(([k, t]) => `<div><b>${Math.round(100 * r.porTipo[k] / totT)}%</b><span>${t}</span></div>`).join('')}</div>` +
-    `<p class="hint">El horario con más visitas es de <b>${hMax} a ${hMax + 1} hs</b>.</p></section>` +
-    '<section class="sec"><h2>Quién entró <small>últimos 30 días</small></h2>' + ((r.quienes || []).length ? '<div class="visq">' + r.quienes.map(x =>
-      `<div class="visqf"><div><b>${esc(x.nombre)}</b>${x.equipo ? `<small>${esc(x.equipo)}</small>` : ''}</div><span class="vispf vp-${x.perfil}">${x.perfil === 'comision' ? 'Administración' : 'Delegada'}</span><span class="visqn">${num(x.visitas)} ${x.visitas === 1 ? 'vez' : 'veces'}<small>${esc(cuandoVis(x.ultima))}</small></span></div>`).join('') + '</div>' : '<p class="empty">Todavía no hay nombres.</p>') +
-    (r.sinNombre30 ? `<p class="hint">Además hubo <b>${num(r.sinNombre30)} visitas</b> del público, que entra sin nombre.</p>` : '') + '</section>' +
-    '<section class="sec"><h2>Últimas entradas</h2><div class="visult">' + (r.ultimas || []).map(x => `<div><span class="visuh">${esc(cuandoVis(x.fecha))}</span><span class="visun">${x.nombre ? `<b>${esc(x.nombre)}</b>${x.equipo ? ' · ' + esc(x.equipo) : ''}` : 'Alguien del público'}</span><span class="vispf vp-${x.perfil}">${x.perfil === 'comision' ? 'Adm.' : x.perfil === 'delegada' ? 'Delegada' : 'Público'}</span></div>`).join('') + '</div></section>' +
-    '<p class="hint sm">Cada vez que alguien abre la app cuenta como una visita. Las personas se cuentan por dispositivo: si alguien entra desde el celular y desde la compu, cuenta como dos.</p>' +
-    '<button type="button" class="ghost wide" data-act="visActualizar">↻ Actualizar</button>';
+function nuevoCorto(){
+  if(st.rol!=='comision')return;
+  modal('<h3>Crear torneo corto</h3><label>Nombre<input class="in" id="tcNom" maxlength="80"></label><label>Formato<select class="in" id="tcFormato"><option value="liga">Liga · todos contra todos a una rueda</option><option value="copa">Copa · eliminación directa</option></select></label><label>Equipos (uno por renglón)<textarea class="in" rows="5" id="tcEquipos"></textarea></label><label>Primera jornada<input class="in" type="date" id="tcDia" value="'+hoy()+'"></label><label>Programación<select class="in" id="tcIntervalo"><option value="0">Todo en un día</option><option value="1">Una ronda por día</option><option value="7">Una ronda por semana</option></select></label><p class="hint">En copa, el orden de los equipos define los cruces. Si faltan equipos para completar la llave, los primeros pasan de ronda.</p><p id="tcErr" role="alert"></p><div class="btns"><button class="ghost" data-act="close">Cancelar</button><button class="primary" data-act="crearCorto">Crear fixture</button></div>');
+}
+function crearCorto(){
+  if(st.rol!=='comision')return;
+  const nombre=$('tcNom').value.trim(),equipos=$('tcEquipos').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),inicio=$('tcDia').value;
+  const err=m=>$('tcErr').textContent=m;
+  if(!nombre||!inicio||equipos.length<2||equipos.length>64)return err('Ingresá el nombre, el día y entre 2 y 64 equipos.');
+  if(new Set(equipos.map(x=>x.toLocaleLowerCase('es'))).size!==equipos.length)return err('Hay un equipo repetido.');
+  const t={id:crypto.randomUUID(),nombre,formato:$('tcFormato').value,equipos,inicio,intervalo:Number($('tcIntervalo').value),goles:{}};
+  try{localStorage.setItem(claveCortos,JSON.stringify([t,...leerCortos()]));}catch(e){return err('No se pudo guardar el torneo en este navegador.');}
+  st.torneoCorto=t.id;closeModal();verCortos();
+}
+function puntuarCorto(k,guardar){
+  if(st.rol!=='comision')return;
+  const lista=leerCortos(),t=lista.find(x=>x.id===st.torneoCorto);if(!t)return;
+  const [i,j]=k.split('-').map(Number),par=rondasCortas(t)[i]?.[j];if(!par||!par[0]||!par[1])return;
+  const previo=t.goles[k];
+  if(!guardar)return modal('<h3>Resultado</h3>'+par.map((eq,n)=>'<label>'+esc(eq)+'<input id="tcG'+n+'" class="in" type="number" min="0" max="999" step="1" value="'+(previo?previo[n]:'')+'"></label>').join('')+(t.formato==='copa'?'<p class="hint">En caso de empate, cargá el resultado con la definición incluida.</p>':'')+'<p role="alert" id="tcErr"></p><div class="btns"><button class="ghost" data-act="close">Cancelar</button><button class="primary" data-act="guardarPuntosCortos" data-v="'+esc(k)+'">Guardar</button></div>');
+  const g=[0,1].map(n=>$('tcG'+n).value.trim());
+  if(g.some(v=>!/^\d{1,3}$/.test(v)))return $('tcErr').textContent='Ingresá ambos resultados.';
+  const goles=g.map(Number);if(t.formato==='copa'){
+    if(goles[0]===goles[1])return $('tcErr').textContent='En eliminación directa debe quedar un ganador.';
+    if(previo && (previo[0]>previo[1])!==(goles[0]>goles[1]) && t.goles[(i+1)+'-'+Math.floor(j/2)])return $('tcErr').textContent='El equipo clasificado ya jugó la ronda siguiente.';
+  }
+  t.goles[k]=goles;try{localStorage.setItem(claveCortos,JSON.stringify(lista));}catch(e){return $('tcErr').textContent='No se pudo guardar el resultado.';}
+  closeModal();verCortos();
 }
 function mostrarAdm(sec) {
   if (sec !== undefined) st.adm.sec = sec;
   const s = st.adm.sec || '';
   $('admMenu').hidden = !!s;
-  [['boletin', 'admBoletin'], ['fixture', 'admFixture'], ['otros', 'admOtros'], ['visitas', 'admVisitas']].forEach(([k, id]) => { $(id).hidden = s !== k; });
+  [['boletin', 'admBoletin'], ['fixture', 'admFixture'], ['otros', 'admOtros'], ['visitas', 'admVisitas'], ['torneos','admCortos']].forEach(([k, id]) => { $(id).hidden = s !== k; });
   const hub = $('mhAdmin');
   if (hub) hub.hidden = st.rol !== 'comision' || s !== 'hub';
+  if (s === 'torneos') verCortos();
   if (s === 'visitas') cargarVisitas();
 }
 function cargarComision() {
@@ -6804,7 +6794,7 @@ function guardarHorario(id) {
     .catch(err => modal(`<h3>No se pudo guardar</h3><ul class="errs"><li>${esc(msgError(err))}</li></ul><div class="btns"><button type="button" class="ghost" data-act="close">Volver</button></div>`));
 }
 
-const VISTAS = { arbitros:['vArbitros','Árbitros'], reglamento: ['vRegl', 'Reglamento'], otras: ['vOtras', 'Otras competencias'], reunion: ['vReunion', 'Reunión de delegadas'], anterior: ['vAnterior', 'Torneo anterior'], equipos: ['vEquipos', 'Equipos'], inicio: ['vInicio', 'Actualidad'], sanciones: ['vSanciones', 'Sanciones'], cargar: ['vCargar', 'Carga de partido'], listas: ['vListas', 'Lista de buena fe'], proxima: ['vProxima', 'Próximas fechas'], fixture: ['vFixture', 'Fixture completo'], boletines: ['vBoletines', 'Boletines'], actas: ['vActas', 'Disposiciones'], comision: ['vComision', 'Administración'] };
+const VISTAS = { cortos:["vCortos","Torneos cortos"], arbitros:['vArbitros','Árbitros'], reglamento: ['vRegl', 'Reglamento'], otras: ['vOtras', 'Otras competencias'], reunion: ['vReunion', 'Reunión de delegadas'], anterior: ['vAnterior', 'Torneo anterior'], equipos: ['vEquipos', 'Equipos'], inicio: ['vInicio', 'Actualidad'], sanciones: ['vSanciones', 'Sanciones'], cargar: ['vCargar', 'Carga de partido'], listas: ['vListas', 'Lista de buena fe'], proxima: ['vProxima', 'Próximas fechas'], fixture: ['vFixture', 'Fixture completo'], boletines: ['vBoletines', 'Boletines'], actas: ['vActas', 'Disposiciones'], comision: ['vComision', 'Administración'] };
 function perfilDeVista(t) {
   if (t === 'comision') return 'comision';
   if (['cargar','listas','reunion'].includes(t)) return 'delegada';
@@ -6817,6 +6807,7 @@ function setTab(t, desdeAdministracion = false) {
   if (requerido && st.rol !== requerido && !correccion) return elegirPerfil(requerido);
   if (st.edit && t !== 'cargar') salirEdicion();          // si sale de la corrección sin guardar, no queda nada a medias
   st.tab = t;
+  if($('portada').hidden && !st.omitirUso) registrarUso(t,t==='comision' && areasAdm[st.adm.sec]?st.adm.sec:null);
   document.body.classList.toggle('mh-isolated', t === 'anterior' || t === 'reglamento' || t === 'arbitros');
   try { sessionStorage.setItem('mamis-testing:cp-vista', t); } catch (e) { /* sin memoria de la pestaña */ }
   Object.keys(VISTAS).forEach(k => { $(VISTAS[k][0]).hidden = k !== t; });
@@ -6834,6 +6825,7 @@ function setTab(t, desdeAdministracion = false) {
   if (t === 'anterior') cargarAnterior();
   if (t === 'reunion') { st.reu = st.reu || {}; renderReunion(); }
   if (t === 'reglamento') cargarReglamento();
+  if(t==='cortos')verCortos();
   if(t==='arbitros'){renderArbitros();if(!st.pub)cargarPublico();}
   if (t === 'otras') cargarOtras();
   if (['equipos', 'inicio', 'sanciones', 'proxima', 'fixture', 'actas', 'boletines', 'reunion'].includes(t) || (t === 'cargar' && !st.pub)) cargarPublico();
@@ -7676,7 +7668,12 @@ document.addEventListener('click', e => {
     case 'portada': return mostrarPortada();
     case 'falloTD': return editarFalloTD(b.dataset.clave);
     case 'guardarTD': return guardarFalloTD(b.dataset.clave);
-    case 'admSec': mostrarAdm(b.dataset.v); return window.scrollTo(0, 0);
+    case 'nuevoCorto': return nuevoCorto();
+    case 'crearCorto': return crearCorto();
+    case 'puntuarCorto': return puntuarCorto(b.dataset.v,false);
+    case 'guardarPuntosCortos': return puntuarCorto(b.dataset.v,true);
+    case 'verCortos': menuOtras(false);return setTab('cortos');
+    case 'admSec': if(st.rol==='comision')registrarUso('comision',areasAdm[b.dataset.v]?b.dataset.v:null); mostrarAdm(b.dataset.v); return window.scrollTo(0, 0);
     case 'visActualizar': return cargarVisitas();
     case 'actualizar': return actualizar();
     case 'arbAlta': return fichaArbitro('alta');
@@ -7730,8 +7727,6 @@ document.addEventListener('click', e => {
     case 'elegirAudioLocal': return $('otAudioLocal').click();
     case 'quitarAudioLocal': return seleccionarAudioLocal(null);
     case 'otrasVideoCerrar': return cerrarVideoOtras();
-    case 'quienGuardar': return guardarQuien();
-    case 'quienNo': st.quienNo = true; closeModal(); st.visitaPerfil = null; return contarVisita();
     case 'otrasCompartir': return compartirVideoOtras();
     case 'otrasExpCancelar': cancelarExport(); return closeModal();
     case 'otrasExpCompartir': return compartirArchivoVideo();
@@ -7864,6 +7859,7 @@ document.addEventListener('change', e => {
       if(!key)return aviso('Elegí la jugadora.');
       achicarLogo(t.files[0],160).then(src=>{mhState.retratos=mhState.retratos||{};mhState.retratos[key]=src;mhSave();aviso('Foto guardada.');}).catch(e=>aviso(msgError(e)));return;
     }
+    case 'selectorCorto': st.torneoCorto=t.value;return verCortos();
     case 'canchaProxima': st.canchaProxima=t.value;renderProxima();if($('canchaProxima')?.closest('details'))$('canchaProxima').closest('details').open=true;return;
     case 'oPdfTorneo': return importarPdfTorneo(t);
     case 'oLogoArch': { const fl = t.files && t.files[0]; achicarLogo(fl, 240).then(u => u.length > 47000 ? achicarLogo(fl, 170) : u).then(u => { st.otrasLogoPend = u; $('oLogoPrev').innerHTML = `<img src="${u}" alt="">`; }).catch(err => { $('oErr').innerHTML = `<li>${esc(msgError(err))}</li>`; $('oErr').hidden = false; }); t.value = ''; return; }
@@ -7958,6 +7954,7 @@ function renderPortada() {
     <button type="button" class="pt-op pt-adm" data-act="ptAdmin"><span class="pt-ic" aria-hidden="true">🔑</span><span class="pt-tx"><b>Perfil administración</b><small>Verificar planillas, corregir y armar el boletín.</small>${ya('comision')}</span><span class="pt-fl" aria-hidden="true">›</span></button>`;
 }
 function mostrarPortada() {
+  perfilUso=seccionUso="";
   if (st.edit) salirEdicion();
   renderPortada();
   $('portada').hidden = false; document.body.classList.add('con-portada'); $('portada').scrollTop = 0;
@@ -8016,9 +8013,8 @@ function init(data) {
   try { vista = sessionStorage.getItem('mamis-testing:cp-vista') || ''; } catch (e) { vista = ''; }
   const sePuede = v => VISTAS[v] && (!perfilDeVista(v) || perfilDeVista(v) === st.rol);
   if (vista && sePuede(vista)) setTab(vista);
-  else { setTab('inicio'); mostrarPortada(); }
+  else { st.omitirUso=true; setTab('inicio'); st.omitirUso=false; mostrarPortada(); }
   cargarLogos();
-  setTimeout(contarVisita, 2500);                           // cuenta la visita (sin demorar la entrada)
 }
 /* MAMIS HUB V70 — prototype isolated, local demo only */
 const mhKey='mamis-hub-v701-testing';
