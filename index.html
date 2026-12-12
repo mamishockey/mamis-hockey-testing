@@ -1000,7 +1000,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 #mhDock .mh-digits,#mhCountDetail .mh-digits{display:grid;justify-items:center;gap:5px}
 .mh-dia-grande{font:700 30px/1 "Barlow Condensed",sans-serif;color:#eff887}.mh-hora{display:flex;gap:5px}
 .mh-cumples{list-style:none;padding:0;margin:12px 0}.mh-cumples li{padding:5px}.mh-cumples img,.arb-foto{width:38px;height:38px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:7px}
-</style></head>
+</style><style>.acceso-arbitral{width:100%;margin-top:18px;border-top:1px solid #ffffff36;padding-top:10px}.acceso-arbitral .pt-ant{margin:0}#vArbitros .volver{margin-top:16px}</style></head>
 <body>
 <svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none"><defs><filter id="tinta-escudo-octubre" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.1529 0.4275 0.6667 0.8745 1.0000 1.0000"/><feFuncG type="table" tableValues="0.0314 0.0667 0.1569 0.4118 0.8549 1.0000"/><feFuncB type="table" tableValues="0.1137 0.2392 0.3647 0.6078 0.9137 1.0000"/></feComponentTransfer></filter></defs></svg>
 <section class="portada" id="portada" hidden aria-label="Menú principal">
@@ -1048,6 +1048,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
     <div class="bandas pt-banda" id="ptBanda" hidden></div>
     <p class="pt-preg">¿Cómo querés entrar?</p>
     <div class="pt-ops" id="ptOps"></div>
+    <aside class="acceso-arbitral"><button type="button" class="pt-ant" data-act="ptArbitros">Acceso de árbitros <span aria-hidden="true">›</span></button></aside>
     <button type="button" class="pt-ant" data-act="ptAnterior"><span aria-hidden="true">🏆</span> Ver resultados del torneo anterior</button>
     <p class="pt-pie"><button type="button" class="linkc" data-act="instalar">Tener la app en este dispositivo</button></p>
   </div>
@@ -1064,7 +1065,6 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
     <h1 id="h1">Actualidad</h1>
     <nav class="tabs" id="tabs" aria-label="Secciones">
       <button type="button" data-tab="equipos" aria-pressed="false">Equipos</button>
-      <button type="button" data-tab="arbitros" aria-pressed="false">Árbitros</button>
       <button type="button" data-tab="inicio" aria-pressed="true">Actualidad</button>
       <button type="button" data-tab="proxima" aria-pressed="false"><span>Próximas</span> <span>fechas</span></button>
       <button type="button" data-tab="fixture" aria-pressed="false">Fixture</button>
@@ -1098,7 +1098,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
   </div>
 </main>
 
-<main id="vArbitros" hidden><div class="wrap"><section class="sec"><h2>Árbitros</h2><div id="arbBox"></div></section></div></main>
+<main id="vArbitros" hidden><div class="wrap"><button class="linkc volver" type="button" data-act="portada">‹ Volver al menú</button><section class="sec"><h2>Árbitros</h2><div id="arbBox"></div></section></div></main>
 <main id="vEquipos" hidden>
   <div class="wrap">
     <div id="eqPub"></div>
@@ -6342,10 +6342,22 @@ function datosArbitraje(){
 function guardarArbitraje(datos){
   localStorage.setItem('mamis-testing:arbitraje',JSON.stringify(datos));
 }
-function arbitrajeTexto(f){
-  const d=datosArbitraje(),ids=d.partidos[f.id]||[];
-  const nombres=d.personas.filter(a=>ids.includes(a.id)).map(a=>a.nombre);
-  return nombres.length?'Arbitraje: '+nombres.join(' · '):'';
+function designados(id){
+  const d=datosArbitraje(), ids=d.partidos[id]||[];
+  return d.personas.filter(a=>ids.includes(a.id));
+}
+function arbitrajeHtml(f){
+  const personas=designados(f.id);
+  if(!personas.length)return '';
+  const nombres='Arbitraje: '+personas.map(a=>a.nombre).join(' · ');
+  return st.rol==='delegada'||st.rol==='comision'
+    ? '<button type="button" class="linkc" data-act="consultaArbitraje" data-id="'+esc(f.id)+'">'+esc(nombres)+' ›</button>'
+    : esc(nombres);
+}
+function consultaArbitraje(id){
+  if(st.rol!=='delegada' && st.rol!=='comision')return;
+  const fichas=designados(id).map(a=>'<div class="pend"><div>'+(a.foto?'<img class="arb-foto" alt="" src="'+esc(a.foto)+'">':'')+'<b>'+esc(a.nombre)+'</b><small>Forma de pago: '+esc(a.pago)+'</small></div></div>');
+  modal('<h3>Arbitraje del partido</h3>'+fichas.join('')+'<button class="ghost wide" data-act="close">Cerrar</button>');
 }
 function renderArbitros(){
   const box=$('arbBox');if(!box)return;
@@ -6406,12 +6418,13 @@ function designarArbitro(id,quitar){
   d.partidos[id]=[...ids];guardarArbitraje(d);renderArbitros();renderFixture();renderProxima();
 }
 function fxCard(f, sedes) {
+  const arbitraje=arbitrajeHtml(f);
   return `<div class="fx">
       <div class="fxeq"><b>${escudo(f.local)}${esc(f.local)}${colorDots(f.local)}</b><span>vs</span><b>${escudo(f.visitante)}${esc(f.visitante)}${colorDots(f.visitante)}</b></div>
       <div class="fxmeta${cuandoTexto_(f) ? '' : ' pend'}">${esc(cuandoTexto_(f) || 'Día y hora a confirmar')}</div>
       ${f.sede ? sedeHtml(f, sedes) : '<div class="fxsede"><span class="pend">Cancha a confirmar</span></div>'}
       ${f.suspendido ? `<p class="hint">${esc(f.suspendido.replace(/\. Avisó:.*$/, ''))}.</p>` : ''}
-      ${arbitrajeTexto(f) ? '<p class="hint">'+esc(arbitrajeTexto(f))+'</p>' : ''}
+      ${arbitraje ? '<p class="hint">'+arbitraje+'</p>' : ''}
       <div class="mapabox" id="mapa-${esc(f.id)}" hidden></div>
       ${st.rol === 'delegada' ? `<button type="button" class="ghost sm" data-act="pEditar" data-id="${esc(f.id)}">${cuandoTexto_(f) || f.sede ? 'Cambiar día, hora o cancha' : 'Cargar día, hora y cancha'}</button>` : ''}
       <button type="button" class="ghost sm" data-act="flyer" data-id="${esc(f.id)}" style="margin-top:8px">Armar flyer del partido</button>
@@ -6495,6 +6508,7 @@ function renderFixture() {
     (fil.eq || fil.fx ? '<p class="hint cuenta"><button type="button" class="linkc" data-act="xFilLimpiar">Ver todo el fixture</button></p>' : '');
   // enRec: la fila va en una fecha para recuperar (ahí se aclara de qué fecha es el partido)
   const fila = (f, enRec, diaFecha) => {
+    const arbitraje=arbitrajeHtml(f);
     const [gl, gv] = f.res ? f.res.split('-').map(x => Number(x)) : [null, null];
     const gana = f.res ? (gl > gv ? 'l' : gv > gl ? 'v' : '') : '';
     const mid = f.res ? `<b class="fxres">${esc(f.res)}</b>` : f.suspendido && !f.enVerif && !enRec ? '<span class="fxsus">Susp.</span>' : 'vs';
@@ -6503,7 +6517,7 @@ function renderFixture() {
       : f.suspendido ? (f.res || f.enVerif ? `Suspendido y recuperado${f.dia ? ' el ' + esc(fmtDia(f.dia)) : ''}` : `Suspendido · se recupera ${f.dia ? 'el ' + esc(fmtDia(f.dia)) : 'en un día a confirmar'}`)
       : '';
     return `<tr><td class="r${gana === 'l' ? ' g' : ''}${marca(f.local)}">${esc(f.local)}</td><td class="m">${mid}</td><td class="${gana === 'v' ? 'g' : ''}${marca(f.visitante)}">${esc(f.visitante)}</td></tr>` +
-      (arbitrajeTexto(f)?'<tr class="cu"><td colspan="3">'+esc(arbitrajeTexto(f))+'</td></tr>':'') +
+      (arbitraje?'<tr class="cu"><td colspan="3">'+arbitraje+'</td></tr>':'') +
       (nota ? `<tr class="cu${f.suspendido && !enRec ? ' su' : ''}"><td colspan="3">${nota}</td></tr>` : '') +
       (f.enVerif ? '<tr class="cu"><td colspan="3">Jugado: el resultado está cargado y falta verificarlo</td></tr>'
         : !f.res && !f.suspendido && cuandoTexto_(f) && (f.hora || f.sede || f.dia !== diaFecha) ? `<tr class="cu"><td colspan="3">${esc(cuandoTexto_(f))}${f.sede ? ' · ' + esc(f.sede) : ''}</td></tr>` : '');   // el día solo, ya está en el título
@@ -6803,7 +6817,7 @@ function setTab(t, desdeAdministracion = false) {
   if (requerido && st.rol !== requerido && !correccion) return elegirPerfil(requerido);
   if (st.edit && t !== 'cargar') salirEdicion();          // si sale de la corrección sin guardar, no queda nada a medias
   st.tab = t;
-  document.body.classList.toggle('mh-isolated', t === 'anterior' || t === 'reglamento');
+  document.body.classList.toggle('mh-isolated', t === 'anterior' || t === 'reglamento' || t === 'arbitros');
   try { sessionStorage.setItem('mamis-testing:cp-vista', t); } catch (e) { /* sin memoria de la pestaña */ }
   Object.keys(VISTAS).forEach(k => { $(VISTAS[k][0]).hidden = k !== t; });
   $('hCargar').hidden = t !== 'cargar';
@@ -7672,6 +7686,9 @@ document.addEventListener('click', e => {
     case 'arbGuardar': return guardarFichaArbitro(b.dataset.v,b);
     case 'arbDesignar': return designarArbitro($('arbPartido').value,false);
     case 'arbRetirar': return designarArbitro(b.dataset.id,true);
+    case 'ptArbitros':
+      ++intentoPerfil; activarPerfil(null,null); ocultarPortada(); return setTab('arbitros');
+    case 'consultaArbitraje': return consultaArbitraje(b.dataset.id);
     case 'ptPublico': return elegirPerfil(null);
     case 'verAnterior': closeModal(); st.antDesde = st.tab; return setTab('anterior');
     case 'ptAnterior': st.antDesde = 'portada'; ocultarPortada(); return setTab('anterior');
