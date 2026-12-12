@@ -1,0 +1,74 @@
+[
+  {
+    "id": "tercer-tiempo",
+    "nombre": "Tercer tiempo",
+    "genero": "Fiestera",
+    "estilo": "Cumbia",
+    "autor": "Música original para Mamis Hockey",
+    "credito": "Tercer tiempo · Instrumental original para Mamis Hockey",
+    "original": true
+  },
+  {
+    "id": "vuelta-olimpica",
+    "nombre": "Vuelta olímpica",
+    "genero": "Fiestera",
+    "estilo": "Cuarteto",
+    "autor": "Música original para Mamis Hockey",
+    "credito": "Vuelta olímpica · Instrumental original para Mamis Hockey",
+    "original": true
+  },
+  {
+    "id": "pase-filtrado",
+    "nombre": "Pase filtrado",
+    "genero": "Latina",
+    "estilo": "Reggaetón",
+    "autor": "Música original para Mamis Hockey",
+    "credito": "Pase filtrado · Instrumental original para Mamis Hockey",
+    "original": true
+  },
+  {
+    "id": "welcome-to-the-show",
+    "nombre": "Welcome to the Show",
+    "genero": "Motivacional",
+    "estilo": "Rock de estadio",
+    "autor": "Kevin MacLeod",
+    "credito": "Welcome to the Show — Kevin MacLeod (https://incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · Adaptación para video",
+    "fuente": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Welcome%20to%20the%20Show.mp3"
+  },
+  {
+    "id": "kick-shock",
+    "nombre": "Kick Shock",
+    "genero": "Fiestera",
+    "estilo": "Electrónica bailable",
+    "autor": "Kevin MacLeod",
+    "credito": "Kick Shock — Kevin MacLeod (https://incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · Adaptación para video",
+    "fuente": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Kick%20Shock.mp3"
+  },
+  {
+    "id": "hall-of-the-mountain-king",
+    "nombre": "Hall of the Mountain King",
+    "genero": "Furor",
+    "estilo": "Clásica · Grieg",
+    "autor": "Kevin MacLeod",
+    "credito": "Hall of the Mountain King — Kevin MacLeod (https://incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · Adaptación para video",
+    "fuente": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Hall%20of%20the%20Mountain%20King.mp3"
+  },
+  {
+    "id": "impact-prelude",
+    "nombre": "Impact Prelude",
+    "genero": "Épica",
+    "estilo": "Cinemática",
+    "autor": "Kevin MacLeod",
+    "credito": "Impact Prelude — Kevin MacLeod (https://incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · Adaptación para video",
+    "fuente": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Impact%20Prelude.mp3"
+  },
+  {
+    "id": "volatile-reaction",
+    "nombre": "Volatile Reaction",
+    "genero": "Furor",
+    "estilo": "Acción orquestal",
+    "autor": "Kevin MacLeod",
+    "credito": "Volatile Reaction — Kevin MacLeod (https://incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · Adaptación para video",
+    "fuente": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Volatile%20Reaction.mp3"
+  }
+]
