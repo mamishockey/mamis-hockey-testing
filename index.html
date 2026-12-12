@@ -1004,7 +1004,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
     <div class="hmarca"><span class="hlogo" id="hLogo" aria-hidden="true"></span><span class="liga" id="liga">Torneo 2027 - Mamis Hockey Neuquén</span></div>
     <div class="bandas" id="destacado" hidden></div>
     <div class="hrow">
-      <div class="hcol"><button type="button" class="amenu" data-act="portada" aria-label="Volver al menú principal">⌂ Menú</button><button type="button" class="amenu" data-act="reglamento">📖 Reglamento</button></div>
+      <div class="hcol"><button type="button" class="amenu" id="menuPerfilActual" data-act="portada" aria-label="Volver al menú principal">⌂ Menú</button><button type="button" class="amenu" data-act="reglamento">📖 Reglamento</button></div>
       <div class="hcol hotras" id="hOtras" hidden><button type="button" class="amenu otbtn" id="bOtras" data-act="otrasMenu" aria-expanded="false" aria-controls="hOtrasMenu"><span class="ottx">Otras competencias</span><span class="otfl" aria-hidden="true">▾</span></button><div class="hotrasmenu" id="hOtrasMenu" hidden><button type="button" class="amenu" data-act="otras" data-v="nacional">Nacional</button><button type="button" class="amenu" data-act="otras" data-v="seven">Seven</button></div></div>
     </div>
     <h1 id="h1">Actualidad</h1>
@@ -1208,9 +1208,9 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
   <div class="wrap">
     <div id="dispMenu">
       <p class="hint lead">Lo que se decidió en las reuniones de delegadas y las disposiciones del Tribunal de Disciplina y de GAVYM.</p>
-      <button type="button" class="pt-op admop" data-act="dispSec" data-v="actas"><span class="pt-ic" aria-hidden="true">📝</span><span class="pt-tx"><b>Actas de reunión</b><small id="dispN-actas"></small></span><span class="pt-fl" aria-hidden="true">›</span></button>
-      <button type="button" class="pt-op admop" data-act="dispSec" data-v="gavym"><span class="pt-ic" aria-hidden="true">📣</span><span class="pt-tx"><b>GAVYM</b><small id="dispN-gavym"></small></span><span class="pt-fl" aria-hidden="true">›</span></button>
-      <button type="button" class="pt-op admop" data-act="dispSec" data-v="tribunal"><span class="pt-ic" aria-hidden="true">⚖️</span><span class="pt-tx"><b>Tribunal de Disciplina</b><small id="dispN-tribunal"></small></span><span class="pt-fl" aria-hidden="true">›</span></button>
+      <button type="button" class="pt-op admop" data-act="dispSec" data-v="actas"><span class="pt-ic" aria-hidden="true">📝</span><span class="pt-tx"><b>Actas de reuniones</b><small id="dispN-actas"></small></span><span class="pt-fl" aria-hidden="true">›</span></button>
+      <button type="button" class="pt-op admop" data-act="dispSec" data-v="gavym"><span class="pt-ic" aria-hidden="true">📣</span><span class="pt-tx"><b>Disposiciones de GAVYM</b><small id="dispN-gavym"></small></span><span class="pt-fl" aria-hidden="true">›</span></button>
+      <button type="button" class="pt-op admop" data-act="dispSec" data-v="tribunal"><span class="pt-ic" aria-hidden="true">⚖️</span><span class="pt-tx"><b>Disposiciones del Tribunal de Disciplina</b><small id="dispN-tribunal"></small></span><span class="pt-fl" aria-hidden="true">›</span></button>
     </div>
     <div id="dispSec" hidden></div>
   </div>
@@ -3749,9 +3749,26 @@ const api = {
 const msgError = err => (err && err.message) || String(err || 'Algo salió mal.');
 
 let intentoPerfil = 0;
+function guardarPerfilPestana(rol) {
+  try { sessionStorage.setItem('mamis-testing:perfil',rol || 'publico'); } catch(e) {}
+}
+function restaurarPerfilPestana() {
+  let perfil;
+  try { perfil=sessionStorage.getItem('mamis-testing:perfil'); } catch(e) {}
+  if(perfil==='delegada' || perfil==='comision'){
+    st.clave=store.get('cp-acceso-'+perfil);
+    st.rol=st.clave ? perfil : null;
+  } else if(perfil==='publico'){
+    st.rol=null; st.clave=null;
+  } else {
+    st.clave=store.get('cp-clave'); st.rol=st.clave ? store.get('cp-rol') : null;
+    if(st.rol){store.set('cp-acceso-'+st.rol,st.clave); guardarPerfilPestana(st.rol);}
+  }
+}
 function activarPerfil(rol, clave) {
   if (st.rol !== rol) { st.adm.datos=null; st.adm.sec=''; st.lst=null; st.bol=null; st.visitaPerfil=null; }
   st.clave=clave; st.rol=rol;
+  guardarPerfilPestana(rol);
   store.set('cp-clave',clave); store.set('cp-rol',rol);
   if(rol && clave) store.set('cp-acceso-'+rol,clave);
   mostrarTabs(); renderPublico(); renderPortada();
@@ -3774,7 +3791,7 @@ function pedirClave(quiere) {
   const tit = st.quiere === 'comision' ? 'Entrar a Administración' : st.quiere === 'delegada' ? 'Entrar como delegada' : 'Entrar';
   const txt = st.quiere === 'comision' ? 'Poné la clave de la administradora.' : st.quiere === 'delegada' ? 'Poné la clave de las delegadas.' : 'Poné la clave de las delegadas o la de la administradora.';
   modal(`<h3>${tit}</h3><p class="hint">${txt} Este dispositivo la va a recordar.</p>
-    <input class="in" id="mClave" type="password" autocomplete="current-password" aria-label="Clave">
+    <input class="in" id="mClave" type="password" autocomplete="section-${st.quiere || 'torneo'} current-password" aria-label="Clave">
     ${quienGuardado() ? '' : camposQuien()}
     ${IS_GAS ? '' : '<p class="hint">En la demo: delegadas <b>5678</b>, administradora <b>1234</b>.</p>'}
     <ul class="errs" id="mErr" hidden></ul>
@@ -3785,8 +3802,10 @@ function entrar() {
   const clave = $('mClave').value.trim(), quien = $('mNom') ? leerQuien() : quienGuardado();
   $('mErr').hidden = true;
   if (!quien || !quien.nombre) { $('mErr').innerHTML = '<li>Poné tu nombre.</li>'; $('mErr').hidden = false; return; }
+  const q=st.quiere, intento=++intentoPerfil, campo=$('mClave');
+  const vigente=()=>intento===intentoPerfil && $('mClave')===campo && !$('modal').hidden;
   api.rol(clave).then(r => {
-    const q = st.quiere;
+    if(!vigente())return;
     if (q === 'comision' && r.rol !== 'comision') throw new Error('Esa es la clave de las delegadas. Para entrar a Administración poné la clave de la administradora.');
     if(q==='delegada' && r.rol!=='delegada') throw new Error('Para abrir el perfil de delegada, ingresá su clave.');
     activarPerfil(r.rol,clave); guardarQuienDatos(quien);
@@ -3794,10 +3813,13 @@ function entrar() {
     closeModal(); mostrarTabs(); renderPublico(); renderPortada(); contarVisita();
     if (q) ocultarPortada();
     setTab(q === 'delegada' ? 'inicio' : r.rol === 'comision' ? 'comision' : 'cargar');
-  }).catch(err => { $('mErr').innerHTML = `<li>${esc(msgError(err))}</li>`; $('mErr').hidden = false; });
+  }).catch(err => { if(!vigente())return; $('mErr').innerHTML = `<li>${esc(msgError(err))}</li>`; $('mErr').hidden = false; });
 }
-function salir() { ++intentoPerfil; if(st.rol)store.set('cp-acceso-'+st.rol,null); st.clave = null; st.rol = null; st.adm.datos = null; st.lst = null; store.set('cp-clave', null); store.set('cp-rol', null); mostrarTabs(); renderPublico(); setTab('inicio'); mostrarPortada(); }
+function salir() { guardarPerfilPestana(null); ++intentoPerfil; if(st.rol)store.set('cp-acceso-'+st.rol,null); st.clave = null; st.rol = null; st.adm.datos = null; st.lst = null; store.set('cp-clave', null); store.set('cp-rol', null); mostrarTabs(); renderPublico(); setTab('inicio'); mostrarPortada(); }
 function mostrarTabs() {
+  const perfil = st.rol === 'comision' ? 'Administradora' : st.rol === 'delegada' ? 'Delegada' : 'Público';
+  $('menuPerfilActual').textContent = '⌂ Menú · ' + perfil;
+  $('menuPerfilActual').setAttribute('aria-label','Perfil actual: '+perfil+'. Abrir menú para cambiar de perfil.');
   // la fila de arriba es igual para todas; con clave aparece abajo la fila de lo que pueden cargar (otro tono).
   // Próxima va resaltada para delegadas y administradora porque ahí cargan día, hora y cancha.
   $('tabs').querySelector('[data-tab=proxima]').classList.toggle('tdel', !!st.rol);
@@ -7740,8 +7762,7 @@ function init(data) {
   st.form.gl = st.form.gL.length; st.form.gv = st.form.gV.length;
   st.form.tarjetas = (st.form.tarjetas || []).map(x => (x.c ? x : Object.assign({}, x, { c: x.color ? { [x.color]: 1 } : {} })));
   st.paso = data.paso || 1;
-  st.clave = store.get('cp-clave'); st.rol = st.clave ? store.get('cp-rol') : null;
-  if (st.clave && st.rol) store.set('cp-acceso-'+st.rol,st.clave);
+  restaurarPerfilPestana();
   if (st.clave && !st.rol) api.rol(st.clave).then(r => { st.rol = r.rol; store.set('cp-rol', r.rol); mostrarTabs(); renderPublico(); }).catch(() => salir());
   if (!IS_GAS) $('demoNote').hidden = false;
   // Arranca enseguida con lo último que se vio (resultados, novedades…) y lo actualiza cuando contesta la planilla
