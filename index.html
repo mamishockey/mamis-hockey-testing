@@ -6962,12 +6962,9 @@ function musicaOtrasHtml() {
   }).join('') + '</div>' +
     (st.otrasMia ? `<label class="linkc filebtn otmcam">Cambiar mi canción<input type="file" id="otMiaArch" accept="${ACEPTA_AUDIO}"></label>` : '') +
     (adm ? `<label class="ghost wide filebtn otmsub">➕ Subir una canción para todas<input type="file" id="otMusArch" accept="${ACEPTA_AUDIO}"></label>` : '') +
-    `<p class="hint sm">Tocá una pista para escucharla y seleccionarla. No se incluyen melodías artificiales. En «Mi canción» elegís un audio que tengas en el celular (mp3 o m4a). Para Instagram conviene subir el video sin música y elegir la canción adentro de Instagram.</p></div>` + edHtml() + sugerencias79();
+    `<p class="hint sm">Tocá una pista para escucharla y seleccionarla. No se incluyen melodías artificiales. En «Mi canción» elegís un audio que tengas en el celular (mp3 o m4a). Para Instagram conviene subir el video sin música y elegir la canción adentro de Instagram.</p></div>` + edHtml();
 }
 
-const hits79={Fiestera:['I Gotta Feeling — The Black Eyed Peas','Uptown Funk — Mark Ronson ft. Bruno Mars','Danza Kuduro — Don Omar ft. Lucenzo'],Épica:['Viva la Vida — Coldplay','Hall of Fame — The Script','The Nights — Avicii'],Furor:['Freed from Desire — Gala','Thunderstruck — AC/DC','Titanium — David Guetta ft. Sia'],Motivacional:['On Top of the World — Imagine Dragons','I Lived — OneRepublic'],Melancólica:['The Scientist — Coldplay','Photograph — Ed Sheeran','Experience — Ludovico Einaudi'],Emotiva:['Fix You — Coldplay','Somewhere Only We Know — Keane'],Latina:['Waka Waka — Shakira','La gozadera — Gente de Zona'],Nacional:['De música ligera — Soda Stereo','Mariposa tecknicolor — Fito Páez']};
-function sugerencias79(){return `<details class="ed78"><summary>Ideas de canciones conocidas para Instagram</summary><p class="hint">Solo recomendaciones: no incluyen audio comercial. Exportá sin música y buscá el tema al publicar.</p>${Object.entries(hits79).map(([g,ts])=>`<b>${g}</b>${ts.map(t=>`<div>${esc(t)} <button type="button" class="ghost" data-copia79="${esc(t)}">Copiar</button></div>`).join('')}`).join('')}<button type="button" class="ghost wide" data-act="otrasMusica" data-v="no">Elegir exportación sin música</button></details>`;}
-document.addEventListener('click',ev=>{const f=ev.target.closest('[data-filtro79]');if(f){filtro79=f.dataset.filtro79;renderOtras();}const c=ev.target.closest('[data-copia79]');if(c){if(navigator.clipboard)navigator.clipboard.writeText(c.dataset.copia79).then(()=>aviso('Nombre copiado')).catch(()=>aviso('No se pudo copiar'));}});
 
 // la administradora sube una canción a la lista (nombre y género)
 function formSubirMusica(fl) {
