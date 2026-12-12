@@ -868,6 +868,11 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 .mh-modes .ghost[aria-pressed="true"]{background:var(--pitch);color:#fff}
 </style>
 <style>
+.insignia-octubre,.insignia-marzo {display:none;pointer-events:none}
+.mes-octubre .insignia-octubre,.mes-marzo .insignia-marzo {display:block;position:absolute;z-index:2;filter:drop-shadow(0 1.5px 1.5px rgba(40,14,54,.35))}
+.mes-octubre .insignia-octubre {width:34%;right:-9%;bottom:-4%;transform:rotate(-9deg)}
+.mes-marzo .insignia-marzo {width:46%;right:-14%;bottom:-7%}
+@media print {.mes-octubre .insignia-octubre,.mes-marzo .insignia-marzo{display:none}}
 .escudo-fiestas {position:relative;flex:none}
 .cinta-navidad,.gorro-fiesta {display:none;pointer-events:none}
 .fiestas-diciembre .escudo-fiestas {margin-top:25px}
@@ -877,20 +882,30 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 </style>
 <script>
 (() => {
-  // Medianoche en Neuquén (UTC−3) al comienzo y al final de diciembre.
-  const inicio = Date.UTC(2026, 11, 1, 3);
-  const fin = Date.UTC(2027, 0, 1, 3);
+  const vista = new URLSearchParams(location.search).get('motivo');
+  const clases = {navidad:'fiestas-diciembre', octubre:'mes-octubre', marzo:'mes-marzo'};
+  const horaArgentina = 3 * 60 * 60 * 1000;
   let temporizador;
-  function actualizarFiestas() {
+  function actualizarMotivo() {
     clearTimeout(temporizador);
     const ahora = Date.now();
-    document.documentElement.classList.toggle('fiestas-diciembre', ahora >= inicio && ahora < fin);
-    const proximoCambio = ahora < inicio ? inicio : fin;
-    if (proximoCambio > ahora) temporizador = setTimeout(actualizarFiestas, Math.min(proximoCambio - ahora, 2147483647));
+    const local = new Date(ahora - horaArgentina);
+    const mes = local.getUTCMonth();
+    const anio = local.getUTCFullYear();
+    let motivo = '';
+    if (mes === 2) motivo = 'marzo';
+    if (mes === 9) motivo = 'octubre';
+    if (mes === 11 && anio === 2026) motivo = 'navidad';
+    if (vista === 'octubre' || vista === 'marzo') motivo = vista;
+    for (const [nombre, clase] of Object.entries(clases)) {
+      document.documentElement.classList.toggle(clase, nombre === motivo);
+    }
+    const cambio = Date.UTC(anio, mes + 1, 1, 3);
+    temporizador = setTimeout(actualizarMotivo, Math.min(cambio - ahora, 2147483647));
   }
-  actualizarFiestas();
-  window.addEventListener('pageshow', actualizarFiestas);
-  document.addEventListener('visibilitychange', actualizarFiestas);
+  actualizarMotivo();
+  window.addEventListener('pageshow', actualizarMotivo);
+  document.addEventListener('visibilitychange', actualizarMotivo);
 })();
 </script>
 <style>
@@ -902,7 +917,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 <section class="portada" id="portada" hidden aria-label="Menú principal">
   <div class="pt-in">
     <div id="novPortada"></div>
-    <div class="escudo-fiestas"><div class="pt-emb" id="ptEmb"></div><svg class="gorro-fiesta" viewBox="0 0 120 96" aria-hidden="true" focusable="false">
+    <div class="escudo-fiestas"><div class="pt-emb" id="ptEmb"></div><svg class="insignia-octubre" viewBox="0 0 50 70" role="img" aria-label="Octubre Rosa · Concientización sobre el cáncer de mama"><defs><linearGradient id="rosa-satin" x1="0" y1=".3" x2="1" y2=".6"><stop stop-color="#a91d59"/><stop offset=".42" stop-color="#f066a0"/><stop offset=".65" stop-color="#ff9fc5"/><stop offset="1" stop-color="#d63577"/></linearGradient><linearGradient id="rosa-reves" x2=".3" y2="1"><stop stop-color="#8a194d"/><stop offset=".6" stop-color="#ce437c"/><stop offset="1" stop-color="#742047"/></linearGradient></defs><path d="M12 18Q13 2 24 2Q36 0 39 17L34 25Q31 10 24 10Q17 10 16 25Z" fill="url(#rosa-reves)"/><path d="M36 9C42 18 39 27 34 35L12 66 2 59 24 30Q35 16 36 9Z" fill="url(#rosa-satin)" stroke="#b52966" stroke-width=".65"/><path d="M14 8Q15 18 24 29L47 58 37 67 16 36C9 26 9 17 14 8Z" fill="url(#rosa-satin)" stroke="#b52966" stroke-width=".65"/><path d="M14 14Q14 23 21 32L41 59" fill="none" stroke="#ffb6d4" opacity=".78" stroke-width="1.2"/></svg><svg class="insignia-marzo" viewBox="0 0 58 65" role="img" aria-label="8M · Día Internacional de la Mujer"><defs><linearGradient id="esmalte-8m" x2=".85" y2="1"><stop stop-color="#ae83d9"/><stop offset=".52" stop-color="#8252ac"/><stop offset="1" stop-color="#60368b"/></linearGradient></defs><g fill="none" stroke="#c6a4dc" stroke-linecap="round" stroke-width="1.4"><path d="M28 60Q12 54 6 35M30 60Q47 54 52 35"/></g><g fill="#d4b6e9"><path d="M10 46Q1 45 3 36Q10 38 10 46ZM15 52Q6 52 6 46Q13 45 15 52ZM20 57Q13 60 10 54Q16 51 20 57ZM49 46Q56 44 56 36Q48 38 49 46ZM44 52Q53 53 53 46Q47 45 44 52ZM39 57Q45 60 49 54Q43 51 39 57Z"/></g><circle cx="29" cy="31" r="20" fill="url(#esmalte-8m)" stroke="#ead8f1" stroke-width="1.8"/><circle cx="29" cy="31" r="16.9" fill="none" stroke="#dbc7e9" stroke-width=".65"/><text x="29" y="36.2" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="bold" font-size="15" fill="#fff9fb">8M</text><circle cx="29" cy="59.5" r="1.8" fill="#e6cbea"/></svg><svg class="gorro-fiesta" viewBox="0 0 120 96" aria-hidden="true" focusable="false">
 <defs>
   <linearGradient id="terciopelo" x1=".16" y1=".05" x2=".82" y2="1"><stop stop-color="#8b0a29"/><stop offset=".23" stop-color="#f34952"/><stop offset=".43" stop-color="#df192e"/><stop offset=".7" stop-color="#ae0d29"/><stop offset="1" stop-color="#780c26"/></linearGradient>
   <linearGradient id="doblez" x1=".27" y1="0" x2=".76" y2=".95"><stop stop-color="#fa6b62"/><stop offset=".5" stop-color="#df2636"/><stop offset="1" stop-color="#a20d27"/></linearGradient>
