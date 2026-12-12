@@ -1,73 +1,78 @@
-name: Biblioteca Musical Hockey
-
+name: Biblioteca Musical Hockey V71
 on:
-
   workflow_dispatch:
-
   push:
-
-    paths:
-
-      - '.github/workflows/music-library.yml'
-
+    paths: ['.github/workflows/music-library.yml']
 permissions:
-
   contents: write
-
+concurrency: mamis-musica-testing
 jobs:
-
-  descargar-musica:
-
+  biblioteca:
+    if: github.repository == 'mamishockey/mamis-hockey-testing' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-
-    timeout-minutes: 15
-
+    timeout-minutes: 40
     steps:
-
       - uses: actions/checkout@v4
-
       - name: Instalar FFmpeg
-
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Validar y preparar hasta cinco pistas por categoría
+        shell: python
         run: |
-
-          sudo apt-get update
-
-          sudo apt-get install -y ffmpeg
-
-      - name: Descargar canciones
-
+          import json, os, re, subprocess, time, urllib.parse
+          from pathlib import Path
+          grupos = {
+            "Fiestera":"Boogie Party|Funkorama|Disco Medusae|EDM Detection Mode|Monkeys Spinning Monkeys|Local Forecast - Elevator|Funky Chunk|Hyperfun",
+            "Épica":"Five Armies|Clash Defiant|Heroic Age|The Descent|Crusade|The Complex|Expeditionary|Volatile Reaction",
+            "Furor":"Take the Lead|Hitman|Black Vortex|Rhinoceros|Movement Proposition|Cut and Run|Action|Pamgaea",
+            "Motivacional":"Cool Rock|Carefree|Life of Riley|Motivator|The Lift|Cipher|Rocket Power|Burnt Spirit",
+            "Emotiva":"Heartwarming|A Very Brady Special|Tenderness|Almost in F|Dream Culture|Romance for Piano and Cello|Deliberate Thought|Comfortable Mystery",
+            "Buena onda":"Fluffing a Duck|Happy Alley|Daily Beetle|Happy Boy End Theme|Brightly Fancy|Merry Go|Sneaky Snitch|Wallpaper",
+            "Latina":"Bossa Antigua|BossaBossa|Tango de Manzana|Tango de la Noche|Samba Isobel|Casa Bossa Nova|Bossa of Margie|Cumbia No Frills|Bossa Nova|BossaBossaBossa|No Frills Salsa|Bossa for a Saint",
+            "Melancólica":"Sad Romance|Long Road Ahead|Lost Time|Sad Trio|At Rest|Reaching Out|Heartbreaking|Despair and Triumph|Lightless Dawn"
+          }
+          root=Path("musica")
+          root.mkdir(exist_ok=True)
+          base="https://incompetech.com/music/royalty-free/mp3-royaltyfree/"
+          valid=[]
+          def audio(p):
+              if not p.is_file() or p.stat().st_size<10000: return False
+              probe=subprocess.run(["ffprobe","-v","error","-select_streams","a:0","-show_entries","stream=codec_name:format=duration","-of","json",str(p)],capture_output=True)
+              try:
+                  data=json.loads(probe.stdout)
+                  return data["streams"][0]["codec_name"]=="mp3" and float(data["format"]["duration"])>10 and subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(p),"-map","0:a:0","-f","null","-"]).returncode==0
+              except (IndexError,KeyError,ValueError): return False
+          for genero,nombres in grupos.items():
+              n=0
+              for nombre in nombres.split("|"):
+                  slug=re.sub("[^a-z0-9]+","-",nombre.lower()).strip("-")
+                  dest=root/(slug+".mp3")
+                  url=base+urllib.parse.quote(nombre+".mp3")
+                  if not audio(dest):
+                      tmp=Path("pista.tmp.mp3")
+                      time.sleep(1)
+                      if subprocess.run(["curl","-fsSL","--proto","=https","--max-time","40","--max-filesize","25000000","--retry","1",url,"-o",str(tmp)]).returncode or not audio(tmp):
+                          print("No disponible:",nombre)
+                          continue
+                      tmp.replace(dest)
+                  valid.append(dict(id=slug,nombre=nombre,genero=genero,fuente=url))
+                  n+=1
+                  if n==5: break
+              print(genero,n)
+          if len(valid)<2: raise SystemExit("Revisar origen de audio")
+          manifest=root/"catalogo-v71.json"
+          if manifest.exists() and len(json.loads(manifest.read_text()))>len(valid): raise SystemExit("Se conserva el catálogo anterior")
+          manifest.write_text(json.dumps(valid,ensure_ascii=False,indent=2))
+          (root/"CREDITOS.txt").write_text("Kevin MacLeod (incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\n"+"\n".join(m["nombre"]+" — "+m["fuente"] for m in valid))
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
+              print(f"### {len(valid)}/40 pistas verificadas",file=f)
+              for g in grupos: print("-",g,sum(m["genero"]==g for m in valid),file=f)
+          if len(valid)<40: print("::warning::Catálogo parcial. Consultá el resumen.")
+      - name: Publicar en testing
         run: |
-
-          set -e
-
-          mkdir -p musica
-
-          BASE="https://incompetech.com/music/royalty-free/mp3-royaltyfree"
-
-          curl -fL --retry 2 "$BASE/Boogie%20Party.mp3" -o musica/boogie-party.mp3
-
-          curl -fL --retry 2 "$BASE/Cool%20Rock.mp3" -o musica/cool-rock.mp3
-
-          for f in musica/boogie-party.mp3 musica/cool-rock.mp3; do
-
-            ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 "$f" | grep -qx mp3
-
-          done
-
-          printf '%s\n' "Boogie Party - Kevin MacLeod" "Cool Rock - Kevin MacLeod" "Fuente: https://incompetech.com" "Licencia: https://creativecommons.org/licenses/by/4.0/" > musica/CREDITOS.txt
-
-      - name: Guardar biblioteca
-
-        run: |
-
           git config user.name "github-actions[bot]"
-
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
           git add musica/
-
           if git diff --cached --quiet; then exit 0; fi
-
-          git commit -m "Agregar biblioteca musical"
-
-          git push
+          git commit -m "V71: actualizar música validada y créditos"
+          git pull --rebase origin main
+          git push origin HEAD:main
