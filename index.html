@@ -1060,7 +1060,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
     <div class="bandas" id="destacado" hidden></div>
     <div class="hrow">
       <div class="hcol"><button type="button" class="amenu" id="menuPerfilActual" data-act="portada" aria-label="Volver al menú principal">⌂ Menú</button><button type="button" class="amenu" data-act="reglamento">📖 Reglamento</button></div>
-      <div class="hcol hotras" id="hOtras" hidden><button type="button" class="amenu otbtn" id="bOtras" data-act="otrasMenu" aria-expanded="false" aria-controls="hOtrasMenu"><span class="ottx">Otras competencias</span><span class="otfl" aria-hidden="true">▾</span></button><div class="hotrasmenu" id="hOtrasMenu" hidden><button type="button" class="amenu" data-act="otras" data-v="nacional">Nacional</button><button type="button" class="amenu" data-act="otras" data-v="seven">Seven</button><button type="button" class="amenu" data-act="verCortos">Torneos cortos</button></div></div>
+      <div class="hcol hotras" id="hOtras" hidden><button type="button" class="amenu otbtn" id="bOtras" data-act="otrasMenu" aria-expanded="false" aria-controls="hOtrasMenu"><span class="ottx">Otras competencias</span><span class="otfl" aria-hidden="true">▾</span></button><div class="hotrasmenu" id="hOtrasMenu" hidden><button type="button" class="amenu" data-act="otras" data-v="nacional">Nacional</button><button type="button" class="amenu" data-act="otras" data-v="seven">Seven</button></div></div>
     </div>
     <h1 id="h1">Actualidad</h1>
     <nav class="tabs" id="tabs" aria-label="Secciones">
@@ -1099,7 +1099,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 </main>
 
 <main id="vArbitros" hidden><div class="wrap"><button class="linkc volver" type="button" data-act="portada">‹ Volver al menú</button><section class="sec"><h2>Árbitros</h2><div id="arbBox"></div></section></div></main>
-<main id="vCortos" hidden><div class="wrap"><section class="sec"><h2>Torneos cortos</h2><div id="cortosPublico"></div></section></div></main>
+<main id="vCortos" hidden><div class="wrap"><section class="sec"><div id="cortosPublico"></div></section></div></main>
 <main id="vEquipos" hidden>
   <div class="wrap">
     <div id="eqPub"></div>
@@ -1293,10 +1293,8 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
       <button type="button" class="pt-op admop" data-act="admSec" data-v="boletin"><span class="pt-ic" aria-hidden="true">✅</span><span class="pt-tx"><b>Verificar partidos</b><small>Verificar las planillas, armar y mandar el boletín, y tarjetas.</small><span class="admbadge" id="admBadgeBol"></span></span><span class="pt-fl" aria-hidden="true">›</span></button>
       <button type="button" class="pt-op admop" data-act="admSec" data-v="fixture"><span class="pt-ic" aria-hidden="true">📅</span><span class="pt-tx"><b>Fixture y fechas</b><small>Fixture, próxima fecha, partidos suspendidos y fechas para recuperar, modificar partidos verificados, simulación y pase a las copas.</small><span class="admbadge" id="admBadgeFx"></span></span><span class="pt-fl" aria-hidden="true">›</span></button>
       <button type="button" class="pt-op admop chica" data-act="admSec" data-v="otros"><span class="pt-ic" aria-hidden="true">👥</span><span class="pt-tx"><b>Equipos y más</b><small>Escudos y listas de buena fe, reglamento, canchas, fin del torneo, pruebas.</small></span><span class="pt-fl" aria-hidden="true">›</span></button>
-      <button type="button" class="pt-op admop" data-act="admSec" data-v="torneos"><span class="pt-ic">🏆</span><span class="pt-tx"><b>Torneos cortos</b><small>Crear una liga o una copa y cargar resultados.</small></span><span class="pt-fl">›</span></button>
       <button type="button" class="pt-op admop chica" data-act="admSec" data-v="visitas"><span class="pt-ic" aria-hidden="true">📈</span><span class="pt-tx"><b>Métricas</b><small>Uso por perfil, sección y franja horaria.</small></span><span class="pt-fl" aria-hidden="true">›</span></button>
     </div>
-    <div id="admCortos" class="admgrupo" hidden><button class="linkc volver" data-act="admSec" data-v="">‹ Volver a Administración</button><h2>Torneos cortos</h2><div id="cortosAdmin"></div></div>
     <div id="admVisitas" class="admgrupo" hidden>
       <button type="button" class="linkc volver" data-act="admSec" data-v="">← Volver al menú de Administración</button>
       <p class="admtit">📈 Métricas</p>
@@ -1362,6 +1360,8 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
     <div id="admFixture" class="admgrupo" hidden>
       <button type="button" class="linkc volver" data-act="admSec" data-v="">← Volver al menú de Administración</button>
       <p class="admtit">📅 Fixture y fechas</p>
+      <button type="button" class="primary" data-act="nuevoCorto">Crear torneo</button>
+      <details id="tcGestion" class="sec" hidden><summary>Gestionar torneos</summary><div id="cortosAdmin"></div></details>
     <section class="sec">
       <h2>Fixture</h2>
       <div id="aFxResumen"></div>
@@ -3850,7 +3850,7 @@ function mostrarTabs() {
 // Cada fila contiene exclusivamente el nombre de un contador y su total.
 let baseUso, perfilUso='',seccionUso='';
 const perfilesUso={publico:'Público',delegada:'Delegada',comision:'Administración',arbitros:'Árbitros'};
-const areasAdm={boletin:'Verificar partidos',fixture:'Fixture y fechas',otros:'Equipos y más',visitas:'Métricas',hub:'Mamis Hub',torneos:'Torneos cortos'};
+const areasAdm={boletin:'Verificar partidos',fixture:'Fixture y fechas',otros:'Equipos y más',visitas:'Métricas',hub:'Mamis Hub'};
 const franjasUso=['00–06','06–12','12–18','18–24'];
 function abrirUso(){
   if(!baseUso)baseUso=new Promise((ok,no)=>{
@@ -3926,15 +3926,16 @@ function tablaCorta(t,rondas){
   return [...tabla.values()].sort((a,b)=>b.pts-a.pts||b.dif-a.dif||b.gf-a.gf||a.eq.localeCompare(b.eq,'es'));
 }
 function verCortos(){
-  const admin=st.rol==='comision'&&st.tab==='comision'&&st.adm.sec==='torneos';
+  const admin=st.rol==='comision'&&st.tab==='comision'&&st.adm.sec==='fixture';
   const el=$(admin?'cortosAdmin':'cortosPublico'),lista=leerCortos();
   const t=lista.find(t=>t.id===st.torneoCorto)||lista[0];
-  el.innerHTML=(admin?'<button class="primary" data-act="nuevoCorto">Crear torneo</button>':'')+
-    (!t?'<p class="hint">Todavía no hay torneos cortos.</p>':'<label>Torneo<select class="in" id="selectorCorto">'+lista.map(x=>'<option value="'+esc(x.id)+'" '+(t===x?'selected':'')+'>'+esc(x.nombre)+'</option>').join('')+'</select></label>');
-  if(!t)return;
+  if(admin)$('tcGestion').hidden=!lista.length;
+  el.innerHTML=admin && lista.length ? '<label>Torneo<select class="in" id="selectorCorto">'+lista.map(x=>'<option value="'+esc(x.id)+'" '+(t===x?'selected':'')+'>'+esc(x.nombre)+'</option>').join('')+'</select></label>' : '';
+  if(!t){if(!admin)el.textContent='Todavía no hay torneos cargados.';return;}
+  if(!admin)$('h1').textContent=t.nombre;
   st.torneoCorto=t.id;
   const rondas=rondasCortas(t);
-  let h='<h3>'+esc(t.nombre)+'</h3><p class="hint">'+(t.formato==='liga'?'Todos contra todos':'Eliminación directa')+' · '+t.equipos.length+' equipos · '+rondas.length+' rondas</p>';
+  let h=(admin?'<h3>'+esc(t.nombre)+'</h3>':'')+'<p class="hint">'+(t.formato==='liga'?'Todos contra todos':'Eliminación directa')+' · '+t.equipos.length+' equipos · '+rondas.length+' rondas</p>';
   if(t.formato==='liga')h+='<table><thead><tr><th>Equipo</th><th>PJ</th><th>Pts.</th><th>Dif.</th></tr></thead><tbody>'+tablaCorta(t,rondas).map(v=>'<tr><td>'+esc(v.eq)+'</td><td>'+v.pj+'</td><td>'+v.pts+'</td><td>'+v.dif+'</td></tr>').join('')+'</tbody></table>';
   rondas.forEach((r,i)=>{
     const d=new Date(t.inicio+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+i*t.intervalo);
@@ -3950,7 +3951,7 @@ function verCortos(){
 }
 function nuevoCorto(){
   if(st.rol!=='comision')return;
-  modal('<h3>Crear torneo corto</h3><label>Nombre<input class="in" id="tcNom" maxlength="80"></label><label>Formato<select class="in" id="tcFormato"><option value="liga">Liga · todos contra todos a una rueda</option><option value="copa">Copa · eliminación directa</option></select></label><label>Equipos (uno por renglón)<textarea class="in" rows="5" id="tcEquipos"></textarea></label><label>Primera jornada<input class="in" type="date" id="tcDia" value="'+hoy()+'"></label><label>Programación<select class="in" id="tcIntervalo"><option value="0">Todo en un día</option><option value="1">Una ronda por día</option><option value="7">Una ronda por semana</option></select></label><p class="hint">En copa, el orden de los equipos define los cruces. Si faltan equipos para completar la llave, los primeros pasan de ronda.</p><p id="tcErr" role="alert"></p><div class="btns"><button class="ghost" data-act="close">Cancelar</button><button class="primary" data-act="crearCorto">Crear fixture</button></div>');
+  modal('<h3>Crear torneo</h3><label>Nombre<input class="in" id="tcNom" maxlength="80"></label><label>Formato<select class="in" id="tcFormato"><option value="liga">Liga · todos contra todos a una rueda</option><option value="copa">Copa · eliminación directa</option></select></label><label>Equipos (uno por renglón)<textarea class="in" rows="5" id="tcEquipos"></textarea></label><label>Primera jornada<input class="in" type="date" id="tcDia" value="'+hoy()+'"></label><label>Programación<select class="in" id="tcIntervalo"><option value="0">Todo en un día</option><option value="1">Una ronda por día</option><option value="7">Una ronda por semana</option></select></label><p class="hint">En copa, el orden de los equipos define los cruces. Si faltan equipos para completar la llave, los primeros pasan de ronda.</p><p id="tcErr" role="alert"></p><div class="btns"><button class="ghost" data-act="close">Cancelar</button><button class="primary" data-act="crearCorto">Crear fixture</button></div>');
 }
 function crearCorto(){
   if(st.rol!=='comision')return;
@@ -3960,7 +3961,7 @@ function crearCorto(){
   if(new Set(equipos.map(x=>x.toLocaleLowerCase('es'))).size!==equipos.length)return err('Hay un equipo repetido.');
   const t={id:crypto.randomUUID(),nombre,formato:$('tcFormato').value,equipos,inicio,intervalo:Number($('tcIntervalo').value),goles:{}};
   try{localStorage.setItem(claveCortos,JSON.stringify([t,...leerCortos()]));}catch(e){return err('No se pudo guardar el torneo en este navegador.');}
-  st.torneoCorto=t.id;closeModal();verCortos();
+  st.torneoCorto=t.id;closeModal();verCortos();$('tcGestion').open=true;
 }
 function puntuarCorto(k,guardar){
   if(st.rol!=='comision')return;
@@ -3981,10 +3982,10 @@ function mostrarAdm(sec) {
   if (sec !== undefined) st.adm.sec = sec;
   const s = st.adm.sec || '';
   $('admMenu').hidden = !!s;
-  [['boletin', 'admBoletin'], ['fixture', 'admFixture'], ['otros', 'admOtros'], ['visitas', 'admVisitas'], ['torneos','admCortos']].forEach(([k, id]) => { $(id).hidden = s !== k; });
+  [['boletin', 'admBoletin'], ['fixture', 'admFixture'], ['otros', 'admOtros'], ['visitas', 'admVisitas']].forEach(([k, id]) => { $(id).hidden = s !== k; });
   const hub = $('mhAdmin');
   if (hub) hub.hidden = st.rol !== 'comision' || s !== 'hub';
-  if (s === 'torneos') verCortos();
+  if (s === 'fixture') verCortos();
   if (s === 'visitas') cargarVisitas();
 }
 function cargarComision() {
@@ -6794,7 +6795,7 @@ function guardarHorario(id) {
     .catch(err => modal(`<h3>No se pudo guardar</h3><ul class="errs"><li>${esc(msgError(err))}</li></ul><div class="btns"><button type="button" class="ghost" data-act="close">Volver</button></div>`));
 }
 
-const VISTAS = { cortos:["vCortos","Torneos cortos"], arbitros:['vArbitros','Árbitros'], reglamento: ['vRegl', 'Reglamento'], otras: ['vOtras', 'Otras competencias'], reunion: ['vReunion', 'Reunión de delegadas'], anterior: ['vAnterior', 'Torneo anterior'], equipos: ['vEquipos', 'Equipos'], inicio: ['vInicio', 'Actualidad'], sanciones: ['vSanciones', 'Sanciones'], cargar: ['vCargar', 'Carga de partido'], listas: ['vListas', 'Lista de buena fe'], proxima: ['vProxima', 'Próximas fechas'], fixture: ['vFixture', 'Fixture completo'], boletines: ['vBoletines', 'Boletines'], actas: ['vActas', 'Disposiciones'], comision: ['vComision', 'Administración'] };
+const VISTAS = { cortos:["vCortos","Otras competencias"], arbitros:['vArbitros','Árbitros'], reglamento: ['vRegl', 'Reglamento'], otras: ['vOtras', 'Otras competencias'], reunion: ['vReunion', 'Reunión de delegadas'], anterior: ['vAnterior', 'Torneo anterior'], equipos: ['vEquipos', 'Equipos'], inicio: ['vInicio', 'Actualidad'], sanciones: ['vSanciones', 'Sanciones'], cargar: ['vCargar', 'Carga de partido'], listas: ['vListas', 'Lista de buena fe'], proxima: ['vProxima', 'Próximas fechas'], fixture: ['vFixture', 'Fixture completo'], boletines: ['vBoletines', 'Boletines'], actas: ['vActas', 'Disposiciones'], comision: ['vComision', 'Administración'] };
 function perfilDeVista(t) {
   if (t === 'comision') return 'comision';
   if (['cargar','listas','reunion'].includes(t)) return 'delegada';
@@ -7577,6 +7578,14 @@ function lienzoVideo(c, nom) {
 function menuOtras(abrir) {
   const m = $('hOtrasMenu'), b = $('bOtras');
   if (!m || !b) return;
+  if(abrir){
+    m.querySelectorAll('[data-act="verCortos"]').forEach(boton=>boton.remove());
+    leerCortos().forEach(torneo=>{
+      const boton=document.createElement('button');
+      boton.type='button';boton.className='amenu';boton.dataset.act='verCortos';
+      boton.dataset.v=torneo.id;boton.textContent=torneo.nombre;m.appendChild(boton);
+    });
+  }
   m.hidden = !abrir; b.setAttribute('aria-expanded', String(!!abrir)); b.classList.toggle('abierto', !!abrir);
 }
 
@@ -7672,7 +7681,7 @@ document.addEventListener('click', e => {
     case 'crearCorto': return crearCorto();
     case 'puntuarCorto': return puntuarCorto(b.dataset.v,false);
     case 'guardarPuntosCortos': return puntuarCorto(b.dataset.v,true);
-    case 'verCortos': menuOtras(false);return setTab('cortos');
+    case 'verCortos': st.torneoCorto=b.dataset.v;menuOtras(false);return setTab('cortos');
     case 'admSec': if(st.rol==='comision')registrarUso('comision',areasAdm[b.dataset.v]?b.dataset.v:null); mostrarAdm(b.dataset.v); return window.scrollTo(0, 0);
     case 'visActualizar': return cargarVisitas();
     case 'actualizar': return actualizar();
