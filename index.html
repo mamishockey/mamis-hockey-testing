@@ -965,6 +965,26 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 @keyframes mhOnda{0%,72%,100%{transform:none}20%{transform:rotate(-11deg)}43%{transform:rotate(10deg)}}
 @keyframes mhLatido{0%,60%,100%{transform:none}15%{transform:scale(1.15)}30%{transform:scale(1.02)}42%{transform:scale(1.1)}}
 @keyframes mhBrillo{0%,80%,100%{transform:none}38%{transform:scale(1.14) rotate(12deg);filter:drop-shadow(0 0 4px #eab84080)}}
+</style><style>
+#mhDock .mh-count,#mhCountDetail{display:grid;justify-content:stretch;justify-items:center;align-content:center;text-align:center;gap:8px;border-left-width:1px}
+#mhDock .mh-count .mh-date,#mhCountDetail .mh-date{justify-items:center}
+#mhDock .mh-digits,#mhCountDetail .mh-digits{justify-content:center;max-width:100%}
+#mhCountDetail .mh-digits{width:min(100%,260px)}
+.mh-aviso,.mh-ejemplo{--tono:#49418e;--sombra:#262651;--pastel:#eeedf9}
+.mh-tono-cumple{--tono:#885165;--sombra:#472a51;--pastel:#f7eaf0}
+.mh-tono-patria{--tono:#367ea2;--sombra:#234664;--pastel:#e4f1f7}
+.mh-tono-sol{--tono:#92733a;--sombra:#543d36;--pastel:#fbf1d9}
+.mh-tono-fiesta{--tono:#427969;--sombra:#214c49;--pastel:#e3f2eb}
+.mh-tono-afecto{--tono:#84558e;--sombra:#4c365f;--pastel:#f4eaf6}
+.mh-event.mh-aviso{padding:0;overflow:hidden;border-radius:18px;background:var(--bg);border:1px solid var(--line);box-shadow:0 5px 15px #20204612}
+.mh-cancha{height:86px;position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;background:linear-gradient(115deg,var(--sombra),var(--tono))}
+.mh-cancha:before{content:"";position:absolute;inset:9px 12px;border:1px solid #ffffff44;border-radius:8px;background:linear-gradient(90deg,transparent calc(50% - .5px),#ffffff40 50%,transparent calc(50% + .5px));z-index:-1}
+.mh-cancha:after{content:"";position:absolute;width:69px;height:69px;border:1px solid #ffffff46;border-radius:50%;z-index:-1}
+.mh-cancha .mh-emblema{margin:0;width:55px;height:55px;background:var(--pastel);border-radius:50%;box-shadow:0 3px 9px #14142438;font-size:33px}
+.mh-cuerpo{padding:16px 20px 19px}.mh-cuerpo h3{font:700 clamp(23px,5vw,29px)/1.05 "Barlow Condensed",system-ui,sans-serif;color:var(--ink);margin:0 0 8px;text-wrap:balance}.mh-cuerpo p{font-size:15px;line-height:1.45;margin:0;overflow-wrap:anywhere}
+.mh-insignias{display:flex;justify-content:center;align-items:center;gap:14px;margin:12px 0 0}.mh-insignias img,.mh-insignias svg{width:auto;height:46px;max-width:60px}
+.mh-ejemplo{width:100%;display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:11px;text-align:left;padding:8px 12px;margin:7px 0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;cursor:pointer;font:inherit}
+.mh-ejemplo span{display:grid;place-items:center;width:38px;height:38px;background:var(--pastel);border-radius:10px;font-size:21px}.mh-ejemplo i{color:var(--muted);font:24px/1 sans-serif}.mh-ejemplo:focus-visible{outline:2px solid var(--accent)}
 </style></head>
 <body>
 <svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none"><defs><filter id="tinta-escudo-octubre" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.1529 0.4275 0.6667 0.8745 1.0000 1.0000"/><feFuncG type="table" tableValues="0.0314 0.0667 0.1569 0.4118 0.8549 1.0000"/><feFuncB type="table" tableValues="0.1137 0.2392 0.3647 0.6078 0.9137 1.0000"/></feComponentTransfer></filter></defs></svg>
@@ -7854,8 +7874,21 @@ function mhEmojiAnuncio(e) {
   const movimiento = {'🎂':'salto','📢':'llamada','🇦🇷':'onda','🤝':'onda','🎄':'onda','💐':'onda','💜':'latido','💙':'latido','✨':'brillo','☀️':'brillo'}[icon] || 'salto';
   return '<div class="mh-emoji mh-emblema" aria-hidden="true"><span class="mh-'+movimiento+'">'+esc(icon)+'</span></div>';
 }
+function mhEstiloAviso(e) {
+  if (e.type==='birthday') return 'cumple';
+  return ({'☀️':'sol','✨':'sol','🇦🇷':'patria','🎄':'fiesta','💐':'fiesta','💜':'afecto','💙':'afecto','🤝':'afecto'})[e.icon] || 'comision';
+}
 function mhCards(events) {
-  return events.map(e=>'<article class="mh-event">'+(e.demo?'<span class="mh-demo-mark">Demostración</span>':'')+mhEmojiAnuncio(e)+(e.type==='birthday'?'<div class="mh-team mh-crest">'+escudo(e.team)+'</div><h3>'+esc(e.title)+'</h3><div class="mh-team">'+mhShirt(e)+'</div><p>¡Que tengas un hermoso día dentro y fuera de la cancha!</p><p class="mh-sign">Comisión Mamis Hockey Neuquén</p>':'<h3>'+esc(e.title)+'</h3><p>'+esc(e.text||'')+'</p>')+'</article>').join('')||'<article class="mh-event"><h3>Nada nuevo por aquí</h3><p>Cuando haya novedades, las vas a encontrar acá.</p></article>';
+  if(!events.length)return '<article class="mh-event"><h3>Nada nuevo por aquí</h3><p>Cuando haya novedades, las vas a encontrar acá.</p></article>';
+  return events.map(e=>{
+    const cumple=e.type==='birthday';
+    const insignias=cumple ? '<div class="mh-insignias">'+escudo(e.team)+mhShirt(e)+'</div>' : '';
+    const mensaje=cumple ? '¡Que tengas un hermoso día dentro y fuera de la cancha!' : esc(e.text||'');
+    return '<article class="mh-event mh-aviso mh-tono-'+mhEstiloAviso(e)+'"><div class="mh-cancha">'+mhEmojiAnuncio(e)+'</div><div class="mh-cuerpo">'+
+      (e.demo?'<small class="mh-demo-mark">Demostración</small>':'')+
+      '<h3>'+esc(e.title)+'</h3><p>'+mensaje+'</p>'+insignias+
+      (cumple?'<p class="mh-sign">Comisión Mamis Hockey Neuquén</p>':'')+'</div></article>';
+  }).join('');
 }
 function mhOpen(examples = false) {
   const preview = examples === true;
@@ -7866,7 +7899,7 @@ function mhOpen(examples = false) {
   } else {
     const events=mhEvents();if(!events.some(e=>e.type==='birthday'&&e.team==='Panteras'&&Number(e.num)===7))events.unshift({type:'birthday',title:'¡Feliz cumpleaños, Casandra!',team:'Panteras',num:7,demo:true});cards = events;
   }
-  $('mhEvents').innerHTML = preview ? cards.map((e,i)=>'<button type="button" class="ghost wide" style="margin-top:8px;text-align:left" data-mh-example="'+i+'">'+esc(e.icon||'🎂')+' '+esc(e.title)+' ›</button>').join('') : mhCards(cards);
+  $('mhEvents').innerHTML = preview ? cards.map((e,i)=>'<button type="button" class="mh-ejemplo mh-tono-'+mhEstiloAviso(e)+'" data-mh-example="'+i+'"><span aria-hidden="true">'+esc(e.icon||'🎂')+'</span><b>'+esc(e.title)+'</b><i aria-hidden="true">›</i></button>').join('') : mhCards(cards);
   $('mhTabToday').setAttribute('aria-pressed', String(!preview));
   $('mhTabExamples').setAttribute('aria-pressed', String(preview));
   $('mhOverlay').hidden = false;
