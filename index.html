@@ -905,7 +905,6 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
       <button type="button" data-tab="cargar" id="tabCargar" class="tdel" aria-pressed="false" hidden>Cargar partidos</button>
       <button type="button" data-tab="reunion" id="tabReunion" class="tdel" aria-pressed="false" hidden>Reunión de delegadas</button>
       <button type="button" data-tab="comision" id="tabComi" aria-pressed="false" hidden>Administración</button>
-      <button type="button" data-act="otras" data-v="nacional" id="tabNac" class="tdel" hidden>🙋 ¿Vamos al Nacional?</button>
     </nav>
     <div id="hCargar">
       <div class="board" id="board" hidden>
@@ -3631,7 +3630,6 @@ function mostrarTabs() {
   $('tabReunion').hidden = !st.rol;
   $('tabComi').hidden = st.rol !== 'comision';
   $('tabListas').hidden = st.rol !== 'delegada';
-  $('tabNac').hidden = st.rol !== 'comision';                          // ¿Vamos al Nacional?
   $('tabs2').classList.add('envolver');
   $('entrarLink').hidden = !!st.rol; $('salirLink').hidden = !st.rol;
   $('rolTxt').textContent = st.rol === 'comision' ? 'Entraste como administradora.' : st.rol === 'delegada' ? 'Entraste como delegada.' : '';
@@ -7825,7 +7823,11 @@ document.body.insertAdjacentHTML('beforeend','<button id="mhFloat" type="button"
 $('vComision').insertAdjacentHTML('afterbegin','<section id="mhAdmin" class="wrap sec" hidden><h2>Mamis Hub · Testing</h2><label><input id="mhEnabled" type="checkbox"> Activar Mamis Hub</label><div class="field"><label>Simular fecha (vacío = hoy)</label><input id="mhTestDate" type="date" class="in"></div><div class="field"><label>Nombre de prueba (solo en este navegador)</label><input id="mhAlias" class="in" maxlength="40" placeholder="Nombre ficticio"><button id="mhBirthdayTest" class="ghost" type="button">Probar cumpleaños del 24/08</button><button id="mhResetDate" class="ghost" type="button">Volver a fecha real</button></div><div class="field"><label>Fecha del anuncio</label><input id="mhNoticeDate" type="date" class="in"><input id="mhNoticeTitle" class="in" maxlength="80" placeholder="Título"><textarea id="mhNoticeText" class="in" maxlength="1000" placeholder="Mensaje"></textarea><button id="mhNoticeSave" class="ghost" type="button">Programar anuncio local</button></div><div id="mhNotices"></div></section>');
 $('mhTabToday').onclick = () => mhOpen();
 $('mhTabExamples').onclick = () => mhOpen(true);
-window.addEventListener('load', () => { if (location.hash === '#anuncios') mhOpen(true); });
+function openAnnouncementExamplesFromLink() {
+  if (location.hash === '#anuncios') mhOpen(true);
+}
+window.addEventListener('hashchange', openAnnouncementExamplesFromLink);
+window.addEventListener('load', openAnnouncementExamplesFromLink);
 $('mhFloat').onclick=mhOpen;$('mhClose').onclick=()=>{$('mhOverlay').hidden=true;$('mhFloat').focus();};$('mhOverlay').addEventListener('click',e=>{if(e.target===$('mhOverlay'))$('mhClose').click();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mhOverlay').hidden)$('mhClose').click();});
 $('mhBirthdayTest').onclick=()=>{mhState.alias=$('mhAlias').value.trim()||'Casandra';mhState.date=hoy().slice(0,4)+'-08-24';mhSave();mhAdmin();mhUpdate();mhOpen();};$('mhResetDate').onclick=()=>{mhState.date='';mhSave();mhAdmin();mhUpdate();};$('mhEnabled').onchange=e=>{mhState.enabled=e.target.checked;mhSave();mhUpdate();};$('mhTestDate').onchange=e=>{mhState.date=e.target.value;mhSave();mhUpdate();};$('mhNoticeSave').onclick=()=>{if(st.rol!=='comision')return;const date=$('mhNoticeDate').value,title=$('mhNoticeTitle').value.trim(),text=$('mhNoticeText').value.trim();if(!date||!title||!text)return aviso('Completá fecha, título y mensaje.');mhState.notices.push({date,title,text,icon:'📢'});mhSave();mhAdmin();mhUpdate();};$('mhNotices').onclick=e=>{if(st.rol!=='comision')return;const t=e.target.closest('[data-mh-delete]');if(t){mhState.notices.splice(Number(t.dataset.mhDelete),1);mhSave();mhAdmin();mhUpdate();}};
 const mhOriginalPortada=mostrarPortada;mostrarPortada=function(...args){const r=mhOriginalPortada.apply(this,args);try{mhUpdate();}catch(e){}return r;};const mhOriginalOcultar=ocultarPortada;ocultarPortada=function(...args){const r=mhOriginalOcultar.apply(this,args);try{mhUpdate();}catch(e){}return r;};const mhOriginalRender=renderPublico;renderPublico=function(...args){const r=mhOriginalRender.apply(this,args);try{mhUpdate();}catch(e){console.warn('Hub testing',e);}return r;};const mhOriginalAdmin=renderComision;renderComision=function(...args){const r=mhOriginalAdmin.apply(this,args);try{mhAdmin();}catch(e){console.warn('Hub testing',e);}return r;};setInterval(()=>{try{mhUpdate();}catch(e){}},1000);
