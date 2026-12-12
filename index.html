@@ -6804,10 +6804,10 @@ function renderOtras() {
     .map(([t, col, l]) => `<p class="otcopa"${col ? ` style="--copa:${col}"` : ''}><span aria-hidden="true">🏆</span> ${esc(t)}</p>` + l.map(filaPos).join('')).join('');
   h += '<section class="sec"><h2>Posiciones</h2>' + (pos.length ? '<div class="otpos">' + posHtml + '</div>' : '<p class="empty">Todavía no hay posiciones cargadas.</p>') +
     (delg && c.equipos.length ? '<button type="button" class="ghost wide" data-act="otrasForm" data-v="puesto">🏅 Cargar en qué puesto quedó mi equipo</button>' : '') + '</section>';
-  h += `<section class="sec"><h2>Fotos <small>${c.fotos.length || ''}</small></h2>` + (c.fotos.length ? '<div class="otfotos">' + c.fotos.map((f, i) => `<button type="button" class="otfoto${f.equipo ? ' coneq' : ''}"${f.equipo ? ` style="${estiloEq(f.equipo)}"` : ''} data-act="otrasFoto" data-i="${i}" aria-label="Foto de ${esc(f.equipo || '')}"><img src="${esc(srcFoto(f))}" alt="" loading="lazy">${f.equipo ? `<span class="otfeq">${escudo(f.equipo)}<span>${esc(f.equipo)}</span></span>` : ''}</button>`).join('') + '</div>' +
-      '<div class="btns otvbtns"><button type="button" class="primary otvid" data-act="otrasVideo">▶ Ver el video</button><button type="button" class="ghost otcomp" data-act="otrasCompartir">📤 Compartir</button></div>' +
+  h += `<section class="sec"><h2>Fotos <small>${c.fotos.length || ''}</small></h2>` + (delg ? '<button type="button" class="ghost wide" data-act="otrasForm" data-v="fotos">📷 Agregar fotos</button>' : '') + (c.fotos.length ? '<div class="otfotos">' + c.fotos.map((f, i) => `<button type="button" class="otfoto${f.equipo ? ' coneq' : ''}"${f.equipo ? ` style="${estiloEq(f.equipo)}"` : ''} data-act="otrasFoto" data-i="${i}" aria-label="Foto de ${esc(f.equipo || '')}"><img src="${esc(srcFoto(f))}" alt="" loading="lazy">${f.equipo ? `<span class="otfeq">${escudo(f.equipo)}<span>${esc(f.equipo)}</span></span>` : ''}</button>`).join('') + '</div>' +
+      audioLocalHtml() + '<div class="btns otvbtns"><button type="button" class="primary otvid" data-act="otrasVideo">▶ Ver el video</button><button type="button" class="ghost otcomp" data-act="otrasCompartir">📤 Compartir</button></div>' +
       '<p class="hint">Arma un video con todas las fotos y los equipos. Lo podés mandar por WhatsApp o subir a Instagram.</p>' : `<p class="empty">Todavía no hay fotos.</p><p class="hint otvidv">🎬 Cuando ${delg ? 'subas' : 'las delegadas suban'} fotos, acá aparece <b>▶ Ver el video</b>: pasa las fotos y lo podés compartir por WhatsApp o Instagram.</p>`) +
-    (delg ? '<button type="button" class="ghost wide" data-act="otrasForm" data-v="fotos">📷 Subir fotos</button>' : '') + '</section>';
+    '</section>';
   if (!delg) h += '<p class="hint">Lo cargan las delegadas desde su perfil.</p>';
   el.innerHTML = h;
 }
@@ -6944,6 +6944,19 @@ function verFotoOtras(i) {
 }
 // el "video": pasa las fotos una por una (con el logo y el nombre al principio y los equipos al final),
 const VID_TIT = 3200, VID_FOTO = 3600, VID_FIN = 6500;
+let cancionLocal = null;
+let audioPresentacion = null;
+function audioLocalHtml() {
+  return '<input id="otAudioLocal" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" hidden>' +
+    '<button type="button" class="ghost" data-act="elegirAudioLocal">' + (cancionLocal ? 'Cambiar canción' : 'Agregar música desde mi dispositivo') + '</button>' +
+    (cancionLocal ? '<p class="hint">'+esc(cancionLocal.nombre)+' · <button type="button" class="linkc" data-act="quitarAudioLocal">Quitar música</button></p>' : '');
+}
+function seleccionarAudioLocal(archivo) {
+  if (archivo && !archivo.type.startsWith('audio/') && !/\.(mp3|m4a|aac|wav|ogg)$/i.test(archivo.name)) return aviso('Elegí un archivo de audio.');
+  if (cancionLocal) URL.revokeObjectURL(cancionLocal.url);
+  cancionLocal = archivo ? {nombre:archivo.name, url:URL.createObjectURL(archivo)} : null;
+  renderOtras();
+}
 function videoOtras() {
   const c = compeActual(), nom = nombreCompe();
   if (!c.fotos.length) return;
@@ -6953,6 +6966,10 @@ function videoOtras() {
   ov.innerHTML = '<button type="button" class="vcerrar" data-act="otrasVideoCerrar" aria-label="Cerrar el video">✕</button>' +
     '<span class="vcont" id="vCont"></span><div class="vbarra"><i id="vBarra"></i></div>';
   document.body.appendChild(ov); document.body.classList.add('con-video');
+  if (cancionLocal) {
+    audioPresentacion = new Audio(cancionLocal.url);
+    audioPresentacion.play().catch(e=>{if(e.name!=='AbortError')aviso('No se pudo reproducir esa canción. Probá con un MP3 o M4A.');});
+  }
   const lugar = [c.ciudad ? esc(c.ciudad) : '', c.desde ? rangoFechas(c.desde, c.hasta) : ''].filter(Boolean).join(' · ');
   const slides = [{ t: 'tit', ms: VID_TIT, html: `<div class="vtit">${c.logo ? `<img class="vlogo" src="${esc(c.logo)}" alt="">` : '<div class="vlogo vem">🏑</div>'}<h2>${esc(nom)}</h2>${lugar ? `<p>${lugar}</p>` : ''}</div>` }]
     .concat(c.fotos.map((f, i) => ({ t: 'foto', ms: VID_FOTO, html: `<img class="vbg" src="${esc(srcFoto(f))}" alt=""><img class="vfg kb${i % 2}" src="${esc(srcFoto(f))}" alt="">${f.equipo ? `<span class="vcap" style="${estiloEq(f.equipo)}">${escudo(f.equipo)}${esc(f.equipo)}</span>` : ''}` })))
@@ -6970,6 +6987,7 @@ function videoOtras() {
     $('vCont').textContent = s2.t === 'foto' ? `${k} de ${c.fotos.length}` : '';
     $('vBarra').style.width = Math.round(100 * k / (slides.length - 1)) + '%';
     if (s2.t === 'fin') {
+      if (audioPresentacion) setTimeout(()=>{if(ov.isConnected && audioPresentacion)audioPresentacion.pause();},VID_FIN);
       confetiVideo(ov); st.otrasVideoC = setTimeout(() => confetiVideo(ov), 1500);
     }
     k++;
@@ -6997,6 +7015,7 @@ function confetiVideo(ov) {
   setTimeout(() => caja.remove(), 5000);
 }
 function cerrarVideoOtras() {
+  if (audioPresentacion) { audioPresentacion.pause(); audioPresentacion=null; }
   clearTimeout(st.otrasVideoT); clearTimeout(st.otrasVideoC);
   const ov = $('otVideo'); if (ov) ov.remove();
   document.body.classList.remove('con-video');
@@ -7005,7 +7024,7 @@ function cerrarVideoOtras() {
 function tipoGrabacion() {
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return '';
   // primero MP4 con H.264 (lo aceptan WhatsApp e Instagram); si el celular no puede, lo que tenga
-  const tipos = ['video/mp4;codecs=avc1.42E01F', 'video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1',
+  const tipos = cancionLocal ? ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'] : ['video/mp4;codecs=avc1.42E01F', 'video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1',
     'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
   return tipos.find(x => { try { return MediaRecorder.isTypeSupported(x); } catch (e) { return false; } }) || '';
 }
@@ -7027,7 +7046,7 @@ function compartirVideoOtras() {
   };
   paso();
 }
-function armarVideoOtras() {
+async function armarVideoOtras() {
   const c = compeActual(), nom = nombreCompe();
   if (!c.fotos.length) return;
   cerrarVideoOtras(); cancelarExport();
@@ -7043,14 +7062,24 @@ function armarVideoOtras() {
   const x = st.otrasExp = { cv: cv, partes: [], tipo: tipo, nom: nom, cancelado: false };
   let rec;
   try {
-    const stream = cv.captureStream(30);
+    const stream = x.stream = cv.captureStream(30);
+    if (cancionLocal) {
+      const Contexto = window.AudioContext || window.webkitAudioContext;
+      x.ctx = new Contexto();
+      x.audio = new Audio(cancionLocal.url);
+      const destino = x.ctx.createMediaStreamDestination();
+      x.ctx.createMediaElementSource(x.audio).connect(destino);
+      stream.addTrack(destino.stream.getAudioTracks()[0]);
+      await Promise.all([x.ctx.resume(), x.audio.play()]);
+      if (x.cancelado) return;
+    }
     rec = x.rec = new MediaRecorder(stream, { mimeType: tipo, videoBitsPerSecond: 2500000 });
-  } catch (e) { cancelarExport(); return errorExport(); }
+  } catch (e) { if (x.cancelado) return; cancelarExport(); return errorExport(); }
   rec.ondataavailable = ev => { if (ev.data && ev.data.size) x.partes.push(ev.data); };
   rec.onstop = () => { if (!x.cancelado) exportListo(x); };
   rec.onerror = () => { cancelarExport(); errorExport(); };
   lien.dibujar(cx, 0);
-  rec.start(1000);
+  try { rec.start(1000); } catch (e) { cancelarExport(); return errorExport(); }
   const t0 = performance.now();
   x.iv = setInterval(() => {
     if (!$('otExpCv')) return cancelarExport();   // cerraron la ventana
@@ -7061,11 +7090,17 @@ function armarVideoOtras() {
     if (ms >= lien.dur + 150) { clearInterval(x.iv); try { rec.stop(); } catch (e) { /* nada */ } }
   }, 1000 / 30);
 }
+function liberarVideoLocal(x) {
+  if (x.audio) x.audio.pause();
+  if (x.ctx && x.ctx.state!=='closed') x.ctx.close().catch(()=>{});
+  if (x.stream) x.stream.getTracks().forEach(track=>track.stop());
+}
 function cancelarExport() {
   const x = st.otrasExp;
   if (!x) return;
   x.cancelado = true; clearInterval(x.iv);
   try { if (x.rec && x.rec.state !== 'inactive') x.rec.stop(); } catch (e) { /* nada */ }
+  liberarVideoLocal(x);
   st.otrasExp = null;
 }
 function errorExport() {
@@ -7074,6 +7109,7 @@ function errorExport() {
 }
 function exportListo(x) {
   if (st.otrasExp !== x) return;
+  liberarVideoLocal(x);
   st.otrasExp = null;
   const tipo = (x.partes[0] && x.partes[0].type) || x.tipo, mp4 = /mp4/.test(tipo);
   const blob = new Blob(x.partes, { type: mp4 ? 'video/mp4' : 'video/webm' });
@@ -7379,6 +7415,8 @@ document.addEventListener('click', e => {
     case 'otrasFoto': return verFotoOtras(i);
     case 'otrasQuitarFotoP': return confirmarQuitarFoto(i);
     case 'otrasVideo': return videoOtras();
+    case 'elegirAudioLocal': return $('otAudioLocal').click();
+    case 'quitarAudioLocal': return seleccionarAudioLocal(null);
     case 'otrasVideoCerrar': return cerrarVideoOtras();
     case 'quienGuardar': return guardarQuien();
     case 'quienNo': st.quienNo = true; closeModal(); st.visitaPerfil = null; return contarVisita();
@@ -7492,6 +7530,7 @@ document.addEventListener('change', e => {
     return;
   }
   switch (t.id) {
+    case 'otAudioLocal': if (t.files[0]) seleccionarAudioLocal(t.files[0]); return;
     case 'fCat':
       f.categoria = t.value; f.fxId = '';
       if (!equiposDe(f.categoria).includes(f.local)) f.local = '';
