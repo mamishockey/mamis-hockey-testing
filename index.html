@@ -925,6 +925,16 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 .hub-admin-acceso{align-self:flex-start;justify-self:start;width:auto;min-height:44px;display:inline-flex;align-items:center;gap:9px;margin:2px 0 0;padding:4px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
 .hub-admin-acceso:focus-visible{outline:2px solid var(--pitch);outline-offset:2px}
 </style>
+<style>
+#mhDock .mh-count{font-size:16px;padding:10px 14px}
+#mhDock .mh-count span{font-size:18px}
+#mhCountButton{flex:none;margin-inline-start:auto;border:1px solid #bbbcc4;border-radius:12px;padding:5px 10px;min-height:44px;background:#eeeef1;color:#41414b;font:600 12px/1.2 Barlow,system-ui,sans-serif;cursor:pointer}
+#mhCountButton strong{display:block;font-size:14px}
+#mhCountButton[hidden],body.con-portada #mhCountButton{display:none}
+#mhCountDialog{width:min(86vw,320px);padding:22px;border:1px solid var(--line);border-radius:18px;text-align:center;background:var(--bg);color:var(--ink)}
+#mhCountDialog::backdrop{background:#15152580}
+#mhCountDetail span{display:block;margin:8px 0 16px;font-size:20px;font-weight:700}
+</style>
 </head>
 <body>
 <svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none"><defs><filter id="tinta-escudo-octubre" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.1529 0.4275 0.6667 0.8745 1.0000 1.0000"/><feFuncG type="table" tableValues="0.0314 0.0667 0.1569 0.4118 0.8549 1.0000"/><feFuncB type="table" tableValues="0.1137 0.2392 0.3647 0.6078 0.9137 1.0000"/></feComponentTransfer></filter></defs></svg>
@@ -7659,7 +7669,22 @@ const mhIcon='<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"
 const mhSpecial=(d=mhDate())=>{const x=new Date(d+'T12:00:00'), md=d.slice(5), n=x.getDate(), w=x.getDay(); const fixed={'03-08':['💜','Día de la Mujer','Celebramos a las mujeres que hacen grande nuestro hockey.'],'05-25':['🇦🇷','25 de Mayo','Conmemoramos la Revolución de Mayo.'],'07-09':['🇦🇷','Día de la Independencia','Celebremos nuestra independencia.'],'07-20':['🤝','Día del Amigo','Por las amistades que nacen en la cancha.'],'12-25':['🎄','Navidad','¡Felices fiestas!'],'01-01':['✨','Año Nuevo','¡Por otro año compartiendo nuestra pasión!']}; if(md.slice(0,2)==='06'&&w===0&&n>=15&&n<=21)return ['💙','Día del Padre','¡Feliz día a todos los papás!']; if(md.slice(0,2)==='10'&&w===0&&n>=15&&n<=21)return ['💐','Día de la Madre','¡Feliz día a todas nuestras mamis!']; return fixed[md];};
 function mhFixture(){const p=st.pub||{}; return (p.fixtureCompleto||p.proxima||[]).filter(f=>f.dia&&!f.suspendido&&!f.res&&!f.enVerif&&f.dia>=mhDate()).sort((a,b)=>(a.dia+' '+(a.hora||'')).localeCompare(b.dia+' '+(b.hora||'')));}
 function mhEvents(){const day=mhDate(), out=[];const birthdays=LISTAS_DEMO.filter(j=>!j.baja&&j.nac&&String(j.nac).slice(5,10)===day.slice(5)); birthdays.forEach(j=>out.push({type:'birthday',title:'¡Feliz cumpleaños, '+j.nombre.split(' ')[0]+'!',text:j.nombre,team:j.equipo,num:j.camiseta}));if(day.slice(5)==='08-24'&&!out.some(e=>e.team==='Panteras'&&Number(e.num)===7)){const alias=mhState.alias||'Casandra';out.push({type:'birthday',title:'¡Feliz cumpleaños, '+alias+'!',text:alias+' · ejemplo local',team:'Panteras',num:7});}const sp=mhSpecial();if(sp)out.push({title:sp[1],text:sp[2],icon:sp[0]}); const p=st.pub||{}; (p.sinPartidos||[]).filter(f=>f.dia===day).forEach(f=>{if(!mhFixture().some(x=>x.dia===day))out.push({title:'Jornada libre',text:f.motivo||'¡A recargar energías!',icon:'☀️'});});mhState.notices.filter(n=>n.date===day).forEach(n=>out.push(n));return out;}
-function mhUpdate(){const b=$('mhFloat'), c=$('mhCountdown');if(!b||!c)return;b.hidden=!mhState.enabled;c.hidden=!mhState.enabled;$('mhDock').hidden=!mhState.enabled; if(!mhState.enabled){$('mhOverlay').hidden=true;return;}const dock=$('mhDock');const onPortada=!$('portada').hidden;if(onPortada&&b.parentNode!==dock)dock.appendChild(b);else if(!onPortada&&b.parentNode===dock)document.body.appendChild(b);dock.hidden=!mhState.enabled;const events=mhEvents();$('mhBadge').textContent=events.length||'✦';b.dataset.new='true';b.setAttribute('aria-label',events.length?'Abrir Mamis Hub, '+events.length+' novedades':'Abrir Mamis Hub');const f=mhFixture()[0];if(!f){c.innerHTML='<b>Próxima fecha</b><span> A confirmar</span>';return;}const timed=/^\d{1,2}:\d{2}$/.test(f.hora||'');const target=new Date(f.dia+'T'+(timed?f.hora.padStart(5,'0'):'00:00')+':00-03:00');const now=mhState.date?new Date(mhState.date+'T00:00:00-03:00'):new Date();const sec=Math.max(0,Math.floor((target-now)/1000));c.innerHTML='<b>Próxima fecha · '+esc(f.dia.split('-').reverse().slice(0,2).join('/'))+'</b><span>'+Math.floor(sec/86400)+' d'+(timed?' · '+Math.floor(sec/3600)%24+' h · '+Math.floor(sec/60)%60+' min':' · horario a confirmar')+'</span>';}
+function mhUpdate(){const b=$('mhFloat'), c=$('mhCountdown');if(!b||!c)return;$('mhCountButton').hidden=!mhState.enabled;if(!mhState.enabled&&$('mhCountDialog').open)$('mhCountDialog').close();b.hidden=!mhState.enabled;c.hidden=!mhState.enabled;$('mhDock').hidden=!mhState.enabled; if(!mhState.enabled){$('mhOverlay').hidden=true;return;}const dock=$('mhDock');const onPortada=!$('portada').hidden;if(onPortada&&b.parentNode!==dock)dock.appendChild(b);else if(!onPortada&&b.parentNode===dock)document.body.appendChild(b);dock.hidden=!mhState.enabled;const events=mhEvents();$('mhBadge').textContent=events.length||'✦';b.dataset.new='true';b.setAttribute('aria-label',events.length?'Abrir Mamis Hub, '+events.length+' novedades':'Abrir Mamis Hub');
+  const f=mhFixture()[0];
+  let detail='<b>Próxima fecha</b><span> A confirmar</span>';
+  let short='A confirmar';
+  if(f){
+    const timed=/^\d{1,2}:\d{2}$/.test(f.hora||'');const target=new Date(f.dia+'T'+(timed?f.hora.padStart(5,'0'):'00:00')+':00-03:00');const now=mhState.date?new Date(mhState.date+'T00:00:00-03:00'):new Date();const sec=Math.max(0,Math.floor((target-now)/1000));
+    detail='<b>Próxima fecha · '+esc(f.dia.split('-').reverse().slice(0,2).join('/'))+'</b><span>'+Math.floor(sec/86400)+' d'+(timed?' · '+Math.floor(sec/3600)%24+' h · '+Math.floor(sec/60)%60+' min':' · horario a confirmar')+'</span>';
+    const days=Math.floor(sec/86400);
+    short=days ? days+(days===1?' día':' días') : f.dia===mhDate()?'Hoy':'Menos de 1 día';
+  }
+  for(const id of ['mhCountdown','mhCountDetail']){
+    const element=$(id);
+    if(element.dataset.content!==detail){element.innerHTML=detail;element.dataset.content=detail;}
+  }
+  if($('mhCountShort').textContent!==short)$('mhCountShort').textContent=short;
+}
 function mhShirt(e){const inf=((st.pub||{}).equiposInfo||{})[e.team]||{};const valid=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);const cols=[...((inf.colores||{}).oficial||[]),...((st.colores||{})[e.team]||[])].filter(valid);const a=cols[0]||colorRopa_((inf.oficial||{}).remera)||'#07858b', b=cols.find(c=>c!==a)||'#183452';const ink=tintaSobre(a);return `<svg class="mh-jersey" viewBox="0 0 80 80" role="img" aria-label="Camiseta ${esc(e.num)}"><path d="M27 8L7 19L15 38L24 33V72H56V33L65 38L73 19L53 8Q40 23 27 8Z" fill="${esc(a)}" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.5"/><path d="M27 8Q40 23 53 8" fill="none" stroke="${esc(b)}" stroke-width="4"/><path d="M7 19L15 38L24 33M73 19L65 38L56 33" fill="none" stroke="${esc(b)}" stroke-width="3"/><text x="40" y="51" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="800" font-size="27" fill="${esc(ink)}">${esc(e.num)}</text></svg>`;}
 function mhExampleCards() {
   const dates = ['2026-03-08', '2026-05-25', '2026-06-21', '2026-07-09', '2026-07-20', '2026-10-18', '2026-12-25', '2027-01-01'];
@@ -7695,6 +7720,9 @@ function mhOpen(examples = false) {
 }
 function mhAdmin(){const a=$('mhAdmin');if(!a)return;a.hidden=st.rol!=='comision'||st.adm.sec!=='hub';$('mhEnabled').checked=mhState.enabled;$('mhTestDate').value=mhState.date;$('mhAlias').value=mhState.alias||'';$('mhNotices').innerHTML=mhState.notices.map((n,i)=>'<div>'+esc(n.date)+' · '+esc(n.title)+' <button type="button" class="linkc" data-mh-delete="'+i+'">Eliminar</button></div>').join('');}
 if(!IS_GAS){
+$('liga').insertAdjacentHTML('afterend','<button type="button" id="mhCountButton" aria-haspopup="dialog" aria-controls="mhCountDialog" hidden>Próxima fecha<strong id="mhCountShort"></strong></button>');
+document.body.insertAdjacentHTML('beforeend','<dialog id="mhCountDialog" aria-label="Cuenta regresiva"><div id="mhCountDetail"></div><form method="dialog"><button class="ghost" type="submit">Cerrar</button></form></dialog>');
+$('mhCountButton').onclick=()=>$('mhCountDialog').showModal();
 $('ptBanda').insertAdjacentHTML('afterend','<div id="mhDock"><div id="mhCountdown" class="mh-count" aria-live="off"></div></div>');
 document.body.insertAdjacentHTML('beforeend','<button id="mhFloat" type="button" aria-label="Abrir Mamis Hub">'+mhIcon+'<span id="mhBadge"></span></button><div id="mhOverlay" hidden><section class="mh-panel" role="dialog" aria-modal="true" aria-labelledby="mhTitle"><button id="mhClose" type="button" aria-label="Cerrar">×</button><h2 id="mhTitle">Novedades</h2><small>TESTING · datos ficticios</small><div class="mh-modes" role="group" aria-label="Vista de anuncios"><button id="mhTabToday" type="button" class="ghost">Hoy</button><button id="mhTabExamples" type="button" class="ghost">Ver ejemplos</button></div><div id="mhEvents"></div></section><div id="mhConfetti" aria-hidden="true"></div></div>');
 $('admMenu').insertAdjacentHTML('beforeend','<button type="button" class="hub-admin-acceso" data-act="admSec" data-v="hub" aria-controls="mhAdmin">Mamis Hub <span aria-hidden="true">›</span></button>');
