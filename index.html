@@ -953,6 +953,18 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 .mh-digits{display:flex;gap:4px}.mh-unit{display:grid;min-width:32px;padding:4px 5px;border-radius:5px;background:#202129;text-align:center}
 .mh-unit strong{color:#ebf68a;font:700 23px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.mh-unit small{font:500 11px/1.2 Barlow,sans-serif;color:#dedee5}
 #mhCountDetail{display:grid;gap:14px;padding:16px;margin-bottom:14px}#mhCountDetail .mh-unit{flex:1;padding:9px}#mhCountDetail .mh-unit strong{font-size:32px}
+</style><style>
+.mh-emblema{display:grid;place-items:center;min-height:54px;margin:3px auto 6px;font-size:40px;line-height:1}
+.mh-emblema span{display:inline-block;transform-origin:50% 75%}
+@media (prefers-reduced-motion:no-preference){
+  .mh-emblema span{animation-duration:1.45s;animation-timing-function:ease-in-out;animation-iteration-count:3}
+  .mh-salto{animation-name:mhSalto}.mh-llamada{animation-name:mhLlamada}.mh-onda{animation-name:mhOnda}.mh-latido{animation-name:mhLatido}.mh-brillo{animation-name:mhBrillo}
+}
+@keyframes mhSalto{0%,55%,100%{transform:none}20%{transform:translateY(-8px) rotate(-4deg)}40%{transform:scale(1.07,.94)}}
+@keyframes mhLlamada{0%,65%,100%{transform:none}18%{transform:rotate(-12deg) scale(1.08)}32%{transform:rotate(7deg)}47%{transform:rotate(-5deg)}}
+@keyframes mhOnda{0%,72%,100%{transform:none}20%{transform:rotate(-11deg)}43%{transform:rotate(10deg)}}
+@keyframes mhLatido{0%,60%,100%{transform:none}15%{transform:scale(1.15)}30%{transform:scale(1.02)}42%{transform:scale(1.1)}}
+@keyframes mhBrillo{0%,80%,100%{transform:none}38%{transform:scale(1.14) rotate(12deg);filter:drop-shadow(0 0 4px #eab84080)}}
 </style></head>
 <body>
 <svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none"><defs><filter id="tinta-escudo-octubre" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.1529 0.4275 0.6667 0.8745 1.0000 1.0000"/><feFuncG type="table" tableValues="0.0314 0.0667 0.1569 0.4118 0.8549 1.0000"/><feFuncB type="table" tableValues="0.1137 0.2392 0.3647 0.6078 0.9137 1.0000"/></feComponentTransfer></filter></defs></svg>
@@ -7832,8 +7844,13 @@ function mhExampleCards() {
   ];
 }
 function mhCelebrate(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const layer=$('mhConfetti');layer.innerHTML='';for(let i=0;i<42;i++){const x=document.createElement('i');x.style.left=Math.random()*100+'%';x.style.background=['#dceb56','#5a5ad9','#fff','#f9b6cf'][i%4];x.style.animationDelay=Math.random()*.5+'s';layer.appendChild(x);}setTimeout(()=>layer.replaceChildren(),3000);}
+function mhEmojiAnuncio(e) {
+  const icon = e.type === 'birthday' ? '🎂' : e.icon || '📢';
+  const movimiento = {'🎂':'salto','📢':'llamada','🇦🇷':'onda','🤝':'onda','🎄':'onda','💐':'onda','💜':'latido','💙':'latido','✨':'brillo','☀️':'brillo'}[icon] || 'salto';
+  return '<div class="mh-emoji mh-emblema" aria-hidden="true"><span class="mh-'+movimiento+'">'+esc(icon)+'</span></div>';
+}
 function mhCards(events) {
-  return events.map(e=>'<article class="mh-event">'+(e.demo?'<span class="mh-demo-mark">Demostración</span>':'')+(e.type==='birthday'?'<div class="mh-team mh-crest">'+escudo(e.team)+'</div><h3>'+esc(e.title)+'</h3><div class="mh-team">'+mhShirt(e)+'</div><p>¡Que tengas un hermoso día dentro y fuera de la cancha!</p><p class="mh-sign">Comisión Mamis Hockey Neuquén</p>':'<div class="mh-emoji">'+esc(e.icon||'📢')+'</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.text||'')+'</p>')+'</article>').join('')||'<article class="mh-event"><h3>Nada nuevo por aquí</h3><p>Cuando haya novedades, las vas a encontrar acá.</p></article>';
+  return events.map(e=>'<article class="mh-event">'+(e.demo?'<span class="mh-demo-mark">Demostración</span>':'')+mhEmojiAnuncio(e)+(e.type==='birthday'?'<div class="mh-team mh-crest">'+escudo(e.team)+'</div><h3>'+esc(e.title)+'</h3><div class="mh-team">'+mhShirt(e)+'</div><p>¡Que tengas un hermoso día dentro y fuera de la cancha!</p><p class="mh-sign">Comisión Mamis Hockey Neuquén</p>':'<h3>'+esc(e.title)+'</h3><p>'+esc(e.text||'')+'</p>')+'</article>').join('')||'<article class="mh-event"><h3>Nada nuevo por aquí</h3><p>Cuando haya novedades, las vas a encontrar acá.</p></article>';
 }
 function mhOpen(examples = false) {
   const preview = examples === true;
