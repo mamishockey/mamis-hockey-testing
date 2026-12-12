@@ -946,7 +946,14 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 #mhCountDetail span{display:block;margin:8px 0 16px;font-size:20px;font-weight:700}
 </style>
 <style>.otalbum{margin:8px 0;border:1px solid var(--line);border-radius:12px;padding:10px}.otalbum summary{cursor:pointer;font-weight:700}.otalbum[open] summary{margin-bottom:10px}.otalbum summary small{color:var(--muted)}</style>
-</head>
+<style>
+#mhDock .mh-count,#mhCountDetail{background:#2e3039;color:#fafafa;border:1px solid #636572;border-left:3px solid #dceb56;border-radius:12px;text-align:left}
+#mhDock .mh-count{gap:8px 12px;padding:10px 12px}
+.mh-date{display:grid;gap:3px}.mh-date b{font:700 17px/1.1 "Barlow Condensed",sans-serif}.mh-date small{font:500 12px/1.2 Barlow,sans-serif;color:#d6d6dc}
+.mh-digits{display:flex;gap:4px}.mh-unit{display:grid;min-width:32px;padding:4px 5px;border-radius:5px;background:#202129;text-align:center}
+.mh-unit strong{color:#ebf68a;font:700 23px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.mh-unit small{font:500 11px/1.2 Barlow,sans-serif;color:#dedee5}
+#mhCountDetail{display:grid;gap:14px;padding:16px;margin-bottom:14px}#mhCountDetail .mh-unit{flex:1;padding:9px}#mhCountDetail .mh-unit strong{font-size:32px}
+</style></head>
 <body>
 <svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none"><defs><filter id="tinta-escudo-octubre" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.1529 0.4275 0.6667 0.8745 1.0000 1.0000"/><feFuncG type="table" tableValues="0.0314 0.0667 0.1569 0.4118 0.8549 1.0000"/><feFuncB type="table" tableValues="0.1137 0.2392 0.3647 0.6078 0.9137 1.0000"/></feComponentTransfer></filter></defs></svg>
 <section class="portada" id="portada" hidden aria-label="Menú principal">
@@ -3340,7 +3347,7 @@ function corregirPartido(id, modif) {
   st.foto = null;
   closeModal();
   renderForm();
-  setTab('cargar');
+  setTab('cargar', true);
   irA(2);
 }
 function salirEdicion() {
@@ -3393,7 +3400,7 @@ function enviarModificacion(p, id) {
 const linkRecordar = f => 'https:\/\/wa.me/?text=' + encodeURIComponent(`¡Hola! Falta cargar en la app el partido ${f.local} vs ${f.visitante} (${f.categoria}, fecha ${Number(f.fechaNro)}${f.dia ? ', ' + fmtDia(f.dia) : ''}). ¿Lo cargan cuando puedan, con la foto de la planilla? ¡Gracias!`);
 function cargarPendiente(id) {
   const ir = () => {
-    setTab('cargar');
+    setTab('cargar', true);
     if (pendientes().some(x => x.id === id)) elegir(id);
     else modal('<h3>No lo encontré</h3><p class="hint">Ese partido ya no figura como pendiente. Puede que lo hayan cargado recién.</p><div class="btns"><button type="button" class="primary" data-act="close">Entendido</button></div>');
   };
@@ -3781,7 +3788,7 @@ async function elegirPerfil(rol) {
     try {
       const acceso=await api.rol(clave);
       if(intento!==intentoPerfil)return;
-      if(acceso.rol===rol){activarPerfil(rol,clave); ocultarPortada(); contarVisita(); return setTab(rol==='comision'?'comision':'inicio');}
+      if(acceso.rol===rol){activarPerfil(rol,clave); ocultarPortada(); contarVisita(); return setTab(rol==='comision'?'comision':'cargar');}
     } catch(e){if(intento!==intentoPerfil)return;}
   }
   pedirClave(rol);
@@ -3812,20 +3819,17 @@ function entrar() {
     st.quiere = null;
     closeModal(); mostrarTabs(); renderPublico(); renderPortada(); contarVisita();
     if (q) ocultarPortada();
-    setTab(q === 'delegada' ? 'inicio' : r.rol === 'comision' ? 'comision' : 'cargar');
+    setTab(r.rol === 'comision' ? 'comision' : 'cargar');
   }).catch(err => { if(!vigente())return; $('mErr').innerHTML = `<li>${esc(msgError(err))}</li>`; $('mErr').hidden = false; });
 }
 function salir() { guardarPerfilPestana(null); ++intentoPerfil; if(st.rol)store.set('cp-acceso-'+st.rol,null); st.clave = null; st.rol = null; st.adm.datos = null; st.lst = null; store.set('cp-clave', null); store.set('cp-rol', null); mostrarTabs(); renderPublico(); setTab('inicio'); mostrarPortada(); }
 function mostrarTabs() {
-  const perfil = st.rol === 'comision' ? 'Administradora' : st.rol === 'delegada' ? 'Delegada' : 'Público';
-  $('menuPerfilActual').textContent = '⌂ Menú · ' + perfil;
-  $('menuPerfilActual').setAttribute('aria-label','Perfil actual: '+perfil+'. Abrir menú para cambiar de perfil.');
   // la fila de arriba es igual para todas; con clave aparece abajo la fila de lo que pueden cargar (otro tono).
   // Próxima va resaltada para delegadas y administradora porque ahí cargan día, hora y cancha.
-  $('tabs').querySelector('[data-tab=proxima]').classList.toggle('tdel', !!st.rol);
+  $('tabs').querySelector('[data-tab=proxima]').classList.toggle('tdel', st.rol === 'delegada');
   $('tabs2').hidden = !st.rol;
-  $('tabCargar').hidden = !st.rol;
-  $('tabReunion').hidden = !st.rol;
+  $('tabCargar').hidden = st.rol !== 'delegada';
+  $('tabReunion').hidden = st.rol !== 'delegada';
   $('tabComi').hidden = st.rol !== 'comision';
   $('tabListas').hidden = st.rol !== 'delegada';
   $('tabs2').classList.add('envolver');
@@ -6285,7 +6289,7 @@ function fxCard(f, sedes) {
       ${f.sede ? sedeHtml(f, sedes) : '<div class="fxsede"><span class="pend">Cancha a confirmar</span></div>'}
       ${f.suspendido ? `<p class="hint">${esc(f.suspendido.replace(/\. Avisó:.*$/, ''))}.</p>` : ''}
       <div class="mapabox" id="mapa-${esc(f.id)}" hidden></div>
-      ${st.rol ? `<button type="button" class="ghost sm" data-act="pEditar" data-id="${esc(f.id)}">${cuandoTexto_(f) || f.sede ? 'Cambiar día, hora o cancha' : 'Cargar día, hora y cancha'}</button>` : ''}
+      ${st.rol === 'delegada' ? `<button type="button" class="ghost sm" data-act="pEditar" data-id="${esc(f.id)}">${cuandoTexto_(f) || f.sede ? 'Cambiar día, hora o cancha' : 'Cargar día, hora y cancha'}</button>` : ''}
       <button type="button" class="ghost sm" data-act="flyer" data-id="${esc(f.id)}" style="margin-top:8px">Armar flyer del partido</button>
     </div>`;
 }
@@ -6660,9 +6664,16 @@ function guardarHorario(id) {
 }
 
 const VISTAS = { reglamento: ['vRegl', 'Reglamento'], otras: ['vOtras', 'Otras competencias'], reunion: ['vReunion', 'Reunión de delegadas'], anterior: ['vAnterior', 'Torneo anterior'], equipos: ['vEquipos', 'Equipos'], inicio: ['vInicio', 'Actualidad'], sanciones: ['vSanciones', 'Sanciones'], cargar: ['vCargar', 'Carga de partido'], listas: ['vListas', 'Lista de buena fe'], proxima: ['vProxima', 'Próximas fechas'], fixture: ['vFixture', 'Fixture completo'], boletines: ['vBoletines', 'Boletines'], actas: ['vActas', 'Disposiciones'], comision: ['vComision', 'Administración'] };
-function setTab(t) {
+function perfilDeVista(t) {
+  if (t === 'comision') return 'comision';
+  if (['cargar','listas','reunion'].includes(t)) return 'delegada';
+  return null;
+}
+function setTab(t, desdeAdministracion = false) {
   if (t === 'boletines') t = 'inicio';                      // la pestaña Boletines ya no está: la app reemplaza al boletín
-  if (((t === 'cargar' || t === 'listas' || t === 'reunion') && !st.rol) || (t === 'comision' && st.rol !== 'comision')) return pedirClave();
+  const requerido = perfilDeVista(t);
+  const correccion = desdeAdministracion === true && st.rol === 'comision' && t === 'cargar';
+  if (requerido && st.rol !== requerido && !correccion) return elegirPerfil(requerido);
   if (st.edit && t !== 'cargar') salirEdicion();          // si sale de la corrección sin guardar, no queda nada a medias
   st.tab = t;
   document.body.classList.toggle('mh-isolated', t === 'anterior' || t === 'reglamento');
@@ -6853,7 +6864,7 @@ function galeriaEquipos(c, edita) {
 function renderOtras() {
   const el = $('otrasBox');
   if (!el) return;
-  const q = st.otras === 'seven' ? 'seven' : 'nacional', delg = !!st.rol;
+  const q = st.otras === 'seven' ? 'seven' : 'nacional', delg = st.rol === 'delegada';
   st.otras = q;
   if (!st.otrasNac) st.otrasNac = CATS_NAC[0][0];
   if (!st.otrasSeven) st.otrasSeven = 'apertura';
@@ -6901,7 +6912,7 @@ function resumenOtras(q) {
 }
 const selEquipo = (id, val, lista) => `<select class="in" id="${id}"><option value="">Elegí el equipo</option>${(lista || todosLosEquipos()).map(e => `<option${e === val ? ' selected' : ''}>${esc(e)}</option>`).join('')}</select>`;
 function formOtras(k, equipo) {
-  if (!st.rol) return;
+  if (st.rol !== 'delegada') return;
   const c = compeActual(), sev = st.otras === 'seven', nom = nombreCompe();
   const campo = (id, lab, html) => `<div class="field"><label for="${id}">${lab}</label>${html}</div>`;
   const inp = (id, v, extra) => `<input class="in" id="${id}" value="${esc(v || '')}" ${extra || ''}>`;
@@ -7013,7 +7024,7 @@ function verFotoOtras(i) {
   const f = compeActual().fotos[i];
   if (!f) return;
   modal(`<img class="otbig" src="${esc(srcFoto(f))}" alt="Foto de ${esc(f.equipo || '')}">${f.equipo ? `<p class="otbigeq" style="${estiloEq(f.equipo)}">${escudo(f.equipo)}${esc(f.equipo)}</p>` : ''}
-    <div class="btns">${st.rol ? `<button type="button" class="ghost" data-act="otrasQuitarFotoP" data-i="${i}">🗑 Quitar la foto</button>` : ''}<button type="button" class="primary" data-act="close">Cerrar</button></div>`);
+    <div class="btns">${st.rol === 'delegada' ? `<button type="button" class="ghost" data-act="otrasQuitarFotoP" data-i="${i}">🗑 Quitar la foto</button>` : ''}<button type="button" class="primary" data-act="close">Cerrar</button></div>`);
 }
 // el "video": pasa las fotos una por una (con el logo y el nombre al principio y los equipos al final),
 const VID_TIT = 3200, VID_FOTO = 3600, VID_FIN = 6500;
@@ -7773,7 +7784,7 @@ function init(data) {
   // Si la página se recargó (actualizar del navegador), vuelve a la misma pestaña en vez de al menú
   let vista = '';
   try { vista = sessionStorage.getItem('mamis-testing:cp-vista') || ''; } catch (e) { vista = ''; }
-  const sePuede = v => VISTAS[v] && !((v === 'cargar' || v === 'listas' || v === 'reunion') && !st.rol) && !(v === 'comision' && st.rol !== 'comision');
+  const sePuede = v => VISTAS[v] && (!perfilDeVista(v) || perfilDeVista(v) === st.rol);
   if (vista && sePuede(vista)) setTab(vista);
   else { setTab('inicio'); mostrarPortada(); }
   cargarLogos();
@@ -7794,8 +7805,11 @@ function mhUpdate(){const b=$('mhFloat'), c=$('mhCountdown');if(!b||!c)return;$(
   let short='A confirmar';
   if(f){
     const timed=/^\d{1,2}:\d{2}$/.test(f.hora||'');const target=new Date(f.dia+'T'+(timed?f.hora.padStart(5,'0'):'00:00')+':00-03:00');const now=mhState.date?new Date(mhState.date+'T00:00:00-03:00'):new Date();const sec=Math.max(0,Math.floor((target-now)/1000));
-    detail='<b>Próxima fecha · '+esc(f.dia.split('-').reverse().slice(0,2).join('/'))+'</b><span>'+Math.floor(sec/86400)+' d'+(timed?' · '+Math.floor(sec/3600)%24+' h · '+Math.floor(sec/60)%60+' min':' · horario a confirmar')+'</span>';
     const days=Math.floor(sec/86400);
+    const celda=(n,u)=>'<div class="mh-unit"><strong>'+String(n).padStart(2,'0')+'</strong><small>'+u+'</small></div>';
+    const valores=celda(days,days===1?'día':'días')+(timed?celda(Math.floor(sec/3600)%24,'h')+celda(Math.floor(sec/60)%60,'min'):'');
+    const fecha=esc(f.dia.split('-').reverse().slice(0,2).join('/'));
+    detail='<div class="mh-date"><b>Próxima fecha</b><small>'+fecha+' · '+(timed?esc(f.hora)+' h':'Horario a confirmar')+'</small></div><div class="mh-digits">'+valores+'</div>';
     short=days ? days+(days===1?' día':' días') : f.dia===mhDate()?'Hoy':'Menos de 1 día';
   }
   for(const id of ['mhCountdown','mhCountDetail']){
