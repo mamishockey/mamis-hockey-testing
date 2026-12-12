@@ -869,9 +869,11 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 </style>
 <style>
 .escudo-fiestas {position:relative;flex:none}
-.cinta-navidad {display:none;pointer-events:none}
+.cinta-navidad,.gorro-fiesta {display:none;pointer-events:none}
+.fiestas-diciembre .escudo-fiestas {margin-top:25px}
+.fiestas-diciembre .gorro-fiesta {display:block;position:absolute;left:-9%;top:-30%;width:98%;height:auto;z-index:2;filter:drop-shadow(0 1px 1px rgba(48,20,39,.20))}
 .fiestas-diciembre .cinta-navidad {display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:1}
-@media print {.fiestas-diciembre .cinta-navidad {display:none}}
+@media print {.fiestas-diciembre .cinta-navidad,.fiestas-diciembre .gorro-fiesta {display:none}}
 </style>
 <script>
 (() => {
@@ -896,7 +898,22 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 <section class="portada" id="portada" hidden aria-label="Menú principal">
   <div class="pt-in">
     <div id="novPortada"></div>
-    <div class="escudo-fiestas"><div class="pt-emb" id="ptEmb"></div><svg class="cinta-navidad" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+    <div class="escudo-fiestas"><div class="pt-emb" id="ptEmb"></div><svg class="gorro-fiesta" viewBox="0 0 120 96" aria-hidden="true" focusable="false">
+<defs>
+  <linearGradient id="terciopelo" x1=".16" y1=".05" x2=".82" y2="1"><stop stop-color="#8b0a29"/><stop offset=".23" stop-color="#f34952"/><stop offset=".43" stop-color="#df192e"/><stop offset=".7" stop-color="#ae0d29"/><stop offset="1" stop-color="#780c26"/></linearGradient>
+  <linearGradient id="doblez" x1=".27" y1="0" x2=".76" y2=".95"><stop stop-color="#fa6b62"/><stop offset=".5" stop-color="#df2636"/><stop offset="1" stop-color="#a20d27"/></linearGradient>
+  <linearGradient id="piel" x1=".43" y1=".12" x2=".49" y2="1"><stop stop-color="#fffdf5"/><stop offset=".43" stop-color="#fff9ec"/><stop offset=".76" stop-color="#f0e6d6"/><stop offset="1" stop-color="#c7b8ad"/></linearGradient>
+  <radialGradient id="pompon" cx=".35" cy=".25" r=".78"><stop stop-color="white"/><stop offset=".52" stop-color="#fff8ea"/><stop offset=".85" stop-color="#e1d4c6"/><stop offset="1" stop-color="#b6a6a2"/></radialGradient>
+</defs>
+<path d="M12 82C9 63 8 42 19 25 29 9 48 2 68 4 86 5 99 18 105 34L111 46 33 61C22 61 23 75 22 84Z" fill="url(#terciopelo)" stroke="#a01b2f" stroke-width=".8"/>
+<path d="M13 65C10 38 27 18 52 15 64 14 77 7 83 11 77 17 62 21 48 25 28 30 17 42 13 65Z" fill="url(#doblez)"/>
+<path d="M23 42C33 26 50 23 62 20 44 28 39 33 33 43Z" fill="#98132d" opacity=".66"/>
+<path d="M62 25Q83 16 94 24 84 20 69 28Z" fill="#ff6d6a" opacity=".65"/>
+<path d="M14 76Q12 57 19 46 16 64 20 76Z" fill="#f24951"/>
+<path d="M27 45C49 29 85 25 103 31 111 33 117 40 117 47 117 52 113 55 109 53 88 47 58 49 34 62 28 65 22 61 21 56 20 51 22 48 27 45Z" fill="url(#piel)" stroke="#d0c0b6" stroke-width=".75"/>
+<path d="M27 48C46 34 83 29 102 34" fill="none" stroke="#fffdf7" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M8 78C9 74 12 73 15 73 18 71 22 73 24 75 29 76 31 82 29 85 29 91 24 94 20 94 15 97 9 94 7 91 3 88 4 81 8 78Z" fill="url(#pompon)" stroke="#ded1c3" stroke-width=".65"/>
+</svg><svg class="cinta-navidad" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
 <defs>
   <clipPath id="fiestas-borde"><circle cx="50" cy="50" r="50"/></clipPath>
   <linearGradient id="fiestas-carmesi" x1="0" y1="0" x2="1" y2=".85"><stop stop-color="#6c1025"/><stop offset=".33" stop-color="#bf2031"/><stop offset=".56" stop-color="#ed4c47"/><stop offset=".81" stop-color="#ae1928"/><stop offset="1" stop-color="#760f23"/></linearGradient>
