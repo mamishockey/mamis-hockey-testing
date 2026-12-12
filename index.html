@@ -847,8 +847,23 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 @media(prefers-reduced-motion:reduce){.mh-jersey{animation:none}}
 </style>
 <style> .mh-crest .esc{height:64px;max-width:90px;object-fit:contain;margin:0} </style>
-<!-- V70.9 TESTING: audio editor and birthday layout -->
-<style>.ed78{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--soft);display:grid;gap:10px}.ed78 label{display:block;font-weight:600}.ed78 input[type=range]{display:block;width:100%;accent-color:var(--accent)}.ed78 input[type=checkbox]{accent-color:var(--accent)}.ed78wave{height:62px;display:flex;align-items:center;gap:2px;background:var(--bg);padding:8px;border-radius:8px}.ed78wave i{flex:1;background:var(--pitch);border-radius:2px}.ed78 a{color:var(--accent)}.ed78 summary{cursor:pointer;font-weight:700}</style><style>.ed79filters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.ed79filters button{font-size:12px;padding:6px 10px}.ed79filters button.on{background:#5a5ad9;color:white}</style></head>
+<!-- V71 TESTING: audio editor and birthday layout -->
+<style>
+.lib71{display:grid;gap:10px;padding:14px;margin:18px 0 6px;border:1px solid var(--line);border-radius:20px;background:var(--bg);min-width:0;grid-template-columns:minmax(0,1fr)}
+.lib71 header{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;position:static;background:none;padding:0;color:var(--ink)}
+.lib71 small{font-size:12px;line-height:1.4;opacity:.78;display:block;font-weight:500}
+.lib71 .in{width:100%;min-width:0;font-size:16px}
+.filtros71{display:flex;gap:6px;flex-wrap:wrap}
+.filtros71 button{font-size:13px;color:var(--ink);border-radius:20px;background:var(--soft);padding:8px 11px;border:1px solid var(--line);min-height:36px}
+.filtros71 button[aria-pressed=true]{background:var(--pitch);color:white}
+#filas71{max-height:295px;overflow:auto;overscroll-behavior:contain}
+.fila71{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.sel71{background:var(--soft);border-radius:12px}
+.fila71 button{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:48px;background:none;border:0;color:var(--ink);font-size:23px;padding:7px}
+.fila71 button:first-child{justify-content:start;text-align:left;font-weight:700;font-size:15px;gap:10px;flex:1;min-width:0;overflow-wrap:anywhere}
+.fila71 button:first-child span:first-child{border-radius:100%;background:var(--pitch);color:white;font-size:12px;flex:0 0 32px;line-height:32px;text-align:center}
+.fila71 [data-fav71][aria-pressed=true]{color:#d72c65}
+.ed78{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--soft);display:grid;gap:10px}.ed78 label{display:block;font-weight:600}.ed78 input[type=range]{display:block;width:100%;accent-color:var(--accent)}.ed78 input[type=checkbox]{accent-color:var(--accent)}.ed78wave{height:62px;display:flex;align-items:center;gap:2px;background:var(--bg);padding:8px;border-radius:8px}.ed78wave i{flex:1;background:var(--pitch);border-radius:2px}.ed78 a{color:var(--accent)}.ed78 summary{cursor:pointer;font-weight:700}</style><style>.ed79filters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.ed79filters button{font-size:12px;padding:6px 10px}.ed79filters button.on{background:#5a5ad9;color:white}</style></head>
 <body>
 <section class="portada" id="portada" hidden aria-label="Menú principal">
   <div class="pt-in">
@@ -6604,7 +6619,11 @@ function renderOtras() {
       '<p class="hint">Arma un video con todas las fotos y los equipos. Lo podés mandar por WhatsApp o subir a Instagram.</p>' + musicaOtrasHtml() : `<p class="empty">Todavía no hay fotos.</p><p class="hint otvidv">🎬 Cuando ${delg ? 'subas' : 'las delegadas suban'} fotos, acá aparece <b>▶ Ver el video</b>: pasa las fotos con música y lo podés compartir por WhatsApp o Instagram.</p>` + musicaOtrasHtml()) +
     (delg ? '<button type="button" class="ghost wide" data-act="otrasForm" data-v="fotos">📷 Subir fotos</button>' : '') + '</section>';
   if (!delg) h += '<p class="hint">Lo cargan las delegadas desde su perfil.</p>';
+  const buscador=document.activeElement===$('buscar71')&&$('buscar71');
+  const cursor=buscador&&buscador.selectionStart;
   el.innerHTML = h;
+  if($('filas71'))$('filas71').scrollTop=pos71;
+  if(buscador&&$('buscar71')){$('buscar71').focus({preventScroll:true});$('buscar71').setSelectionRange(cursor,cursor);}
 }
 // resumen arriba: de los equipos del torneo, cuántos van y cuántos no (sin importar la categoría)
 function resumenOtras(q) {
@@ -6824,7 +6843,52 @@ const MUSICAS_DEMO = [];                                   // en la demo, las qu
 const CATALOGO79 = [{"id": "boogie-party", "nombre": "Boogie Party", "genero": "Fiestera", "autor": "Kevin MacLeod", "preset": true, "local": true, "url": "musica/boogie-party.mp3", "credito": "Boogie Party — Kevin MacLeod (https://incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · Adaptación para video"}, {"id": "cool-rock", "nombre": "Cool Rock", "genero": "Motivacional", "autor": "Kevin MacLeod", "preset": true, "local": true, "url": "musica/cool-rock.mp3", "credito": "Cool Rock — Kevin MacLeod (https://incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · Adaptación para video"}];
 const MUSICAS_PRESET = [];
 let filtro79="Todas", estado79="Buscando pistas instaladas…";
-async function cargarCatalogo79(){ await Promise.all(CATALOGO79.map(async m=>{try{const r=await fetch(m.url,{method:"HEAD",cache:"no-cache"});if(r.ok && /audio|octet-stream/i.test(r.headers.get("content-type")||"")) MUSICAS_PRESET.push(m);}catch(e){}})); MUSICAS_PRESET.sort((a,b)=>CATALOGO79.indexOf(a)-CATALOGO79.indexOf(b)); estado79=MUSICAS_PRESET.length?`${MUSICAS_PRESET.length} pistas instaladas`:"Todavía no hay pistas instaladas. Podés importar tu música."; if(st.tab==="otras")renderOtras(); }
+let bus71='',modo71='',fav71=new Set(store.get('fav71')||[]);
+const tipos71={'Festejo':['Fiestera','Latina'],'Campeonato':['Épica','Motivacional'],'Mejores jugadas':['Furor','Épica'],'Cumpleaños':['Fiestera','Buena onda'],'Recuerdos':['Emotiva','Melancólica'],'Entrenamiento':['Motivacional','Furor']};
+const normal71=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+async function cargarCatalogo79(){
+ let pistas=[];
+ try{
+  const r=await fetch('musica/catalogo-v71.json',{cache:'no-cache'});
+  if(r.ok)for(const m of await r.json()){
+   if(!/^[a-z0-9-]+$/.test(m.id)||typeof m.nombre!=='string'||typeof m.genero!=='string'||pistas.some(x=>x.id===m.id))continue;
+   pistas.push({...m,preset:true,local:true,autor:'Kevin MacLeod',url:'musica/'+m.id+'.mp3',credito:m.nombre+' — Kevin MacLeod (https://incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · Adaptación para video'});
+  }
+ }catch(e){}
+ if(!pistas.length)await Promise.all(CATALOGO79.map(async m=>{try{const r=await fetch(m.url,{method:'HEAD'});if(r.ok&&/audio|octet-stream/i.test(r.headers.get('content-type')||''))pistas.push(m);}catch(e){}}));
+ MUSICAS_PRESET.splice(0,MUSICAS_PRESET.length,...pistas);
+ estado79=pistas.length+' pistas disponibles';
+ if(st.tab==='otras')renderOtras();
+}
+function coincide71(m){
+ return (!modo71||tipos71[modo71].includes(m.genero))&&(filtro79==='Todas'||(filtro79==='Favoritos'?fav71.has(m.id):m.genero===filtro79))&&normal71(m.nombre+' '+(m.autor||'')+' '+m.genero).includes(normal71(bus71));
+}
+function filas71(){
+ const lista=musicasApp().filter(coincide71), k=musicaElegida();
+ return lista.map(m=>{
+ const id='c:'+m.id,on=id===k,suena=st.otrasPrev&&st.otrasPrev.k===id,fav=fav71.has(m.id);
+ return `<div class="fila71 ${on?'sel71':''}"><button type="button" data-act="otrasMusica" data-v="${esc(id)}" aria-pressed="${on}"><span aria-hidden="true">${suena?'Ⅱ':'▶'}</span><span>${esc(m.nombre)}<small>${esc(m.genero||'Mi música')}${on?' · Seleccionada':''}</small></span></button><button type="button" data-fav71="${esc(m.id)}" aria-label="Favorito · ${esc(m.nombre)}" aria-pressed="${fav}">${fav?'♥':'♡'}</button>${st.rol==='comision'&&!m.preset?'<button type="button" data-act="otrasMusQuitar" data-v="'+esc(m.id)+'" aria-label="Quitar canción">✕</button>':''}</div>`;
+ }).join('')||'<p class="hint">Sin resultados. Probá con otro filtro o tocá Todas.</p>';
+}
+let pos71=0;
+function lista71(){
+ const grupos=['Todas','Favoritos',...new Set(musicasApp().map(m=>m.genero).filter(Boolean))];
+ return `<section class="lib71"><header><b>Música del video</b><small>V71 · ${esc(estado79)}</small></header>
+ <input class="in" type="search" id="buscar71" placeholder="Buscar tema, artista o estilo" aria-label="Buscar música" value="${esc(bus71)}">
+ <select class="in" id="tipo71" aria-label="Recomendaciones según el video"><option value="">Todos los videos</option>${Object.keys(tipos71).map(t=>'<option '+(modo71===t?'selected':'')+'>'+t+'</option>').join('')}</select>
+ <div class="filtros71">${grupos.map(g=>`<button type="button" data-grupo71="${esc(g)}" aria-pressed="${g===filtro79}">${g==='Favoritos'?'♥ ':''}${esc(g)}</button>`).join('')}</div>
+ <div id="filas71" role="group" aria-label="Pistas">${filas71()}</div>
+ <small>Tocá una pista para escuchar hasta 15 segundos. Volvé a tocarla para detenerla. Los favoritos quedan en este dispositivo.</small></section>`;
+}
+document.addEventListener('input',ev=>{if(ev.target.id==='buscar71'){bus71=ev.target.value;pos71=0;$('filas71').innerHTML=filas71();$('filas71').scrollTop=0;}});
+document.addEventListener('change',ev=>{if(ev.target.id==='tipo71'){modo71=ev.target.value;filtro79='Todas';bus71='';pos71=0;renderOtras();}});
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-grupo71],[data-fav71]');if(!b)return;
+ if(b.dataset.grupo71){filtro79=b.dataset.grupo71;modo71='';bus71='';pos71=0;renderOtras();return;}
+ const id=b.dataset.fav71;if(fav71.has(id))fav71.delete(id);else fav71.add(id);
+ store.set('fav71',[...fav71]);$('filas71').innerHTML=filas71();
+});
+document.addEventListener('scroll',ev=>{if(ev.target.id==='filas71')pos71=ev.target.scrollTop;},true);
 window.addEventListener("load",cargarCatalogo79);
 const presetUrls = new Map();
 const musicasApp = () => MUSICAS_PRESET.concat(IS_GAS ? ((st.otrasDatos && st.otrasDatos.musicas) || []) : MUSICAS_DEMO);
@@ -6847,11 +6911,11 @@ function edHtml(){
   <p class="hint">Para usar canciones de Instagram, seleccioná Sin música, exportá el video y agregá el audio al publicar.</p></section>`;
 }
 document.addEventListener('input',ev=>{const t=ev.target, k=t.dataset.ed78;if(!k)return; const e=edAudio;
- if(k==='credito'){e.credito=t.value;return;} if(st.otrasPrev)pararPrevia(); if(t.type==='checkbox'){e[k]=t.checked;return;} e[k]=Number(t.value);
+ if(k==='credito'){e.credito=t.value;return;} if(st.otrasPrev){pararPrevia();const icon=document.querySelector('.sel71 button span');if(icon)icon.textContent='▶';} if(t.type==='checkbox'){e[k]=t.checked;return;} e[k]=Number(t.value);
  if(k==='inicio'&&e.inicio>=e.fin){e.inicio=Math.max(0,e.fin-.1);t.value=e.inicio;} if(k==='fin'&&e.fin<=e.inicio){e.fin=Math.min(e.dur,e.inicio+.1);t.value=e.fin;}
  if($('ed78i'))$('ed78i').textContent=edTiempo(e.inicio);if($('ed78f'))$('ed78f').textContent=edTiempo(e.fin);if($('ed78v'))$('ed78v').textContent=e.volumen+'%';
 });
-document.addEventListener('click',ev=>{if(ev.target.closest('[data-ed78play]'))probarMusica(musicaElegida());});
+document.addEventListener('click',ev=>{if(ev.target.closest('[data-ed78play]'))probarMusica(musicaElegida(),true);});
 async function edAnalizar(fl, url, credito=''){const e=edAudio;e.inicio=0;e.fin=0;e.dur=0;e.onda=[];e.credito=credito;
  try {const a=new Audio();a.preload='metadata';a.src=url;await new Promise((ok,no)=>{a.onloadedmetadata=ok;a.onerror=no;});if(urlMusica(musicaElegida())!==url)return;e.dur=a.duration;e.fin=e.dur;if(st.tab==="otras")renderOtras();}catch(err){aviso('No se pudo leer la duración del audio.');}
  try {const ctx=audioCtx();if(!ctx)return;const buf=await ctx.decodeAudioData(await (fl || await (await fetch(url)).blob()).arrayBuffer());if(urlMusica(musicaElegida())!==url)return; const d=buf.getChannelData(0), paso=Math.max(1,Math.floor(d.length/72));e.onda=Array.from({length:72},(_,i)=>{let peak=0;for(let j=i*paso;j<Math.min(d.length,(i+1)*paso);j+=16)peak=Math.max(peak,Math.abs(d[j]));return Math.max(4,peak*100);});if(st.tab==="otras")renderOtras();}catch(err){}
@@ -6888,9 +6952,9 @@ function prepararMusica(k) {
 const ACEPTA_AUDIO = 'audio/' + '*' + ',.mp3,.m4a,.aac,.wav';
 function musicaOtrasHtml() {
   const k = musicaElegida(), suena = st.otrasPrev && st.otrasPrev.k, adm = st.rol === 'comision';
-  const ops = musicasApp().filter(m=>filtro79==='Todas'||m.genero===filtro79).map(m => ['c:' + m.id, icGenero(m.genero), m.nombre, m]).concat(MUSICAS_FIJAS);
+  const ops = MUSICAS_FIJAS;
   const cuerpo = (m, ic, t, x) => `<span class="otmi" aria-hidden="true">${st.musCarga && x && x.id === st.musCarga ? '⏳' : suena === m ? '🔊' : ic}</span><span class="otmusn">${esc(t)}</span>${x && x.genero ? `<small class="otmusg2">${esc(x.genero)}</small>` : ''}`;
-  return '<div class="otmus"><p class="otmust">🎵 Música del video</p><p class="hint">'+esc(estado79)+'</p><div class="ed79filters">'+['Todas',...new Set(musicasApp().map(m=>m.genero).filter(Boolean))].map(g=>`<button type="button" class="ghost ${filtro79===g?'on':''}" data-filtro79="${g}" aria-pressed="${filtro79===g}">${g}</button>`).join('')+'</div><div class="otmusg" role="group" aria-label="Música del video">' + ops.map(([m, ic, t, x]) => {
+  return lista71()+'<div class="otmus"><div class="otmusg" role="group" aria-label="Otras opciones de audio" style="grid-template-columns:1fr 1fr">'  + ops.map(([m, ic, t, x]) => {
     const on = m === k;
     if (m === 'mia' && !st.otrasMia) return `<label class="otmb filebtn">${cuerpo(m, ic, t)}<input type="file" id="otMiaArch" accept="${ACEPTA_AUDIO}"></label>`;
     return `<span class="otmbw"><button type="button" class="otmb${on ? ' on' : ''}" data-act="otrasMusica" data-v="${esc(m)}" aria-pressed="${on}">${cuerpo(m, ic, m === 'mia' ? st.otrasMia.nombre : t, x)}</button>` +
@@ -6947,7 +7011,7 @@ function quitarMusica(id) {
   llamar('comisionQuitarMusica', st.clave, id).then(lista => { if (st.otrasDatos) st.otrasDatos.musicas = lista; store.set('cp-otras', st.otrasDatos); closeModal(); renderOtras(); })
     .catch(err => modal(`<h3>No se pudo quitar</h3><ul class="errs"><li>${esc(msgError(err))}</li></ul><div class="btns"><button type="button" class="ghost" data-act="close">Volver</button></div>`));
 }
-function probarMusica(k) {
+function probarMusica(k,completo=false) {
   const antes = st.otrasPrev && st.otrasPrev.k;
   pararPrevia();
   st.otrasMus = k; store.set('cp-video-musica', k);
@@ -6955,7 +7019,7 @@ function probarMusica(k) {
   if (k !== 'no' && antes !== k && !urlMusica(k)) { renderOtras(); return prepararMusica(k).then(ok => { if (ok && st.otrasMus === k) { st.otrasPrev = null; probarMusica(k); } }); }
   if (k !== 'no' && antes !== k) {
     const m = crearMusica(k, null);
-    if (m) st.otrasPrev = { k: k, m: m, t: setTimeout(() => { pararPrevia(); if (st.tab === 'otras') renderOtras(); }, Math.min(90000, edAudio.k===k&&edAudio.fin>edAudio.inicio?(edAudio.fin-edAudio.inicio)*1000:9000)) };
+    if (m) st.otrasPrev = { k: k, m: m, t: setTimeout(() => { pararPrevia(); if (st.tab === 'otras') renderOtras(); }, Math.min(completo?Infinity:15000, edAudio.k===k&&edAudio.fin>edAudio.inicio?(edAudio.fin-edAudio.inicio)*1000:15000)) };
   }
   renderOtras();
 }
@@ -7167,6 +7231,7 @@ async function mandarLinkVideo() {
 }
 // dibuja el video en un lienzo de 720 x 1280 (formato historia): lo mismo que se ve en la app
 function lienzoVideo(c, nom) {
+  const pista71=musicasApp().find(m=>m.local&&'c:'+m.id===musicaElegida());
   const W = 720, H = 1280, FUNDE = 900, FONT = '"Barlow Condensed",Barlow,system-ui,sans-serif';
   const img = u => { if (!u) return null; const i = new Image(); i.decoding = 'async'; i.src = u; return i; };
   const lista = i => i && i.complete && i.naturalWidth > 0;
@@ -7274,6 +7339,13 @@ function lienzoVideo(c, nom) {
       const s = segs[k], lt = ms - s.ini;
       if (k > 0 && lt < FUNDE) { seg(cx, segs[k - 1], ms - segs[k - 1].ini, 1); seg(cx, s, lt, lt / FUNDE); }
       else seg(cx, s, lt, 1);
+      if(pista71 && ms>=dur-4000){
+        cx.save();cx.fillStyle='rgba(0,0,0,.78)';cx.fillRect(0,H-100,W,100);
+        cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#fff';cx.font='21px system-ui';
+        cx.fillText(pista71.nombre+' · Kevin MacLeod · incompetech.com',W/2,H-69,W-30);
+        cx.fillText('Adaptación · CC BY 4.0 · creativecommons.org/licenses/by/4.0/',W/2,H-35,W-30);
+        cx.restore();
+      }
     }
   };
 }
