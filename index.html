@@ -6842,7 +6842,8 @@ const icGenero = g => ({'Épica deportiva':'🏆','Emotiva':'🎹','Latina':'�
 const MUSICAS_DEMO = [];                                   // en la demo, las que sube la administradora quedan solo en esta pantalla
 const CATALOGO79 = [{"id": "boogie-party", "nombre": "Boogie Party", "genero": "Fiestera", "autor": "Kevin MacLeod", "preset": true, "local": true, "url": "musica/boogie-party.mp3", "credito": "Boogie Party — Kevin MacLeod (https://incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · Adaptación para video"}, {"id": "cool-rock", "nombre": "Cool Rock", "genero": "Motivacional", "autor": "Kevin MacLeod", "preset": true, "local": true, "url": "musica/cool-rock.mp3", "credito": "Cool Rock — Kevin MacLeod (https://incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · Adaptación para video"}];
 const MUSICAS_PRESET = [];
-let filtro79="Todas", estado79="Buscando pistas instaladas…";
+const ordenDeportivo = ["tercer-tiempo", "welcome-to-the-show", "kick-shock", "vuelta-olimpica", "hall-of-the-mountain-king", "pase-filtrado", "impact-prelude", "volatile-reaction", "cool-rock", "edm-detection-mode", "five-armies", "disco-medusae", "clash-defiant", "boogie-party", "funkorama", "the-lift", "heartwarming", "dream-culture", "long-road-ahead", "reaching-out"];
+let filtro79="Selección deportiva", estado79="Buscando pistas instaladas…";
 let bus71='',modo71='',fav71=new Set(store.get('fav71')||[]);
 const tipos71={'Festejo':['Fiestera','Latina'],'Campeonato':['Épica','Motivacional'],'Mejores jugadas':['Furor','Épica'],'Cumpleaños':['Fiestera','Buena onda'],'Recuerdos':['Emotiva','Melancólica'],'Entrenamiento':['Motivacional','Furor']};
 const normal71=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
@@ -6856,24 +6857,34 @@ async function cargarCatalogo79(){
   }
  }catch(e){}
  if(!pistas.length)await Promise.all(CATALOGO79.map(async m=>{try{const r=await fetch(m.url,{method:'HEAD'});if(r.ok&&/audio|octet-stream/i.test(r.headers.get('content-type')||''))pistas.push(m);}catch(e){}}));
+ try {
+   const respuesta = await fetch('musica/seleccion-v72.json', {cache:'no-cache'});
+   if (respuesta.ok) {
+     for (const pista of await respuesta.json()) {
+       if (!/^[a-z0-9-]+$/.test(pista.id) || pistas.some(m=>m.id===pista.id)) continue;
+       pistas.push({...pista, preset:true, local:true, url:'musica/'+pista.id+'.mp3'});
+     }
+   }
+ } catch (error) { /* El catálogo principal también funciona por separado. */ }
  MUSICAS_PRESET.splice(0,MUSICAS_PRESET.length,...pistas);
  estado79=pistas.length+' pistas disponibles';
  if(st.tab==='otras')renderOtras();
 }
 function coincide71(m){
- return (!modo71||tipos71[modo71].includes(m.genero))&&(filtro79==='Todas'||(filtro79==='Favoritos'?fav71.has(m.id):m.genero===filtro79))&&normal71(m.nombre+' '+(m.autor||'')+' '+m.genero).includes(normal71(bus71));
+ return (!modo71||tipos71[modo71].includes(m.genero))&&(filtro79==='Todas'||(filtro79==='Selección deportiva'?ordenDeportivo.includes(m.id):filtro79==='Favoritos'?fav71.has(m.id):m.genero===filtro79))&&normal71([m.nombre,m.autor,m.genero,m.estilo].filter(Boolean).join(' ')).includes(normal71(bus71));
 }
 function filas71(){
  const lista=musicasApp().filter(coincide71), k=musicaElegida();
+ if(filtro79==='Selección deportiva') lista.sort((a,b)=>ordenDeportivo.indexOf(a.id)-ordenDeportivo.indexOf(b.id));
  return lista.map(m=>{
  const id='c:'+m.id,on=id===k,suena=st.otrasPrev&&st.otrasPrev.k===id,fav=fav71.has(m.id);
- return `<div class="fila71 ${on?'sel71':''}"><button type="button" data-act="otrasMusica" data-v="${esc(id)}" aria-pressed="${on}"><span aria-hidden="true">${suena?'Ⅱ':'▶'}</span><span>${esc(m.nombre)}<small>${esc(m.genero||'Mi música')}${on?' · Seleccionada':''}</small></span></button><button type="button" data-fav71="${esc(m.id)}" aria-label="Favorito · ${esc(m.nombre)}" aria-pressed="${fav}">${fav?'♥':'♡'}</button>${st.rol==='comision'&&!m.preset?'<button type="button" data-act="otrasMusQuitar" data-v="'+esc(m.id)+'" aria-label="Quitar canción">✕</button>':''}</div>`;
+ return `<div class="fila71 ${on?'sel71':''}"><button type="button" data-act="otrasMusica" data-v="${esc(id)}" aria-pressed="${on}"><span aria-hidden="true">${suena?'Ⅱ':'▶'}</span><span>${esc(m.nombre)}<small>${esc(m.estilo||m.genero||'Mi música')}${on?' · Seleccionada':''}</small></span></button><button type="button" data-fav71="${esc(m.id)}" aria-label="Favorito · ${esc(m.nombre)}" aria-pressed="${fav}">${fav?'♥':'♡'}</button>${st.rol==='comision'&&!m.preset?'<button type="button" data-act="otrasMusQuitar" data-v="'+esc(m.id)+'" aria-label="Quitar canción">✕</button>':''}</div>`;
  }).join('')||'<p class="hint">Sin resultados. Probá con otro filtro o tocá Todas.</p>';
 }
 let pos71=0;
 function lista71(){
- const grupos=['Todas','Favoritos',...new Set(musicasApp().map(m=>m.genero).filter(Boolean))];
- return `<section class="lib71"><header><b>Música del video</b><small>V71 · ${esc(estado79)}</small></header>
+ const grupos=['Selección deportiva','Todas','Favoritos',...new Set(musicasApp().map(m=>m.genero).filter(Boolean))];
+ return `<section class="lib71"><header><b>Música del video</b><small>${esc(estado79)}</small></header>
  <input class="in" type="search" id="buscar71" placeholder="Buscar tema, artista o estilo" aria-label="Buscar música" value="${esc(bus71)}">
  <select class="in" id="tipo71" aria-label="Recomendaciones según el video"><option value="">Todos los videos</option>${Object.keys(tipos71).map(t=>'<option '+(modo71===t?'selected':'')+'>'+t+'</option>').join('')}</select>
  <div class="filtros71">${grupos.map(g=>`<button type="button" data-grupo71="${esc(g)}" aria-pressed="${g===filtro79}">${g==='Favoritos'?'♥ ':''}${esc(g)}</button>`).join('')}</div>
@@ -7339,8 +7350,8 @@ function lienzoVideo(c, nom) {
       if(pista71 && ms>=dur-4000){
         cx.save();cx.fillStyle='rgba(0,0,0,.78)';cx.fillRect(0,H-100,W,100);
         cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#fff';cx.font='21px system-ui';
-        cx.fillText(pista71.nombre+' · Kevin MacLeod · incompetech.com',W/2,H-69,W-30);
-        cx.fillText('Adaptación · CC BY 4.0 · creativecommons.org/licenses/by/4.0/',W/2,H-35,W-30);
+        cx.fillText([pista71.nombre,pista71.autor,pista71.original?'': 'incompetech.com'].filter(Boolean).join(' · '),W/2,H-69,W-30);
+        cx.fillText(pista71.original?'Instrumental original para Mamis Hockey':'Adaptación · CC BY 4.0 · creativecommons.org/licenses/by/4.0/',W/2,H-35,W-30);
         cx.restore();
       }
     }
