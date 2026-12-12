@@ -840,7 +840,18 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 #mhFloat::before{border-radius:50%;inset:-5px}
 #mhDock #mhFloat svg,#mhFloat svg{width:37px;height:37px}
 #mhFloat .mh-label{font-size:10px;line-height:1.2}
-#mhDock{gap:16px;padding-right:6px}
+#mhDock{
+  display:grid;width:100%;box-sizing:border-box;padding-inline:0;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;column-gap:8px;
+}
+#mhDock .mh-count{grid-column:2;grid-row:1;width:210px;max-width:100%;box-sizing:border-box}
+#mhDock #mhFloat{grid-column:3;grid-row:1;justify-self:end}
+@media(max-width:430px){
+  #mhDock{grid-template-columns:minmax(0,1fr);justify-items:center;row-gap:12px}
+  #mhDock .mh-count,#mhDock #mhFloat{grid-column:1;justify-self:center}
+  #mhDock #mhFloat{grid-row:2}
+}
 .mh-demo-mark{display:block;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
 .mh-jersey{animation:mhShirtPulse705 2s ease-in-out infinite}
 @keyframes mhShirtPulse705{0%,100%{filter:drop-shadow(0 0 2px #dceb5640)}50%{filter:drop-shadow(0 0 14px #dceb56) brightness(1.32)}}
