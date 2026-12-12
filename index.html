@@ -893,6 +893,10 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
   document.addEventListener('visibilitychange', actualizarFiestas);
 })();
 </script>
+<style>
+.hub-admin-acceso{align-self:flex-start;justify-self:start;width:auto;min-height:44px;display:inline-flex;align-items:center;gap:9px;margin:2px 0 0;padding:4px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.hub-admin-acceso:focus-visible{outline:2px solid var(--pitch);outline-offset:2px}
+</style>
 </head>
 <body>
 <section class="portada" id="portada" hidden aria-label="Menú principal">
@@ -3803,6 +3807,8 @@ function mostrarAdm(sec) {
   const s = st.adm.sec || '';
   $('admMenu').hidden = !!s;
   [['boletin', 'admBoletin'], ['fixture', 'admFixture'], ['otros', 'admOtros'], ['visitas', 'admVisitas']].forEach(([k, id]) => { $(id).hidden = s !== k; });
+  const hub = $('mhAdmin');
+  if (hub) hub.hidden = st.rol !== 'comision' || s !== 'hub';
   if (s === 'visitas') cargarVisitas();
 }
 function cargarComision() {
@@ -7878,11 +7884,12 @@ function mhOpen(examples = false) {
   if (preview) $('mhConfetti').replaceChildren();
   $('mhOverlay').querySelector('.mh-panel').scrollTop = 0;
 }
-function mhAdmin(){const a=$('mhAdmin');if(!a)return;a.hidden=st.rol!=='comision';$('mhEnabled').checked=mhState.enabled;$('mhTestDate').value=mhState.date;$('mhAlias').value=mhState.alias||'';$('mhNotices').innerHTML=mhState.notices.map((n,i)=>'<div>'+esc(n.date)+' · '+esc(n.title)+' <button type="button" class="linkc" data-mh-delete="'+i+'">Eliminar</button></div>').join('');}
+function mhAdmin(){const a=$('mhAdmin');if(!a)return;a.hidden=st.rol!=='comision'||st.adm.sec!=='hub';$('mhEnabled').checked=mhState.enabled;$('mhTestDate').value=mhState.date;$('mhAlias').value=mhState.alias||'';$('mhNotices').innerHTML=mhState.notices.map((n,i)=>'<div>'+esc(n.date)+' · '+esc(n.title)+' <button type="button" class="linkc" data-mh-delete="'+i+'">Eliminar</button></div>').join('');}
 if(!IS_GAS){
 $('ptBanda').insertAdjacentHTML('afterend','<div id="mhDock"><div id="mhCountdown" class="mh-count" aria-live="off"></div></div>');
 document.body.insertAdjacentHTML('beforeend','<button id="mhFloat" type="button" aria-label="Abrir Mamis Hub">'+mhIcon+'<span id="mhBadge"></span></button><div id="mhOverlay" hidden><section class="mh-panel" role="dialog" aria-modal="true" aria-labelledby="mhTitle"><button id="mhClose" type="button" aria-label="Cerrar">×</button><h2 id="mhTitle">Novedades</h2><small>TESTING · datos ficticios</small><div class="mh-modes" role="group" aria-label="Vista de anuncios"><button id="mhTabToday" type="button" class="ghost">Hoy</button><button id="mhTabExamples" type="button" class="ghost">Ver ejemplos</button></div><div id="mhEvents"></div></section><div id="mhConfetti" aria-hidden="true"></div></div>');
-$('vComision').insertAdjacentHTML('afterbegin','<section id="mhAdmin" class="wrap sec" hidden><h2>Mamis Hub · Testing</h2><label><input id="mhEnabled" type="checkbox"> Activar Mamis Hub</label><div class="field"><label>Simular fecha (vacío = hoy)</label><input id="mhTestDate" type="date" class="in"></div><div class="field"><label>Nombre de prueba (solo en este navegador)</label><input id="mhAlias" class="in" maxlength="40" placeholder="Nombre ficticio"><button id="mhBirthdayTest" class="ghost" type="button">Probar cumpleaños del 24/08</button><button id="mhResetDate" class="ghost" type="button">Volver a fecha real</button></div><div class="field"><label>Fecha del anuncio</label><input id="mhNoticeDate" type="date" class="in"><input id="mhNoticeTitle" class="in" maxlength="80" placeholder="Título"><textarea id="mhNoticeText" class="in" maxlength="1000" placeholder="Mensaje"></textarea><button id="mhNoticeSave" class="ghost" type="button">Programar anuncio local</button></div><div id="mhNotices"></div></section>');
+$('admMenu').insertAdjacentHTML('beforeend','<button type="button" class="hub-admin-acceso" data-act="admSec" data-v="hub" aria-controls="mhAdmin">Mamis Hub <span aria-hidden="true">›</span></button>');
+$('admMenu').insertAdjacentHTML('afterend','<section id="mhAdmin" class="admgrupo sec" hidden><button type="button" class="linkc volver" data-act="admSec" data-v="">← Volver a Administración</button><h2>Mamis Hub</h2><label><input id="mhEnabled" type="checkbox"> Activar Mamis Hub</label><div class="field"><label>Simular fecha (vacío = hoy)</label><input id="mhTestDate" type="date" class="in"></div><div class="field"><label>Nombre de prueba (solo en este navegador)</label><input id="mhAlias" class="in" maxlength="40" placeholder="Nombre ficticio"><button id="mhBirthdayTest" class="ghost" type="button">Probar cumpleaños del 24/08</button><button id="mhResetDate" class="ghost" type="button">Volver a fecha real</button></div><div class="field"><label>Fecha del anuncio</label><input id="mhNoticeDate" type="date" class="in"><input id="mhNoticeTitle" class="in" maxlength="80" placeholder="Título"><textarea id="mhNoticeText" class="in" maxlength="1000" placeholder="Mensaje"></textarea><button id="mhNoticeSave" class="ghost" type="button">Programar anuncio local</button></div><div id="mhNotices"></div></section>');
 $('mhTabToday').onclick = () => mhOpen();
 $('mhTabExamples').onclick = () => mhOpen(true);
 function openAnnouncementExamplesFromLink() {
