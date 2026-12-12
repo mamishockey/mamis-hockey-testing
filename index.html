@@ -1267,7 +1267,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
     </section>
     <section class="sec">
       <h2>Historial de suspensiones</h2>
-      <p class="hint">Todas las suspensiones del torneo por acumulación de tarjetas: cuándo se sancionó cada jugadora, en qué partido le tocaba cumplir y si la cumplió (figura como ausente en ese partido). Cada vez que armás un boletín, también queda copiado en la planilla, pestaña <b>Suspensiones</b>.</p>
+      <p class="hint">Todas las suspensiones del torneo por acumulación de tarjetas: cuándo se sancionó cada jugadora, en qué partido le tocaba cumplir y si la cumplió según la planilla verificada. Desde acá podés registrar lo que resolvió el Tribunal. En testing, los fallos se guardan en este navegador.</p>
       <div class="field"><label for="hsEq">Equipo</label><select class="in" id="hsEq"></select></div>
       <div id="hsLista"></div>
     </section>
@@ -1558,37 +1558,78 @@ function faltaTexto_(falta) { return falta.length ? 'Con 1 ' + falta.map(c => c.
 // Contabilidad de tarjetas y sanciones: por jugadora, las tarjetas de cada etapa y las fechas de suspensión,
 // con el partido en que la cumple (el siguiente de su equipo) y si ya lo cumplió.
 // La cumple solo si en ese partido figura como ausente. Si el partido se cargó y no figura como ausente,
-// no cumplió: queda anotado (noCumplio) y la suspensión pasa al partido siguiente de su equipo.
+// Ante un incumplimiento, la continuidad queda a resolución del Tribunal.
+function claveCruceTD(f) {
+  return JSON.stringify([f.categoria, Number(f.fechaNro), f.local, f.visitante]);
+}
+function crucesPosterioresTD(cfg, s, fixture) {
+  const mismaFase = f => f.categoria === s.categoria;
+  const ordenFixture=fixture.filter(f => (f.local === s.club || f.visitante === s.club) &&
+    (!f.suspendido || f.dia) && (!f.dia || f.dia >= s.dia) &&
+    (mismaFase(f) ? Number(f.fechaNro) > s.fechaNro || f.dia > s.dia && Number(f.fechaNro) !== s.fechaNro :
+      s.categoria === cfg.faseRegular && f.categoria !== cfg.faseRegular))
+    .sort((a,b) => (Number(mismaFase(b)) - Number(mismaFase(a))) || Number(a.fechaNro)-Number(b.fechaNro));
+  const fechados=ordenFixture.filter(f=>f.dia).sort((a,b)=>a.dia.localeCompare(b.dia));
+  let i=0;
+  return ordenFixture.map(f=>f.dia?fechados[i++]:f);
+}
+function textoMedidaTD(s) {
+  const rival = c => 'fecha '+c.fechaNro+' contra '+c.rival;
+  if (s.noCumplio && s.noCumplio.length) return 'No cumplió en la '+rival(s.noCumplio[0])+'. Pendiente de resolución del Tribunal de Disciplina.';
+  const desde=s.fallo && s.fallo.desde ? 'Desde '+fmtCorto_(s.fallo.desde)+'. ' : '';
+  const progreso = s.resuelta ? desde+s.servidas+' de '+s.cantidad+' cumplidas. ' : '';
+  const pendiente = s.roja && !s.resuelta ? 'Roja: mínimo una fecha. Duración definitiva pendiente del Tribunal. ' : '';
+  if (s.cumplida) return progreso+'Sanción cumplida'+(s.cumple?' en la '+rival(s.cumple):'')+'.';
+  const proximas = (s.programadas || []).map(rival);
+  return pendiente+progreso+(proximas.length ? 'Prevista'+(proximas.length>1?'s':'')+': '+proximas.join(' · ')+'. ' : '')+
+    (s.sinCruce ? s.sinCruce+' por programar en el fixture.' : s.roja && !s.resuelta && s.servidas ? 'Mínimo cumplido.' : '');
+}
 function sanciones_(cfg, comps, datos, hasta) {
   const ps = datos.partidos || [], fx = datos.fixture || [];
-  const etapas = cfg.tarjetasPorEtapa ? ['regular', 'copas'] : ['regular'];
-  const out = [];
-  const usados = {}, idf = f => f.id || (f.categoria + '|' + f.fechaNro + '|' + f.local + '|' + f.visitante);
-  const partidoDe = f => ps.filter(p => p.categoria === f.categoria && Number(p.fechaNro) === Number(f.fechaNro) && p.local === f.local && p.visitante === f.visitante)[0];
-  etapas.forEach(et => {
-    suspensiones_(cfg, ps, hasta, et).forEach(s => {
-      const delEquipo = f => f.local === s.club || f.visitante === s.club;
-      const ya = usados[s.club + '|' + s.camiseta] || (usados[s.club + '|' + s.camiseta] = []);
-      const ausente = p => (p.ausentes || []).some(x => x.club === s.club && Number(x.camiseta) === Number(s.camiseta));
-      let cumple = null, cumplida = false;
-      const noCumplio = [];
-      for (let vuelta = 0; vuelta < 60; vuelta++) {
-        let sig = fx.filter(f => delEquipo(f) && f.categoria === s.categoria && Number(f.fechaNro) > s.fechaNro && ya.indexOf(idf(f)) < 0).sort((a, b) => a.fechaNro - b.fechaNro)[0];
-        if (!sig) sig = fx.filter(f => delEquipo(f) && f.dia && f.dia > s.dia && ya.indexOf(idf(f)) < 0).sort((a, b) => a.dia.localeCompare(b.dia))[0];
-        if (!sig) break;
-        ya.push(idf(sig));
-        const c = { categoria: sig.categoria, fechaNro: Number(sig.fechaNro), rival: sig.local === s.club ? sig.visitante : sig.local, dia: sig.dia || '' };
-        const p = partidoDe(sig);
-        if (p && p.dia && p.dia > hasta) { cumple = c; break; }   // se juega después del día que se mira: todavía no
-        if (!p) { cumple = c; break; }                          // todavía no se jugó: la cumple ahí
-        c.dia = p.dia || c.dia;
-        if (ausente(p)) { cumple = c; cumplida = true; break; }  // figura como ausente: cumplió
-        noCumplio.push(c);                                      // jugó (no figura como ausente): no cumplió, pasa al siguiente
+  const jugados = new Map(ps.filter(p=>p.dia && p.dia<=hasta).map(p=>[claveCruceTD(p),p]));
+  const resoluciones = store.get('resoluciones-td-'+(cfg.torneo || cfg.liga || 'torneo')) || {};
+  const ocupados = new Map(), repeticiones = new Map();
+  const etapas = cfg.tarjetasPorEtapa ? ['regular','copas'] : ['regular'];
+  const todas = etapas.flatMap(et=>suspensiones_(cfg,ps,hasta,et)).sort((a,b)=>a.dia.localeCompare(b.dia));
+  return todas.map(s=>{
+    const base = JSON.stringify([s.club,s.camiseta,s.dia,s.categoria,s.fechaNro,s.motivo]);
+    const ordinal = repeticiones.get(base)||0;
+    repeticiones.set(base,ordinal+1);
+    const clave = base+'#'+ordinal, fallo = resoluciones[clave];
+    const cantidad = fallo ? fallo.cantidad : 1, roja = /roja/i.test(s.motivo);
+    const jugadora = JSON.stringify([s.club,Number(s.camiseta)]);
+    if (!ocupados.has(jugadora)) ocupados.set(jugadora,new Set());
+    const usados=ocupados.get(jugadora);
+    let opciones=crucesPosterioresTD(cfg,s,fx.map(f=>{
+      const acta=jugados.get(claveCruceTD(f));
+      return acta ? {...f,dia:acta.dia} : f;
+    }));
+    if (fallo && fallo.desde) {
+      opciones=opciones.filter(f=>f.dia && f.dia>=fallo.desde);
+    } else if (fallo) {
+      const inicio=opciones.findIndex(f=>claveCruceTD(f)===fallo.inicio);
+      opciones=inicio<0?[]:opciones.slice(inicio);
+    }
+    const programadas=[],noCumplio=[];
+    let servidas=0, ultima=null;
+    for(const f of opciones) {
+      if(servidas+programadas.length>=cantidad) break;
+      const id=claveCruceTD(f);
+      if(usados.has(id)) continue;
+      usados.add(id);
+      const p=jugados.get(id);
+      const cruce={categoria:f.categoria,fechaNro:Number(f.fechaNro),rival:f.local===s.club?f.visitante:f.local,dia:(p&&p.dia)||f.dia||''};
+      if(!p || estadoVerif_(p.verificado)!=='ok'){programadas.push(cruce);continue;}
+      if(!(p.ausentes||[]).some(x=>x.club===s.club && Number(x.camiseta)===Number(s.camiseta))){
+        noCumplio.push(cruce);break;
       }
-      out.push(Object.assign({}, s, { cumple: cumple, cumplida: cumplida, noCumplio: noCumplio }));
-    });
+      ultima=cruce;servidas++;
+    }
+    const cumplida=servidas===cantidad && (!roja || !!fallo);
+    return {...s,claveTD:clave,fallo,roja,resuelta:!!fallo,cantidad,servidas,programadas:noCumplio.length?[]:programadas,noCumplio,cumplida,
+      cumple:cumplida?ultima:noCumplio.length?null:programadas[0]||null,
+      sinCruce:noCumplio.length?0:cantidad-servidas-programadas.length};
   });
-  return out.sort((a, b) => a.dia.localeCompare(b.dia));
 }
 // "No cumplió en la fecha 3 contra CAI Blanco (no figura como ausente)"
 function noCumplioTexto_(s) {
@@ -2355,14 +2396,13 @@ function htmlBoletin_(cfg, comps, datos, dia, numero, opts) {
   const suspTxt = (club, cam, soloHoy) => {
     const ss = sancDia.filter(s => s.club === club && Number(s.camiseta) === Number(cam) && enEtapa_(cfg, s, etapa));
     const deHoy = ss.filter(s => s.dia === dia), pend = ss.filter(s => !s.cumplida);
-    if (deHoy.length) return '<b class="b-sanc">1 fecha de suspensión</b><br>(' + e(deHoy[0].motivo) + ')';
-    if (pend.length) { const s = pend[pend.length - 1]; return '<b class="b-sanc">Suspendida</b>' + ((s.noCumplio || []).length ? '<br>no cumplió en la fecha ' + s.noCumplio.map(c => c.fechaNro).join(' ni en la ') : '') + (s.cumple ? '<br>cumple en la fecha ' + s.cumple.fechaNro : ''); }
+    if (deHoy.length || pend.length) return (deHoy.length?deHoy:pend).map(s=>e(textoMedidaTD(s))).join('<br>');
     const f = (sitDia[club + '|' + cam] || {}).falta || [];
     if (f.length) return '<span class="b-lmt">' + e(faltaTexto_(f)) + '</span>';
-    if (!soloHoy && ss.length) { const s = ss[ss.length - 1]; return '<span class="b-cum">Cumplió 1 fecha (' + e(s.motivo) + ')' + (s.cumple ? '<br>en la fecha ' + s.cumple.fechaNro : '') + '</span>'; }
+    if (!soloHoy && ss.length) return e(textoMedidaTD(ss[ss.length-1]));
     return '';
   };
-  const reglasTxt = 'Según el recordatorio: 1 fecha de suspensión con ' + cfg.suspension.map(reglaTexto_).join(', ') + '.';
+  const reglasTxt = 'Motivos de suspensión: ' + cfg.suspension.map(reglaTexto_).join(', ') + '.';
   S.tarjetasFecha = !tjHoy.length ? '' : '<div class="b-sec"><div class="b-h2">Tarjetas de la fecha</div><table class="b-gol"><tr><th class="b-eqh">Jugadora</th><th class="b-eqh">Club</th>' +
     cfg.tarjetas.map(c => '<th><span class="b-chip" style="background:' + colorTarjeta_(c) + '"></span> ' + e(c) + '</th>').join('') + '<th class="b-eqh">Suspensión</th></tr>' +
     tjHoy.map((r, i) => '<tr class="' + (i % 2 ? 'b-z' : '') + '"><td class="b-eq">' + e(r.nombre || 'Sin nombre') + (Number(r.camiseta) > 0 ? ' <span class="b-cam">#' + r.camiseta + '</span>' : '') +
@@ -2378,29 +2418,28 @@ function htmlBoletin_(cfg, comps, datos, dia, numero, opts) {
       tj.map(r => '<tr class="' + (r.hoy ? 'b-hoy' : '') + '"><td class="b-eq">' + e(r.nombre || 'Sin nombre') + ' <span class="b-cam">#' + r.camiseta +
         '</span></td><td class="b-eq" style="font-weight:normal">' + e(r.club) + '</td>' + cfg.tarjetas.map(c => '<td>' + (r[c] || '') + '</td>').join('') +
         '<td class="b-sit">' + suspTxt(r.club, r.camiseta, false) + '</td></tr>').join('') + '</table>';
-    tjs += '<div class="b-nota"><span class="b-sw" style="background:#fff1c9;margin-left:0"></span>Recibieron tarjeta en esta fecha. ' + e(reglasTxt) + ' Cada 5 verdes, cada 3 amarillas y cada roja es 1 fecha aunque ya haya cumplido otra; las combinaciones usan las tarjetas que no dieron otra suspensión. En las copas, las tarjetas arrancan de cero.</div>';
+    tjs += '<div class="b-nota"><span class="b-sw" style="background:#fff1c9;margin-left:0"></span>Recibieron tarjeta en esta fecha. ' + e(reglasTxt) + ' Una roja implica al menos una fecha. La duración definitiva la fija el Tribunal; las combinaciones usan las tarjetas que no dieron otra suspensión. En las copas, las tarjetas arrancan de cero.</div>';
   } else tjs += '<p class="b-vacio">Sin tarjetas en esta etapa.</p>';
   S.tarjetas = tjs + '</div>';
 
-  // Jugadoras suspendidas para la próxima fecha: todas las sanciones que todavía no se cumplieron a este día.
+  // Sanciones pendientes: todas las sanciones que todavía no se cumplieron a este día.
   // Y en verde, las que cumplieron su fecha de suspensión desde el boletín anterior (figuran como ausentes en ese partido).
   const pendSanc = sancDia.filter(s => !s.cumplida);
   const cumplieron = sancDia.filter(s => s.cumplida && s.cumple && s.cumple.dia && s.cumple.dia > (opts.desde || '') && s.cumple.dia <= dia);
   let su = '';
   if (pendSanc.length || cumplieron.length) {
-    su = '<div class="b-sec"><div class="b-h2">' + (pendSanc.length ? 'Jugadoras suspendidas para la próxima fecha' : 'Suspensiones cumplidas') + '</div>';
+    su = '<div class="b-sec"><div class="b-h2">' + (pendSanc.length ? 'Sanciones pendientes' : 'Suspensiones cumplidas') + '</div>';
     if (pendSanc.length) su += '<table class="b-gol"><tr><th class="b-eqh">Jugadora</th><th class="b-eqh">Club</th><th class="b-eqh">Motivo</th><th class="b-eqh">Cumple</th></tr>' +
     pendSanc.map((s, i) => '<tr class="' + (s.dia === dia ? 'b-hoy' : i % 2 ? 'b-z' : '') + '"><td class="b-eq">' + e(s.nombre || 'Sin nombre') + ' <span class="b-cam">#' + s.camiseta + '</span></td>' +
       '<td class="b-eq" style="font-weight:normal">' + e(s.club) + '</td><td class="b-eq" style="font-weight:normal">' + e(s.motivo) + '</td>' +
-      '<td class="b-eq" style="font-weight:normal">' + (s.cumple ? 'Fecha ' + s.cumple.fechaNro + ' (' + e(s.cumple.categoria) + ') contra ' + e(s.cumple.rival) : 'Próximo partido') +
-      ((s.noCumplio || []).length ? '<br><b class="b-sanc">' + e(noCumplioTexto_(s)) + '</b>' : '') + '</td></tr>').join('') + '</table>' +
-    '<div class="b-nota">1 fecha de suspensión por acumulación de tarjetas. La cumple si en ese partido figura como ausente; si juega, no la cumple y pasa al partido siguiente.' + (pendSanc.some(s => s.dia === dia) ? '<span class="b-sw" style="background:#fff1c9"></span>Suspendidas en esta fecha.' : '') + ' Confirmar con el Tribunal de Disciplina.</div>';
+      '<td class="b-eq" style="font-weight:normal">' + e(textoMedidaTD(s)) + '</td></tr>').join('') + '</table>' +
+    '<div class="b-nota">El cumplimiento se verifica en la planilla. Los incumplimientos quedan a resolución del Tribunal de Disciplina.' + (pendSanc.some(s => s.dia === dia) ? '<span class="b-sw" style="background:#fff1c9"></span>Suspendidas en esta fecha.' : '') + ' Confirmar con el Tribunal de Disciplina.</div>';
     if (cumplieron.length) su += (pendSanc.length ? '<div class="b-h3 b-h3ok">Cumplieron la suspensión</div>' : '') +
       '<table class="b-gol"><tr><th class="b-eqh">Jugadora</th><th class="b-eqh">Club</th><th class="b-eqh">Motivo</th><th class="b-eqh">Cumplió</th></tr>' +
       cumplieron.map(s => '<tr class="b-ok"><td class="b-eq">' + e(s.nombre || 'Sin nombre') + ' <span class="b-cam">#' + s.camiseta + '</span></td><td class="b-eq" style="font-weight:normal">' + e(s.club) + '</td>' +
         '<td class="b-eq" style="font-weight:normal">' + e(s.motivo) + '</td><td class="b-eq"><b class="b-cum">' + e(cumplioTexto_(s)) + '</b>' +
         ((s.noCumplio || []).length ? '<br><small>Antes: ' + e(noCumplioTexto_(s).replace(/^No cumplió/, 'no cumplió')) + '</small>' : '') + '</td></tr>').join('') + '</table>' +
-      '<div class="b-nota">Ya pueden volver a jugar: cumplieron su fecha de suspensión (figuran como ausentes en ese partido).</div>';
+      '<div class="b-nota">Cumplimiento verificado según las ausencias registradas para esa sanción.</div>';
     su += '</div>';
   }
   S.suspendidas = su;
@@ -2409,8 +2448,7 @@ function htmlBoletin_(cfg, comps, datos, dia, numero, opts) {
   S.historial = !hist.length ? '' : '<div class="b-sec"><div class="b-h2">Historial de suspensiones</div><table class="b-gol"><tr><th class="b-eqh">Jugadora</th><th class="b-eqh">Club</th><th class="b-eqh">Sanción</th><th class="b-eqh">Estado</th></tr>' +
     hist.map((s, i) => '<tr class="' + (s.cumplida ? 'b-ok' : i % 2 ? 'b-z' : '') + '"><td class="b-eq">' + e(s.nombre || 'Sin nombre') + ' <span class="b-cam">#' + s.camiseta + '</span></td><td class="b-eq" style="font-weight:normal">' + e(s.club) + '</td>' +
       '<td class="b-eq" style="font-weight:normal">' + e(fmtCorto_(s.dia)) + ', fecha ' + s.fechaNro + '<br><small>' + e(s.motivo) + '</small></td><td class="b-eq">' +
-      (s.cumplida ? '<b class="b-cum">' + e(cumplioTexto_(s)) + '</b>' : '<b class="b-sanc">' + (s.cumple ? 'Cumple en la fecha ' + s.cumple.fechaNro + ' contra ' + e(s.cumple.rival) : 'Cumple en el próximo partido') + '</b>') +
-      ((s.noCumplio || []).length ? '<br><small>' + e(noCumplioTexto_(s)) + '</small>' : '') + '</td></tr>').join('') + '</table></div>';
+      e(textoMedidaTD(s)) + '</td></tr>').join('') + '</table></div>';
 
   // Próxima fecha: partidos que vienen, con día, hora y cancha (link a Google Maps)
   const prox = siguienteFecha_(cfg, comps, datos, dia);
@@ -2419,7 +2457,7 @@ function htmlBoletin_(cfg, comps, datos, dia, numero, opts) {
   let px = '';
   if (prox.length || sinProx) {
     px += '<div class="b-sec"><div class="b-h2">Próxima fecha</div>';
-    if (sinProx) px += '<div class="b-sinp b-sinpc"><b>' + e(fmtLargo_(sinProx.dia).replace(/^./, c => c.toUpperCase())) + ': no hay partidos</b>' + (sinProx.motivo ? '<span>' + e(sinProx.motivo) + '</span>' : '') + '</div>';
+    if (sinProx && !prox.length) px += '<div class="b-sinp b-sinpc"><b>' + e(fmtLargo_(sinProx.dia).replace(/^./, c => c.toUpperCase())) + ': no hay partidos</b>' + (sinProx.motivo ? '<span>' + e(sinProx.motivo) + '</span>' : '') + '</div>';
     const grupos = [];
     prox.forEach(f => { const k = f.categoria + '|' + f.fechaNro; if (grupos.indexOf(k) < 0) grupos.push(k); });
     grupos.forEach(k => {
@@ -2767,7 +2805,7 @@ const DEMO_CFG = {
   tarjetas: ['Verde', 'Amarilla', 'Roja'], tarjetasPorEtapa: true, puntos: { ganado: 3, empatado: 1, perdido: 0 }, cantidadFechas: 17, fotoObligatoria: true,
   suspension: [{ Verde: 5 }, { Amarilla: 3 }, { Roja: 1 }, { Verde: 3, Amarilla: 2 }, { Verde: 4, Amarilla: 1 }],
   recordatorios: ['Definición en igualdad de puntos (Art. 38): A) diferencia de gol, B) goles a favor, C) menos goles en contra.',
-    'Acumulación de tarjetas = 1 fecha de suspensión: 5 verdes, 3 amarillas, 1 roja, 3 verdes + 2 amarillas, o 4 verdes + 1 amarilla.'],
+    'Una fecha por acumulación: 5 verdes, 3 amarillas, 3 verdes + 2 amarillas o 4 verdes + 1 amarilla. Roja: mínimo una fecha; el Tribunal define la duración.'],
   pie: 'Instagram: @comisionmamisnqn',
   destacados: [{ equipo: 'Panteras', copa: 'oro', titulo: '¡Panteras campeonas! 🏆', texto: 'Copa de Oro 2026', sub: 'Y con la valla menos vencida del torneo' },
     { equipo: 'CUC Negro', copa: 'plata', titulo: '¡CUC Negro campeón!', texto: 'Copa de Plata 2026' }]
@@ -2920,7 +2958,7 @@ function suspendidaDe(club, cam) {
   if (st.pub && st.pub.suspendidas) st.ultSusp = st.pub.suspendidas;      // se guarda por si se recargan los datos públicos
   return ((st.pub && st.pub.suspendidas) || st.ultSusp || []).filter(s => s.club === club && Number(s.camiseta) === Number(cam));
 }
-const suspendidaEnEste = (club, cam) => { const f = st.form || {}; return suspendidaDe(club, cam).some(s => !s.cumple || (s.cumple.categoria === f.categoria && Number(s.cumple.fechaNro) === Number(f.fechaNro))); };
+const suspendidaEnEste = (club, cam) => { const f = st.form || {}; return suspendidaDe(club, cam).some(s => (s.programadas || []).some(c => c.categoria === f.categoria && Number(c.fechaNro) === Number(f.fechaNro))); };
 const sinLista = equipo => !plantel(equipo).length;
 
 // ---------- carga del partido, paso a paso ----------
@@ -3932,11 +3970,9 @@ function renderContab() {
   const d = st.adm.datos, rows = d.contabilidad || [];
   const etapa = copasArmadas_(CFG, CFG.categorias) ? 'copas' : 'regular';
   const vis = rows.filter(r => r.etapas[etapa] || r.sanciones.some(s => !s.cumplida));
-  $('cTarj').innerHTML = vis.length ? `<p class="hint">Tarjetas de la ${etapa === 'copas' ? 'fase de copas' : 'fase regular'}. Las suspensiones salen solas con las reglas de acumulación: 1 fecha con ${CFG.suspension.map(reglaTexto_).join(', ')}. Cada 5 verdes, cada 3 amarillas y cada roja es 1 fecha aunque ya haya cumplido otra; en las copas arrancan de cero. La fecha se cumple si en ese partido la jugadora figura como <b>ausente</b>; si jugó, no la cumplió y pasa al partido siguiente.</p><table class="ctab"><tr><th style="text-align:left">Jugadora</th>${CFG.tarjetas.map(c => `<th>${esc(plural_(2, c).replace(/^./, m => m.toUpperCase()))}</th>`).join('')}</tr>` +
+  $('cTarj').innerHTML = vis.length ? `<p class="hint">Tarjetas de la ${etapa === 'copas' ? 'fase de copas' : 'fase regular'}. La app calcula la acumulación. Por roja corresponde al menos una fecha. Cargá el fallo del Tribunal en el historial de suspensiones.</p><table class="ctab"><tr><th style="text-align:left">Jugadora</th>${CFG.tarjetas.map(c => `<th>${esc(plural_(2, c).replace(/^./, m => m.toUpperCase()))}</th>`).join('')}</tr>` +
     vis.map(r => `<tr><td class="e"><b>${esc(r.nombre || '#' + r.camiseta)}</b> #${r.camiseta}<br><small class="muted">${esc(r.club)}</small>` +
-      r.sanciones.map(s => s.cumplida
-        ? `<span class="sn ok">Suspendida (${esc(s.motivo)}): ya cumplió${s.cumple ? ` en la fecha ${s.cumple.fechaNro} contra ${esc(s.cumple.rival)} (figura como ausente)` : ''}</span>` + noCumplioHtml(s)
-        : noCumplioHtml(s) + `<span class="sn">⛔ SUSPENDIDA (${esc(s.motivo)}): ${s.cumple ? `cumple en la fecha ${s.cumple.fechaNro} contra ${esc(s.cumple.rival)}` : 'cumple en el próximo partido'}</span>`).join('') +
+      r.sanciones.map(s => '<span class="sn'+(s.cumplida?' ok':'')+'">'+esc(textoMedidaTD(s))+'</span>').join('') +
       (((r.falta || {})[etapa] || []).length ? `<span class="sn lim">${esc(faltaTexto_(r.falta[etapa]))}</span>` : '') +
       `</td>${CFG.tarjetas.map(c => `<td>${(r.etapas[etapa] || {})[c] || ''}</td>`).join('')}</tr>`).join('') + '</table>'
     : '<p class="empty">Todavía no hay tarjetas en esta etapa.</p>';
@@ -3944,13 +3980,9 @@ function renderContab() {
 // Una suspensión con su estado: cumplió (verde), pendiente o no cumplió (rojo)
 // Un solo aviso por suspensión: Cumplió, No cumplió (y en qué partido le toca ahora) o Pendiente
 const filaSuspension = x => {
-  const nc = x.noCumplio || [], ult = nc[nc.length - 1];
-  const cuando = c => `la fecha ${c.fechaNro} contra ${esc(c.rival)}${c.dia ? ' (' + esc(fmtCorto_(c.dia)) + ')' : ''}`;
-  const estado = x.cumplida ? `<span class="sn ok">✅ Cumplió en ${x.cumple ? cuando(x.cumple) : 'el partido que le tocaba'}</span>`
-    : ult ? `<span class="sn">❌ No cumplió en la fecha ${ult.fechaNro} contra ${esc(ult.rival)}.${x.cumple ? ' Tiene que cumplir en ' + cuando(x.cumple) + '.' : ' Tiene que cumplir en el próximo partido.'}</span>`
-    : `<span class="sn">⛔ Pendiente: cumple en ${x.cumple ? cuando(x.cumple) : 'el próximo partido'}</span>`;
+  const estado = '<span class="sn'+(x.cumplida?' ok':'')+'">'+esc(textoMedidaTD(x))+'</span>';
   return `<div class="hsrow"><div class="hstop"><b>${esc(x.nombre || 'Sin nombre')}</b> #${x.camiseta} <small>${esc(x.club)}</small></div>` +
-    `<small>Sancionada el ${esc(fmtCorto_(x.dia))} (${esc(x.categoria)}, fecha ${x.fechaNro}) · ${esc(x.motivo)}</small>` + estado + '</div>';
+    `<small>Sancionada el ${esc(fmtCorto_(x.dia))} (${esc(x.categoria)}, fecha ${x.fechaNro}) · ${esc(x.motivo)}</small>` + estado + (x.fallo && x.fallo.antecedentes && x.fallo.antecedentes.length ? '<small>Incumplimientos registrados: '+esc(x.fallo.antecedentes.join(' · '))+'</small>':'') + '</div>';
 };
 // Historial de suspensiones (Administración › Verificar partidos): todas las del torneo, con si la cumplió o no
 function renderHistSusp() {
@@ -3964,7 +3996,49 @@ function renderHistSusp() {
   const cu = ls.filter(x => x.cumplida).length;
   el.innerHTML = !ls.length ? '<p class="empty">Todavía no hubo suspensiones.</p>'
     : `<p class="hint">${ls.length === 1 ? '1 suspensión' : ls.length + ' suspensiones'}: ${cu} ${cu === 1 ? 'cumplida' : 'cumplidas'} y ${ls.length - cu} sin cumplir todavía.</p>` +
-      ls.map(filaSuspension).join('');
+      ls.map(x=>filaSuspension(x)+(st.rol==='comision' ? `<button type="button" class="ghost sm" data-act="falloTD" data-clave="${esc(x.claveTD)}">${x.resuelta?'Editar fallo':'Cargar fallo del Tribunal'}</button>`:'')).join('');
+}
+function expedienteTD(clave) {
+  if (st.rol !== 'comision') return null;
+  const datos = datosBol();
+  return sanciones_(CFG, CFG.categorias, datos, '9999-12-31').find(s=>s.claveTD===clave);
+}
+function editarFalloTD(clave) {
+  const s=expedienteTD(clave);
+  if(!s)return;
+  const opciones=crucesPosterioresTD(CFG,s,datosBol().fixture);
+  const filas=opciones.map(f=>{
+    const id=claveCruceTD(f), rival=f.local===s.club?f.visitante:f.local;
+    return `<option value="${esc(id)}" ${s.fallo && s.fallo.inicio===id?'selected':''}>${esc(f.categoria)} · Fecha ${Number(f.fechaNro)} vs. ${esc(rival)}${f.dia?' · '+esc(fmtCorto_(f.dia)):''}</option>`;
+  }).join('');
+  modal(`<h3>Fallo del Tribunal</h3><p>${esc(s.nombre)} · ${esc(s.club)} · #${s.camiseta}</p><p class="hint">${esc(textoMedidaTD(s))}</p>
+    <div class="field"><label for="tdCantidad">Cantidad de fechas dispuestas</label><input class="in" id="tdCantidad" type="number" min="1" step="1" value="${s.cantidad}"></div>
+    <div class="field"><label for="tdInicio">Desde qué partido</label><select id="tdInicio" class="in"><option value="">Indicar día de inicio</option>${filas}</select></div>
+    <div class="field" id="tdDiaBox" ${s.fallo && s.fallo.inicio?'hidden':''}><label for="tdDia">Desde el día (inclusive)</label><input class="in" type="date" id="tdDia" min="${esc(s.dia)}" value="${esc(s.fallo && s.fallo.desde || '')}"></div>
+    <p class="hint">${opciones.length?'Se cuentan los partidos del equipo desde el elegido, inclusive.':'Podés cargar el día inicial. Las fechas se completan cuando se programen los partidos.'}</p>
+    <p class="hint" id="tdError" role="alert"></p><div class="btns"><button class="ghost" type="button" data-act="close">Cancelar</button>
+    <button type="button" class="primary" data-act="guardarTD" data-clave="${esc(clave)}">Guardar fallo</button></div>`);
+}
+function guardarFalloTD(clave) {
+  const s=expedienteTD(clave);
+  if(!s)return;
+  const cantidad=Number($('tdCantidad').value), inicio=$('tdInicio').value;
+  const desde=inicio?'':$('tdDia').value;
+  const valido=inicio?crucesPosterioresTD(CFG,s,datosBol().fixture).some(f=>claveCruceTD(f)===inicio):/^\d{4}-\d{2}-\d{2}$/.test(desde) && desde>=s.dia;
+  if(!Number.isSafeInteger(cantidad)||cantidad<1||!valido){
+    $('tdError').textContent='Ingresá una cantidad entera de al menos una fecha y elegí el partido o el día inicial.';return;
+  }
+  const key='resoluciones-td-'+(CFG.torneo || CFG.liga || 'torneo');
+  const registro=store.get(key)||{};
+  const anteriores=s.fallo && s.fallo.antecedentes || [];
+  const antecedentes=[...new Set([...anteriores,...s.noCumplio.map(c=>'Fecha '+c.fechaNro+' contra '+c.rival)])];
+  registro[clave]={cantidad,inicio,desde,antecedentes};
+  store.set(key,registro);
+  if(JSON.stringify((store.get(key)||{})[clave])!==JSON.stringify(registro[clave])){
+    $('tdError').textContent='No se pudo guardar el fallo en este navegador.';return;
+  }
+  st.pub=demoPublico();st.adm.datos=demoDatos();st.adm.res=null;
+  closeModal();renderComision();renderPublico();aviso('Fallo guardado. Las fechas se recalcularon.');
 }
 function renderTribunal() {
   const t = st.adm.datos.tribunal || [];
@@ -4384,7 +4458,7 @@ function renderEquipos() {
   const dniTxt = x => String(x || '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const datos = j => [j.dni ? 'DNI ' + dniTxt(j.dni) : '', j.nac ? 'Nac. ' + j.nac : '', j.carnet ? 'Carnet ' + j.carnet : '', j.men ? 'Men: ' + j.men : ''].filter(Boolean).map(esc).join(' · ');
   const puede = c.lista;          // la lista la cargan las delegadas; la administradora la ve
-  const susp = j => j.baja ? '' : suspendidaDe(j.equipo, j.camiseta).map(s => `<em class="suspb">⛔ Suspendida (${esc(s.motivo)})${s.cumple ? ': cumple en la fecha ' + s.cumple.fechaNro + ' contra ' + esc(s.cumple.rival) : ''}${(s.noCumplio || []).length ? '. No cumplió en la fecha ' + s.noCumplio.map(c => c.fechaNro).join(' ni en la ') : ''}</em>`).join('');
+  const susp = j => j.baja ? '' : suspendidaDe(j.equipo,j.camiseta).map(s=>`<em class="suspb">${esc(s.motivo)} · ${esc(textoMedidaTD(s))}</em>`).join('');
   const fila = (j, conBaja) => `<div class="jrow${/^s/i.test(String(j.ex || '').trim()) ? ' exjug' : ''}"><span class="jn">${j.camiseta}</span><span class="jt"><b>${esc(j.nombre)}</b>${/^s/i.test(String(j.ex || '').trim()) ? '<em class="exb">Ex jugadora</em>' : ''}${susp(j)}${datos(j) ? `<small>${datos(j)}</small>` : ''}<small>${j.alta ? 'Alta ' + quien(j.alta, j.altaPor) : ''}${j.baja ? ' · Baja ' + quien(j.baja, j.bajaPor) : ''}</small></span>` +
     (conBaja && puede ? `<span class="jbt"><button type="button" class="verp" data-act="aEqEditar" data-v="${j.fila}">Editar</button><button type="button" class="borrar" data-act="aEqBaja" data-v="${j.fila}">Dar de baja</button></span>` : '') + '</div>';
   if (c.lista) { $(c.det).innerHTML = listaDelegadaHtml(eq, d, act, bajas, fila, movHtml()); return; }
@@ -6181,8 +6255,13 @@ function renderProxima() {
   const conDia = (r.recuperar || []).filter(f => f.dia).sort((a, b) => a.dia.localeCompare(b.dia));
   const rec = diaProx ? conDia.filter(f => f.dia <= diaProx) : conDia.filter(f => conDia.length && f.dia === conDia[0].dia);
   const en30 = (() => { const x = new Date((IS_GAS ? hoy() : hoyDemo()) + 'T12:00:00'); x.setDate(x.getDate() + 30); return x.toISOString().slice(0, 10); })();
-  const sinP = (r.sinPartidos || []).filter(x => x.dia <= en30).slice(0, 2);
-  $('pLista').innerHTML = sinP.map(x => `<p class="check sinp"><span aria-hidden="true">📅</span> <b>${esc(fmtLargo_(x.dia).replace(/^./, c => c.toUpperCase()))}</b>: no hay partidos.${x.motivo ? ' ' + esc(x.motivo).replace(/[.]?$/, '.') : ''}</p>`).join('') +
+  const hoyCalendario = IS_GAS ? hoy() : hoyDemo();
+  const encuentros = [...prox,...conDia];
+  const primerDia = encuentros.map(f=>f.dia).filter(Boolean).sort()[0];
+  const sinP = (r.sinPartidos || []).filter(x=>x.dia>=hoyCalendario && x.dia<=en30 &&
+    (!primerDia || x.dia<primerDia) && !fc.some(f=>f.dia===x.dia)).sort((a,b)=>a.dia.localeCompare(b.dia))[0];
+  const avisoLibre = sinP ? `<section class="sec"><h2>Jornada sin partidos</h2><p class="check sinp"><b>${esc(fmtLargo_(sinP.dia))}</b>${sinP.motivo?' · '+esc(sinP.motivo):''}</p></section>` : '';
+  const cruces =
     (rec.length ? `<section class="sec"><h2>Para recuperar <small>partidos suspendidos</small></h2>` + rec.map(f => `<p class="grupo">${esc(f.categoria)} · Fecha ${Number(f.fechaNro)}</p>` + fxCard(f, r.sedes)).join('') + '</section>' : '') +
     (grupos.map(k => {
       const [cat, n] = [k.split('|')[0], Number(k.split('|')[1])];
@@ -6191,6 +6270,8 @@ function renderProxima() {
       return `<section class="sec"><h2>${esc(cat)} <small>fecha ${n}${dia ? ' · ' + esc(fmtDia(dia)) : ''}</small></h2>` + fs.map(f => fxCard(f, r.sedes)).join('') +
         (lib ? `<p class="hint libre">Libre: <b>${esc(lib)}</b></p>` : '') + '</section>';
     }).join('') || (rec.length ? '' : '<p class="empty">Todavía no hay partidos para la próxima fecha. Los carga la administradora en el fixture.</p>')) +
+    '';
+  $('pLista').innerHTML = avisoLibre + (sinP ? (encuentros.length ? '<details class="mas"><summary>Ver próximos cruces</summary>'+cruces+'</details>' : '') : cruces) +
     '<p class="hint">El fixture completo, con las fechas que vienen y las fechas para recuperar, está en la pestaña <b>Fixture</b>.</p>';
   if (!IS_GAS && prox.concat(rec).some(f => f.sede)) $('pLista').insertAdjacentHTML('beforeend', '<p class="hint">"Cómo llegar" abre la cancha en Google Maps. Si en esta vista de prueba no se abre, tocá "Copiar link" y pegalo en el navegador o en Maps. En la app instalada el botón es "Ver mapa y cómo llegar": el mapa se ve adentro de la app, con un botón para volver.</p>');
 }
@@ -7549,6 +7630,8 @@ document.addEventListener('click', e => {
     case 'otro': case 'alInicio': return alInicio();
     case 'login': return pedirClave();
     case 'portada': return mostrarPortada();
+    case 'falloTD': return editarFalloTD(b.dataset.clave);
+    case 'guardarTD': return guardarFalloTD(b.dataset.clave);
     case 'admSec': mostrarAdm(b.dataset.v); return window.scrollTo(0, 0);
     case 'visActualizar': return cargarVisitas();
     case 'actualizar': return actualizar();
@@ -7740,6 +7823,7 @@ document.addEventListener('change', e => {
     case 'mEq': st.adm.modEq = t.value; if (t.value && st.adm.modFx !== '*') st.adm.modFx = '*'; renderModif(); break;
     case 'flyFondo': fondoFlyer(t.files && t.files[0]); t.value = ''; break;
     case 'aDia': st.adm.dia = t.value; st.adm.res = null; renderComision(); break;
+    case 'tdInicio': $('tdDiaBox').hidden=!!t.value; break;
     case 'hsEq': st.adm.hsEq = t.value; renderHistSusp(); break;
     case 'iFEq': (st.fil = st.fil || {}).eq = t.value; renderInicio(); break;
     case 'antEq': st.ant.eq = t.value; renderAnterior(); break;
