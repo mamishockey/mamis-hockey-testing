@@ -868,35 +868,21 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 .mh-modes .ghost[aria-pressed="true"]{background:var(--pitch);color:#fff}
 </style>
 <style>
-/* Adornos de diciembre, junto al escudo y en el extremo del encabezado. */
-.adornos-fiestas { display:none; pointer-events:none; user-select:none }
-.fiestas-diciembre .portada .pt-emb { position:relative }
-.fiestas-diciembre .escudo-fiestas { position:relative }
-.fiestas-diciembre .adornos-fiestas {
-  display:block; position:absolute; width:46px; height:55px;
-  color:#ebcf86; border-top:1px solid currentColor; border-radius:55% 28% 0 0;
+/* Gorro de diciembre en los dos escudos de la app. */
+.gorro-mamis { display:none; pointer-events:none }
+.escudo-fiestas,.marca-fiestas { position:relative; flex:none }
+.fiestas-diciembre .escudo-fiestas { margin-top:23px; isolation:isolate }
+.fiestas-diciembre .escudo-fiestas::before {
+  content:"";position:absolute;inset:-16px -28px -10px;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 60% 42%,rgba(255,201,145,.22),transparent 67%);
 }
-.fiestas-diciembre .escudo-fiestas > .adornos-fiestas { top:12px; left:calc(100% + 12px); transform:rotate(5deg) }
-.fiestas-diciembre .escudo-fiestas > .adornos-fiestas:first-child {
-  left:auto; right:calc(100% + 12px); transform:scaleX(-1) rotate(5deg);
+.fiestas-diciembre .gorro-mamis {
+  display:block; position:absolute; z-index:2; top:-29px; right:-14px; width:79px; height:auto;
+  transform:rotate(12deg); transform-origin:34% 85%; filter:drop-shadow(0 2px 1.5px rgba(50,17,26,.32));
 }
-.adornos-fiestas i { position:absolute; top:1px; left:10px; width:1px; height:15px; background:#e7cd88 }
-.adornos-fiestas i + i { left:31px; height:26px }
-.adornos-fiestas i::before {
-  content:''; position:absolute; width:5px; height:3px; bottom:0; left:-2px;
-  border-radius:1px; background:#f3d591;
-}
-.adornos-fiestas i::after {
-  content:''; position:absolute; top:100%; left:-6px; width:13px; height:15px;
-  border-radius:50%; background:radial-gradient(ellipse at 30% 24%,#fff8ce 0%,#f0d68e 29%,#b88137 86%);
-  box-shadow:inset 0 0 0 1px #ffe5a24a;
-}
-.adornos-fiestas i + i::after {
-  left:-8px; width:17px; height:19px;
-  background:linear-gradient(153deg,transparent 46%,#f6edac 47% 51%,transparent 52%),radial-gradient(ellipse at 30% 24%,#f0f5b0,#c9db54 50%,#85982e);
-}
-.fiestas-diciembre .hmarca > .adornos-fiestas { position:relative; flex:0 0 38px; height:32px; margin-left:auto; transform:scale(.68); transform-origin:right top }
-@media print { .fiestas-diciembre .adornos-fiestas {display:none} }
+.fiestas-diciembre .marca-fiestas .gorro-mamis { width:36px; top:-12px; right:-7px }
+.fiestas-diciembre .hmarca { padding-top:7px }
+@media print { .fiestas-diciembre .gorro-mamis {display:none} }
 </style>
 <script>
 (() => {
@@ -921,7 +907,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 <section class="portada" id="portada" hidden aria-label="Menú principal">
   <div class="pt-in">
     <div id="novPortada"></div>
-    <div class="escudo-fiestas"><span class="adornos-fiestas" aria-hidden="true"><i></i><i></i></span><div class="pt-emb" id="ptEmb"></div><span class="adornos-fiestas" aria-hidden="true"><i></i><i></i></span></div>
+    <div class="escudo-fiestas"><div class="pt-emb" id="ptEmb"></div><svg class="gorro-mamis" viewBox="0 0 100 72" aria-hidden="true" focusable="false"><defs><linearGradient id="tela-portada" x1="0" y1="0" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fa7261"/><stop offset=".42" stop-color="#d83739"/><stop offset="1" stop-color="#92283a"/></linearGradient><linearGradient id="lana-portada" x2=".25" y2="1"><stop stop-color="#fff9e9"/><stop offset=".68" stop-color="#f9ebd2"/><stop offset="1" stop-color="#dfc3a4"/></linearGradient></defs><path d="M8 46C13 32 25 13 45 7 61 2 73 4 81 13 86 19 88 27 94 32L87 39C79 35 73 30 68 24 62 34 61 44 65 51Z" fill="url(#tela-portada)" stroke="#912b36" stroke-width="1.4"/><path d="M67 16C61 24 58 33 57 44 61 39 64 30 68 24 73 30 78 34 84 36 77 29 73 17 67 16Z" fill="#982534" opacity=".63"/><path d="M18 34Q32 10 52 10" fill="none" stroke="#ff9980" opacity=".63" stroke-width="2" stroke-linecap="round"/><path d="M5 43Q10 39 19 41 40 43 62 48 70 48 69 54L66 62Q65 66 60 65 39 59 12 58 3 58 3 53Z" fill="url(#lana-portada)" stroke="#d9baa1" stroke-width="1.2"/><path d="M10 45Q30 43 61 52" fill="none" stroke="#fffdf5" stroke-width="3" stroke-linecap="round"/><path d="M84 33Q84 29 88 30 91 27 94 31 99 31 98 36 101 40 97 43 96 48 91 46 86 49 84 44 79 42 82 38 80 35 84 33Z" fill="url(#lana-portada)" stroke="#d9baa1" stroke-width="1"/><circle cx="88" cy="35" r="2.6" fill="#fffaf0"/></svg></div>
     <h2 class="pt-liga" id="ptLiga"></h2>
     <p class="pt-temp" id="ptTemp"></p>
     <div class="bandas pt-banda" id="ptBanda" hidden></div>
@@ -934,7 +920,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 <header class="top">
   <div class="wrap">
     <div id="novBar"></div>
-    <div class="hmarca"><span class="hlogo" id="hLogo" aria-hidden="true"></span><span class="liga" id="liga">Torneo 2027 - Mamis Hockey Neuquén</span><span class="adornos-fiestas" aria-hidden="true"><i></i><i></i></span></div>
+    <div class="hmarca"><span class="marca-fiestas"><span class="hlogo" id="hLogo" aria-hidden="true"></span><svg class="gorro-mamis" viewBox="0 0 100 72" aria-hidden="true" focusable="false"><defs><linearGradient id="tela-cabecera" x1="0" y1="0" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fa7261"/><stop offset=".42" stop-color="#d83739"/><stop offset="1" stop-color="#92283a"/></linearGradient><linearGradient id="lana-cabecera" x2=".25" y2="1"><stop stop-color="#fff9e9"/><stop offset=".68" stop-color="#f9ebd2"/><stop offset="1" stop-color="#dfc3a4"/></linearGradient></defs><path d="M8 46C13 32 25 13 45 7 61 2 73 4 81 13 86 19 88 27 94 32L87 39C79 35 73 30 68 24 62 34 61 44 65 51Z" fill="url(#tela-cabecera)" stroke="#912b36" stroke-width="1.4"/><path d="M67 16C61 24 58 33 57 44 61 39 64 30 68 24 73 30 78 34 84 36 77 29 73 17 67 16Z" fill="#982534" opacity=".63"/><path d="M18 34Q32 10 52 10" fill="none" stroke="#ff9980" opacity=".63" stroke-width="2" stroke-linecap="round"/><path d="M5 43Q10 39 19 41 40 43 62 48 70 48 69 54L66 62Q65 66 60 65 39 59 12 58 3 58 3 53Z" fill="url(#lana-cabecera)" stroke="#d9baa1" stroke-width="1.2"/><path d="M10 45Q30 43 61 52" fill="none" stroke="#fffdf5" stroke-width="3" stroke-linecap="round"/><path d="M84 33Q84 29 88 30 91 27 94 31 99 31 98 36 101 40 97 43 96 48 91 46 86 49 84 44 79 42 82 38 80 35 84 33Z" fill="url(#lana-cabecera)" stroke="#d9baa1" stroke-width="1"/><circle cx="88" cy="35" r="2.6" fill="#fffaf0"/></svg></span><span class="liga" id="liga">Torneo 2027 - Mamis Hockey Neuquén</span></div>
     <div class="bandas" id="destacado" hidden></div>
     <div class="hrow">
       <div class="hcol"><button type="button" class="amenu" data-act="portada" aria-label="Volver al menú principal">⌂ Menú</button><button type="button" class="amenu" data-act="reglamento">📖 Reglamento</button></div>
