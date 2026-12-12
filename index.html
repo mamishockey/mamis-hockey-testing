@@ -928,8 +928,18 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 <style>
 #mhDock .mh-count{font-size:16px;padding:10px 14px}
 #mhDock .mh-count span{font-size:18px}
-#mhCountButton{flex:none;margin-inline-start:auto;border:1px solid #bbbcc4;border-radius:12px;padding:5px 10px;min-height:44px;background:#eeeef1;color:#41414b;font:600 12px/1.2 Barlow,system-ui,sans-serif;cursor:pointer}
-#mhCountButton strong{display:block;font-size:14px}
+#mhCountButton{
+  flex:none;margin-inline-start:auto;display:grid;grid-template-columns:18px auto;align-items:center;
+  column-gap:7px;min-height:44px;padding:5px 10px;border:1px solid #80838d;border-radius:12px;
+  background:linear-gradient(155deg,#50545e,#343741 68%);color:#fff;text-align:left;
+  box-shadow:inset 0 1px 0 #ffffff25,0 2px 4px #19172c40;cursor:pointer;
+}
+#mhCountButton svg{grid-row:1 / 3;width:18px;height:22px;color:#dceb56}
+#mhCountButton span{align-self:end;color:#eaebef;font:600 11px/1.15 Barlow,system-ui,sans-serif}
+#mhCountButton strong{grid-column:2;align-self:start;color:#eff887;font:700 19px/1 "Barlow Condensed",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#mhCountButton:focus-visible{outline:3px solid #ecf688;outline-offset:3px}
+#mhCountButton:active{transform:translateY(1px)}
+@media(max-width:360px){#mhCountButton{padding-inline:7px;column-gap:4px}}
 #mhCountButton[hidden],body.con-portada #mhCountButton{display:none}
 #mhCountDialog{width:min(86vw,320px);padding:22px;border:1px solid var(--line);border-radius:18px;text-align:center;background:var(--bg);color:var(--ink)}
 #mhCountDialog::backdrop{background:#15152580}
@@ -7759,7 +7769,7 @@ function mhOpen(examples = false) {
 }
 function mhAdmin(){const a=$('mhAdmin');if(!a)return;a.hidden=st.rol!=='comision'||st.adm.sec!=='hub';$('mhEnabled').checked=mhState.enabled;$('mhTestDate').value=mhState.date;$('mhAlias').value=mhState.alias||'';$('mhNotices').innerHTML=mhState.notices.map((n,i)=>'<div>'+esc(n.date)+' · '+esc(n.title)+' <button type="button" class="linkc" data-mh-delete="'+i+'">Eliminar</button></div>').join('');}
 if(!IS_GAS){
-$('liga').insertAdjacentHTML('afterend','<button type="button" id="mhCountButton" aria-haspopup="dialog" aria-controls="mhCountDialog" hidden>Próxima fecha<strong id="mhCountShort"></strong></button>');
+$('liga').insertAdjacentHTML('afterend','<button type="button" id="mhCountButton" aria-haspopup="dialog" aria-controls="mhCountDialog" hidden><svg viewBox="0 0 24 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3h6m-3 0v3m7 2 1.5-1.5"/><circle cx="12" cy="16" r="9"/><path d="m12 16 3-5"/></svg><span>Próxima fecha</span><strong id="mhCountShort"></strong></button>');
 document.body.insertAdjacentHTML('beforeend','<dialog id="mhCountDialog" aria-label="Cuenta regresiva"><div id="mhCountDetail"></div><form method="dialog"><button class="ghost" type="submit">Cerrar</button></form></dialog>');
 $('mhCountButton').onclick=()=>$('mhCountDialog').showModal();
 $('ptBanda').insertAdjacentHTML('afterend','<div id="mhDock"><div id="mhCountdown" class="mh-count" aria-live="off"></div></div>');
