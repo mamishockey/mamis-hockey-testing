@@ -22,7 +22,7 @@ window.addEventListener('error', function (e) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TESTING · Mamis Hockey Neuquén</title>
-<meta name="claude:search" content="App de un torneo de hockey femenino: resultados, tablas de posiciones, listas de buena fe, actas y boletines, con carga de partidos para las delegadas. También tiene otras competencias (Nacional y Seven) con fotos y un video con música que se puede compartir. Parecida a una planilla de partido digital con marcador de estadio.">
+<meta name="claude:search" content="App de un torneo de hockey femenino: resultados, tablas de posiciones, listas de buena fe, actas y boletines, con carga de partidos para las delegadas. También tiene otras competencias (Nacional y Seven) con fotos y un video que se puede compartir. Parecida a una planilla de partido digital con marcador de estadio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=Montserrat:wght@500;600;800;900&display=swap">
@@ -6796,14 +6796,10 @@ function renderOtras() {
     (delg && c.equipos.length ? '<button type="button" class="ghost wide" data-act="otrasForm" data-v="puesto">🏅 Cargar en qué puesto quedó mi equipo</button>' : '') + '</section>';
   h += `<section class="sec"><h2>Fotos <small>${c.fotos.length || ''}</small></h2>` + (c.fotos.length ? '<div class="otfotos">' + c.fotos.map((f, i) => `<button type="button" class="otfoto${f.equipo ? ' coneq' : ''}"${f.equipo ? ` style="${estiloEq(f.equipo)}"` : ''} data-act="otrasFoto" data-i="${i}" aria-label="Foto de ${esc(f.equipo || '')}"><img src="${esc(srcFoto(f))}" alt="" loading="lazy">${f.equipo ? `<span class="otfeq">${escudo(f.equipo)}<span>${esc(f.equipo)}</span></span>` : ''}</button>`).join('') + '</div>' +
       '<div class="btns otvbtns"><button type="button" class="primary otvid" data-act="otrasVideo">▶ Ver el video</button><button type="button" class="ghost otcomp" data-act="otrasCompartir">📤 Compartir</button></div>' +
-      '<p class="hint">Arma un video con todas las fotos y los equipos. Lo podés mandar por WhatsApp o subir a Instagram.</p>' + musicaOtrasHtml() : `<p class="empty">Todavía no hay fotos.</p><p class="hint otvidv">🎬 Cuando ${delg ? 'subas' : 'las delegadas suban'} fotos, acá aparece <b>▶ Ver el video</b>: pasa las fotos con música y lo podés compartir por WhatsApp o Instagram.</p>` + musicaOtrasHtml()) +
+      '<p class="hint">Arma un video con todas las fotos y los equipos. Lo podés mandar por WhatsApp o subir a Instagram.</p>' : `<p class="empty">Todavía no hay fotos.</p><p class="hint otvidv">🎬 Cuando ${delg ? 'subas' : 'las delegadas suban'} fotos, acá aparece <b>▶ Ver el video</b>: pasa las fotos y lo podés compartir por WhatsApp o Instagram.</p>`) +
     (delg ? '<button type="button" class="ghost wide" data-act="otrasForm" data-v="fotos">📷 Subir fotos</button>' : '') + '</section>';
   if (!delg) h += '<p class="hint">Lo cargan las delegadas desde su perfil.</p>';
-  const buscador=document.activeElement===$('buscar71')&&$('buscar71');
-  const cursor=buscador&&buscador.selectionStart;
   el.innerHTML = h;
-  if($('filas71'))$('filas71').scrollTop=pos71;
-  if(buscador&&$('buscar71')){$('buscar71').focus({preventScroll:true});$('buscar71').setSelectionRange(cursor,cursor);}
 }
 // resumen arriba: de los equipos del torneo, cuántos van y cuántos no (sin importar la categoría)
 function resumenOtras(q) {
@@ -6936,24 +6932,15 @@ function verFotoOtras(i) {
   modal(`<img class="otbig" src="${esc(srcFoto(f))}" alt="Foto de ${esc(f.equipo || '')}">${f.equipo ? `<p class="otbigeq" style="${estiloEq(f.equipo)}">${escudo(f.equipo)}${esc(f.equipo)}</p>` : ''}
     <div class="btns">${st.rol ? `<button type="button" class="ghost" data-act="otrasQuitarFotoP" data-i="${i}">🗑 Quitar la foto</button>` : ''}<button type="button" class="primary" data-act="close">Cerrar</button></div>`);
 }
-// el "video": pasa las fotos una por una (con el logo y el nombre al principio y los equipos al final), con música
+// el "video": pasa las fotos una por una (con el logo y el nombre al principio y los equipos al final),
 const VID_TIT = 3200, VID_FOTO = 3600, VID_FIN = 6500;
 function videoOtras() {
-  if (!compeActual().fotos.length) return;
-  const k = musicaElegida();
-  if (urlMusica(k) || k === 'no') return videoOtrasYa();
-  modal('<h3>🎵 Cargando la música…</h3>');
-  prepararMusica(k).then(() => { closeModal(); videoOtrasYa(); });
-}
-function videoOtrasYa() {
   const c = compeActual(), nom = nombreCompe();
   if (!c.fotos.length) return;
-  cerrarVideoOtras(); pararPrevia();
-  const musK = musicaElegida();
+  cerrarVideoOtras();
   const ov = document.createElement('div');
   ov.id = 'otVideo'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Video del ' + nom);
   ov.innerHTML = '<button type="button" class="vcerrar" data-act="otrasVideoCerrar" aria-label="Cerrar el video">✕</button>' +
-    (musK !== 'no' ? '<button type="button" class="vson" id="vSon" data-act="otrasVideoSon" aria-label="Silenciar la música" aria-pressed="false">🔊</button>' : '') +
     '<span class="vcont" id="vCont"></span><div class="vbarra"><i id="vBarra"></i></div>';
   document.body.appendChild(ov); document.body.classList.add('con-video');
   const lugar = [c.ciudad ? esc(c.ciudad) : '', c.desde ? rangoFechas(c.desde, c.hasta) : ''].filter(Boolean).join(' · ');
@@ -6962,7 +6949,6 @@ function videoOtrasYa() {
     .concat([{ t: 'fin', ms: 0, html: `<div class="vtit vfin"><div class="vfel" aria-hidden="true">🎉</div><h2>¡Felicitaciones a los equipos!</h2>` +
       (c.equipos.length ? '<ul>' + c.equipos.map(e => { const p = c.puestos[e], cp = copaDe(c, e); return `<li style="${estiloEq(e)}">${escudo(e)}<b>${esc(e)}</b>${p ? `<span>${cp ? esc(cp[1].replace('Copa de ', '')) + ' · ' : ''}${medalla(Number(p))} ${p}°</span>` : ''}</li>`; }).join('') + '</ul>' : '') +
       '<div class="vbtns"><button type="button" class="vbtn vprim" data-act="otrasCompartir">📤 Compartir el video</button><button type="button" class="vbtn" data-act="otrasVideo">↻ Ver de nuevo</button><button type="button" class="vbtn" data-act="otrasVideoCerrar">Cerrar</button></div></div>' }]);
-  st.otrasVideoM = musK !== 'no' ? crearMusica(musK, null) : null;
   let k = 0;
   const paso = () => {
     if (!$('otVideo')) return;
@@ -6975,7 +6961,6 @@ function videoOtrasYa() {
     $('vBarra').style.width = Math.round(100 * k / (slides.length - 1)) + '%';
     if (s2.t === 'fin') {
       confetiVideo(ov); st.otrasVideoC = setTimeout(() => confetiVideo(ov), 1500);
-      if (st.otrasVideoM) st.otrasVideoM.parar(2.5, (VID_FIN - 2500) / 1000);   // la música se apaga sola al final
     }
     k++;
     if (k < slides.length) st.otrasVideoT = setTimeout(paso, s2.ms);
@@ -7003,287 +6988,25 @@ function confetiVideo(ov) {
 }
 function cerrarVideoOtras() {
   clearTimeout(st.otrasVideoT); clearTimeout(st.otrasVideoC);
-  if (st.otrasVideoM) { st.otrasVideoM.parar(0.3); st.otrasVideoM = null; }
   const ov = $('otVideo'); if (ov) ov.remove();
   document.body.classList.remove('con-video');
 }
-function sonidoVideoOtras() {
-  const m = st.otrasVideoM, b = $('vSon');
-  if (!m || !b) return;
-  m.silencio(!m.muda);
-  b.textContent = m.muda ? '🔇' : '🔊'; b.setAttribute('aria-pressed', String(m.muda));
-  b.setAttribute('aria-label', m.muda ? 'Activar la música' : 'Silenciar la música');
-}
-
-// ---------- música del video: canciones de verdad ----------
-// Las sube la administradora (quedan en el Drive de la comisión y las usan todas), o cada una elige una canción de su celular («Mi canción»).
-const GENEROS_MUS = [['Cumbia', '🪗'], ['Cuarteto', '🎹'], ['Pop', '🎉'], ['Rock', '🎸'], ['Reggaetón', '🔥'], ['Lenta', '🌅'], ['Otro', '🎵']];
-const icGenero = g => ({'Épica deportiva':'🏆','Emotiva':'🎹','Latina':'🥁'}[g] || (GENEROS_MUS.find(x => x[0] === g) || ['', '🎵'])[1]);
-const MUSICAS_DEMO = [];                                   // en la demo, las que sube la administradora quedan solo en esta pantalla
-const CATALOGO79 = [{"id": "boogie-party", "nombre": "Boogie Party", "genero": "Fiestera", "autor": "Kevin MacLeod", "preset": true, "local": true, "url": "musica/boogie-party.mp3", "credito": "Boogie Party — Kevin MacLeod (https://incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · Adaptación para video"}, {"id": "cool-rock", "nombre": "Cool Rock", "genero": "Motivacional", "autor": "Kevin MacLeod", "preset": true, "local": true, "url": "musica/cool-rock.mp3", "credito": "Cool Rock — Kevin MacLeod (https://incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · Adaptación para video"}];
-const MUSICAS_PRESET = [];
-const ordenDeportivo = ["tercer-tiempo", "welcome-to-the-show", "kick-shock", "vuelta-olimpica", "hall-of-the-mountain-king", "pase-filtrado", "impact-prelude", "volatile-reaction", "cool-rock", "edm-detection-mode", "five-armies", "disco-medusae", "clash-defiant", "boogie-party", "funkorama", "the-lift", "heartwarming", "dream-culture", "long-road-ahead", "reaching-out"];
-let filtro79="Selección deportiva", estado79="Buscando pistas instaladas…";
-let bus71='',modo71='',fav71=new Set(store.get('fav71')||[]);
-const tipos71={'Festejo':['Fiestera','Latina'],'Campeonato':['Épica','Motivacional'],'Mejores jugadas':['Furor','Épica'],'Cumpleaños':['Fiestera','Buena onda'],'Recuerdos':['Emotiva','Melancólica'],'Entrenamiento':['Motivacional','Furor']};
-const normal71=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
-async function cargarCatalogo79(){
- let pistas=[];
- try{
-  const r=await fetch('musica/catalogo-v71.json',{cache:'no-cache'});
-  if(r.ok)for(const m of await r.json()){
-   if(!/^[a-z0-9-]+$/.test(m.id)||typeof m.nombre!=='string'||typeof m.genero!=='string'||pistas.some(x=>x.id===m.id))continue;
-   pistas.push({...m,preset:true,local:true,autor:'Kevin MacLeod',url:'musica/'+m.id+'.mp3',credito:m.nombre+' — Kevin MacLeod (https://incompetech.com) · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · Adaptación para video'});
-  }
- }catch(e){}
- if(!pistas.length)await Promise.all(CATALOGO79.map(async m=>{try{const r=await fetch(m.url,{method:'HEAD'});if(r.ok&&/audio|octet-stream/i.test(r.headers.get('content-type')||''))pistas.push(m);}catch(e){}}));
- try {
-   const respuesta = await fetch('musica/seleccion-v72.json', {cache:'no-cache'});
-   if (respuesta.ok) {
-     for (const pista of await respuesta.json()) {
-       if (!/^[a-z0-9-]+$/.test(pista.id) || pistas.some(m=>m.id===pista.id)) continue;
-       pistas.push({...pista, preset:true, local:true, url:'musica/'+pista.id+'.mp3'});
-     }
-   }
- } catch (error) { /* El catálogo principal también funciona por separado. */ }
- MUSICAS_PRESET.splice(0,MUSICAS_PRESET.length,...pistas);
- estado79=pistas.length+' pistas disponibles';
- if(st.tab==='otras')renderOtras();
-}
-function coincide71(m){
- return (!modo71||tipos71[modo71].includes(m.genero))&&(filtro79==='Todas'||(filtro79==='Selección deportiva'?ordenDeportivo.includes(m.id):filtro79==='Favoritos'?fav71.has(m.id):m.genero===filtro79))&&normal71([m.nombre,m.autor,m.genero,m.estilo].filter(Boolean).join(' ')).includes(normal71(bus71));
-}
-function filas71(){
- const lista=musicasApp().filter(coincide71), k=musicaElegida();
- if(filtro79==='Selección deportiva') lista.sort((a,b)=>ordenDeportivo.indexOf(a.id)-ordenDeportivo.indexOf(b.id));
- return lista.map(m=>{
- const id='c:'+m.id,on=id===k,suena=st.otrasPrev&&st.otrasPrev.k===id,fav=fav71.has(m.id);
- return `<div class="fila71 ${on?'sel71':''}"><button type="button" data-act="otrasMusica" data-v="${esc(id)}" aria-pressed="${on}"><span aria-hidden="true">${suena?'Ⅱ':'▶'}</span><span>${esc(m.nombre)}<small>${esc(m.estilo||m.genero||'Mi música')}${on?' · Seleccionada':''}</small></span></button><button type="button" data-fav71="${esc(m.id)}" aria-label="Favorito · ${esc(m.nombre)}" aria-pressed="${fav}">${fav?'♥':'♡'}</button>${st.rol==='comision'&&!m.preset?'<button type="button" data-act="otrasMusQuitar" data-v="'+esc(m.id)+'" aria-label="Quitar canción">✕</button>':''}</div>`;
- }).join('')||'<p class="hint">Sin resultados. Probá con otro filtro o tocá Todas.</p>';
-}
-let pos71=0;
-function lista71(){
- const grupos=['Selección deportiva','Todas','Favoritos',...new Set(musicasApp().map(m=>m.genero).filter(Boolean))];
- return `<section class="lib71"><header><b>Música del video</b><small>${esc(estado79)}</small></header>
- <input class="in" type="search" id="buscar71" placeholder="Buscar tema, artista o estilo" aria-label="Buscar música" value="${esc(bus71)}">
- <select class="in" id="tipo71" aria-label="Recomendaciones según el video"><option value="">Todos los videos</option>${Object.keys(tipos71).map(t=>'<option '+(modo71===t?'selected':'')+'>'+t+'</option>').join('')}</select>
- <div class="filtros71">${grupos.map(g=>`<button type="button" data-grupo71="${esc(g)}" aria-pressed="${g===filtro79}">${g==='Favoritos'?'♥ ':''}${esc(g)}</button>`).join('')}</div>
- <div id="filas71" role="group" aria-label="Pistas">${filas71()}</div>
- <small>Tocá una pista para escuchar hasta 15 segundos. Volvé a tocarla para detenerla. Los favoritos quedan en este dispositivo.</small></section>`;
-}
-document.addEventListener('input',ev=>{if(ev.target.id==='buscar71'){bus71=ev.target.value;pos71=0;$('filas71').innerHTML=filas71();$('filas71').scrollTop=0;}});
-document.addEventListener('change',ev=>{if(ev.target.id==='tipo71'){modo71=ev.target.value;filtro79='Todas';bus71='';pos71=0;renderOtras();}});
-document.addEventListener('click',ev=>{
- const b=ev.target.closest('[data-grupo71],[data-fav71]');if(!b)return;
- if(b.dataset.grupo71){filtro79=b.dataset.grupo71;modo71='';bus71='';pos71=0;renderOtras();return;}
- const id=b.dataset.fav71;if(fav71.has(id))fav71.delete(id);else fav71.add(id);
- store.set('fav71',[...fav71]);$('filas71').innerHTML=filas71();
-});
-document.addEventListener('scroll',ev=>{if(ev.target.id==='filas71')pos71=ev.target.scrollTop;},true);
-window.addEventListener("load",cargarCatalogo79);
-const presetUrls = new Map();
-const musicasApp = () => MUSICAS_PRESET.concat(IS_GAS ? ((st.otrasDatos && st.otrasDatos.musicas) || []) : MUSICAS_DEMO);
-const edAudio = {inicio:0, fin:0, volumen:70, entrada:true, salida:true, dur:0, onda:[], credito:''};
-const edTiempo = n => Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
-function edHtml(){
-  const e=edAudio, k=musicaElegida();
-  const pista=musicasApp().find(m=>'c:'+m.id===k);
-  if(pista && pista.local && e.k!==k){e.k=k;edAnalizar(null,pista.url,pista.credito);}
-
-  return `<section class="ed78"><b>Editor de audio</b> ${pista?esc(pista.nombre):""}<p class="hint">Elegí una pista o usá «Mi canción» para recortar un MP3 o M4A de tu celular.</p>
-
-  ${k==='no'?'':`<div id="ed78wave" class="ed78wave">${e.onda.length?e.onda.map(h=>`<i style="height:${h}%"></i>`).join(''):'<small>Cargando onda de audio…</small>'}</div>
-  <label>Inicio <b id="ed78i">${edTiempo(e.inicio)}</b><input type="range" data-ed78="inicio" min="0" max="${Math.max(0,e.dur-1)}" step="0.1" value="${e.inicio}" ${!e.dur?'disabled':''}></label>
-  <label>Fin <b id="ed78f">${edTiempo(e.fin)}</b><input type="range" data-ed78="fin" min="1" max="${Math.max(1,e.dur)}" step="0.1" value="${e.fin||1}" ${!e.dur?'disabled':''}></label>
-  <label>Volumen <b id="ed78v">${e.volumen}%</b><input type="range" data-ed78="volumen" min="0" max="100" value="${e.volumen}"></label>
-  <label><input type="checkbox" data-ed78="entrada" ${e.entrada?'checked':''}> Fundido de entrada</label><label><input type="checkbox" data-ed78="salida" ${e.salida?'checked':''}> Fundido de salida</label>
-  <label>Crédito musical (si corresponde)<input class="in" data-ed78="credito" value="${esc(e.credito)}" placeholder="Título, autor, licencia y cambios"></label>
-  <button class="ghost wide" type="button" data-ed78play>▶ Escuchar fragmento / detener</button>`}
-  <p class="hint">Para usar canciones de Instagram, seleccioná Sin música, exportá el video y agregá el audio al publicar.</p></section>`;
-}
-document.addEventListener('input',ev=>{const t=ev.target, k=t.dataset.ed78;if(!k)return; const e=edAudio;
- if(k==='credito'){e.credito=t.value;return;} if(st.otrasPrev){pararPrevia();const icon=document.querySelector('.sel71 button span');if(icon)icon.textContent='▶';} if(t.type==='checkbox'){e[k]=t.checked;return;} e[k]=Number(t.value);
- if(k==='inicio'&&e.inicio>=e.fin){e.inicio=Math.max(0,e.fin-.1);t.value=e.inicio;} if(k==='fin'&&e.fin<=e.inicio){e.fin=Math.min(e.dur,e.inicio+.1);t.value=e.fin;}
- if($('ed78i'))$('ed78i').textContent=edTiempo(e.inicio);if($('ed78f'))$('ed78f').textContent=edTiempo(e.fin);if($('ed78v'))$('ed78v').textContent=e.volumen+'%';
-});
-document.addEventListener('click',ev=>{if(ev.target.closest('[data-ed78play]'))probarMusica(musicaElegida(),true);});
-async function edAnalizar(fl, url, credito=''){const e=edAudio;e.inicio=0;e.fin=0;e.dur=0;e.onda=[];e.credito=credito;
- try {const a=new Audio();a.preload='metadata';a.src=url;await new Promise((ok,no)=>{a.onloadedmetadata=ok;a.onerror=no;});if(urlMusica(musicaElegida())!==url)return;e.dur=a.duration;e.fin=e.dur;if(st.tab==="otras")renderOtras();}catch(err){aviso('No se pudo leer la duración del audio.');}
- try {const ctx=audioCtx();if(!ctx)return;const buf=await ctx.decodeAudioData(await (fl || await (await fetch(url)).blob()).arrayBuffer());if(urlMusica(musicaElegida())!==url)return; const d=buf.getChannelData(0), paso=Math.max(1,Math.floor(d.length/72));e.onda=Array.from({length:72},(_,i)=>{let peak=0;for(let j=i*paso;j<Math.min(d.length,(i+1)*paso);j+=16)peak=Math.max(peak,Math.abs(d[j]));return Math.max(4,peak*100);});if(st.tab==="otras")renderOtras();}catch(err){}
-}
-const MUSICAS_FIJAS = [['mia', '📁', 'Mi canción'], ['no', '🔇', 'Sin música']];
-function urlMusica(k) {
-  if (k === 'mia') return st.otrasMia ? st.otrasMia.url : '';
-  if (String(k).indexOf('c:') !== 0) return '';
-  const id = k.slice(2), m = musicasApp().find(x => x.id === id);
-  if (m && m.local) return m.url;
-  if (m && m.preset) { if (!presetUrls.has(id)) { const raw=atob(m.url.split(',')[1]); const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)); presetUrls.set(id,URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}))); } return presetUrls.get(id); }
-  return m ? (m.url || (st.musData || {})[id] || '') : '';
-}
-function musicaElegida() {
-  const lista = musicasApp();
-  let k = st.otrasMus || store.get('cp-video-musica') || '';
-  const vale = k === 'no' || (k === 'mia' && st.otrasMia) || (String(k).indexOf('c:') === 0 && lista.some(x => 'c:' + x.id === k));
-  if (!vale) k = 'no';
-  return k;
-}
-// trae la canción de la app (la primera vez); en la demo ya está en la pantalla
-function prepararMusica(k) {
-  if (String(k).indexOf('c:') !== 0 || urlMusica(k)) return Promise.resolve(true);
-  const id = k.slice(2);
-  st.musCarga = id; if (st.tab === 'otras') renderOtras();
-  return llamar('otrasMusicaData', id).then(r => {
-    const bin = atob(r.data), u = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-    st.musData = st.musData || {}; st.musData[id] = URL.createObjectURL(new Blob([u], { type: r.tipo || 'audio/mpeg' }));
-    return true;
-  }).catch(err => { aviso('No se pudo traer la canción: ' + msgError(err)); return false; })
-    .finally(() => { st.musCarga = null; if (st.tab === 'otras') renderOtras(); });
-}
-const ACEPTA_AUDIO = 'audio/' + '*' + ',.mp3,.m4a,.aac,.wav';
-function musicaOtrasHtml() {
-  const k = musicaElegida(), suena = st.otrasPrev && st.otrasPrev.k, adm = st.rol === 'comision';
-  const ops = MUSICAS_FIJAS;
-  const cuerpo = (m, ic, t, x) => `<span class="otmi" aria-hidden="true">${st.musCarga && x && x.id === st.musCarga ? '⏳' : suena === m ? '🔊' : ic}</span><span class="otmusn">${esc(t)}</span>${x && x.genero ? `<small class="otmusg2">${esc(x.genero)}</small>` : ''}`;
-  return lista71()+'<div class="otmus"><div class="otmusg" role="group" aria-label="Otras opciones de audio" style="grid-template-columns:1fr 1fr">'  + ops.map(([m, ic, t, x]) => {
-    const on = m === k;
-    if (m === 'mia' && !st.otrasMia) return `<label class="otmb filebtn">${cuerpo(m, ic, t)}<input type="file" id="otMiaArch" accept="${ACEPTA_AUDIO}"></label>`;
-    return `<span class="otmbw"><button type="button" class="otmb${on ? ' on' : ''}" data-act="otrasMusica" data-v="${esc(m)}" aria-pressed="${on}">${cuerpo(m, ic, m === 'mia' ? st.otrasMia.nombre : t, x)}</button>` +
-      (adm && x && !x.preset ? `<button type="button" class="otmq" data-act="otrasMusQuitar" data-v="${esc(x.id)}" aria-label="Quitar ${esc(t)} de la lista">✕</button>` : '') + '</span>';
-  }).join('') + '</div>' +
-    (st.otrasMia ? `<label class="linkc filebtn otmcam">Cambiar mi canción<input type="file" id="otMiaArch" accept="${ACEPTA_AUDIO}"></label>` : '') +
-    (adm ? `<label class="ghost wide filebtn otmsub">➕ Subir una canción para todas<input type="file" id="otMusArch" accept="${ACEPTA_AUDIO}"></label>` : '') +
-    `<p class="hint sm">Tocá una pista para escucharla y seleccionarla. No se incluyen melodías artificiales. En «Mi canción» elegís un audio que tengas en el celular (mp3 o m4a). Para Instagram conviene subir el video sin música y elegir la canción adentro de Instagram.</p></div>` + edHtml();
-}
-
-
-// la administradora sube una canción a la lista (nombre y género)
-function formSubirMusica(fl) {
-  if (!fl) return;
-  if (fl.type && String(fl.type).indexOf('audio/') !== 0 && !/\.(mp3|m4a|aac|wav|ogg)$/i.test(fl.name || '')) return aviso('Elegí un archivo de audio (mp3 o m4a).');
-  if (fl.size > 10 * 1024 * 1024) return aviso('La canción es muy pesada: hasta 10 MB.');
-  st.musSubir = fl;
-  modal(`<h3>Subir una canción</h3><p class="hint">La van a poder elegir todas para el video.</p>
-    <div class="field"><label for="musNom">Nombre</label><input class="in" id="musNom" maxlength="60" value="${esc(String(fl.name || '').replace(/\.[^.]+$/, '').slice(0, 60))}"></div>
-    <div class="field"><label for="musGen">Género</label><select class="in" id="musGen">${GENEROS_MUS.map(([g, ic]) => `<option value="${g}">${ic} ${g}</option>`).join('')}</select></div>
-    <ul class="errs" id="musErr" hidden></ul>
-    <div class="btns"><button type="button" class="ghost" data-act="close">Cancelar</button><button type="button" class="primary" data-act="otrasMusGuardar">Subir</button></div>`);
-}
-function guardarMusica() {
-  const fl = st.musSubir, nombre = ($('musNom').value || '').trim() || 'Canción', genero = $('musGen').value;
-  if (!fl) return closeModal();
-  if (!IS_GAS) {
-    MUSICAS_DEMO.push({ id: 'd' + Date.now(), nombre: nombre, genero: genero, url: URL.createObjectURL(fl) });
-    st.musSubir = null; closeModal(); renderOtras(); return aviso('Listo: la canción quedó en la lista.');
-  }
-  modal('<h3>🎵 Subiendo la canción…</h3><p class="hint">Puede tardar un minuto. No cierres la app mientras tanto.</p>');
-  const rd = new FileReader();
-  rd.onload = () => {
-    llamar('comisionSubirMusica', st.clave, { data: String(rd.result).split(',')[1], nombre: nombre, genero: genero, tipo: fl.type || 'audio/mpeg' })
-      .then(lista => { if (st.otrasDatos) st.otrasDatos.musicas = lista; store.set('cp-otras', st.otrasDatos); st.musSubir = null; closeModal(); renderOtras(); aviso('Listo: la canción quedó en la lista.'); })
-      .catch(err => modal(`<h3>No se pudo subir</h3><ul class="errs"><li>${esc(msgError(err))}</li></ul><div class="btns"><button type="button" class="ghost" data-act="close">Volver</button></div>`));
-  };
-  rd.onerror = () => modal('<h3>No se pudo leer el archivo</h3><div class="btns"><button type="button" class="ghost" data-act="close">Volver</button></div>');
-  rd.readAsDataURL(fl);
-}
-function quitarMusica(id) {
-  const m = musicasApp().find(x => x.id === id);
-  if (!m || m.preset) return;
-  if (!st.musQuitar || st.musQuitar !== id) {
-    st.musQuitar = id;
-    return modal(`<h3>¿Quitar «${esc(m.nombre)}» de la lista?</h3><p class="hint">Ya no se va a poder elegir para los videos.</p><div class="btns"><button type="button" class="ghost" data-act="close">No</button><button type="button" class="primary" data-act="otrasMusQuitar" data-v="${esc(id)}">Sí, quitarla</button></div>`);
-  }
-  st.musQuitar = null; pararPrevia();
-  if (!IS_GAS) { MUSICAS_DEMO.splice(MUSICAS_DEMO.indexOf(m), 1); closeModal(); return renderOtras(); }
-  modal('<h3>Quitando…</h3>');
-  llamar('comisionQuitarMusica', st.clave, id).then(lista => { if (st.otrasDatos) st.otrasDatos.musicas = lista; store.set('cp-otras', st.otrasDatos); closeModal(); renderOtras(); })
-    .catch(err => modal(`<h3>No se pudo quitar</h3><ul class="errs"><li>${esc(msgError(err))}</li></ul><div class="btns"><button type="button" class="ghost" data-act="close">Volver</button></div>`));
-}
-function probarMusica(k,completo=false) {
-  const antes = st.otrasPrev && st.otrasPrev.k;
-  pararPrevia();
-  st.otrasMus = k; store.set('cp-video-musica', k);
-  if(edAudio.k!==k){edAudio.k=k; if(k==='no'){edAudio.credito='';edAudio.dur=0;}else if(urlMusica(k)){const m=musicasApp().find(x=>'c:'+x.id===k);edAnalizar(null,urlMusica(k),m&&m.credito||'');}}
-  if (k !== 'no' && antes !== k && !urlMusica(k)) { renderOtras(); return prepararMusica(k).then(ok => { if (ok && st.otrasMus === k) { st.otrasPrev = null; probarMusica(k); } }); }
-  if (k !== 'no' && antes !== k) {
-    const m = crearMusica(k, null);
-    if (m) st.otrasPrev = { k: k, m: m, t: setTimeout(() => { pararPrevia(); if (st.tab === 'otras') renderOtras(); }, Math.min(completo?Infinity:15000, edAudio.k===k&&edAudio.fin>edAudio.inicio?(edAudio.fin-edAudio.inicio)*1000:15000)) };
-  }
-  renderOtras();
-}
-function pararPrevia() {
-  const p = st.otrasPrev;
-  if (!p) return;
-  clearTimeout(p.t); p.m.parar(0.8); st.otrasPrev = null;
-}
-function elegirMiCancion(fl) {
-  if (!fl) return;
-  if (fl.type && String(fl.type).indexOf('audio/') !== 0 && !/\.(mp3|m4a|aac|wav|ogg)$/i.test(fl.name || '')) return aviso('Elegí un archivo de audio (mp3 o m4a).');
-  pararPrevia();
-  if (st.otrasMia) URL.revokeObjectURL(st.otrasMia.url);
-  st.otrasMia = { url: URL.createObjectURL(fl), nombre: String(fl.name || 'Mi canción').replace(/\.[^.]+$/, '').slice(0, 40) };
-  st.otrasMus = 'mia'; store.set('cp-video-musica', 'mia');
-  edAudio.k='mia'; renderOtras(); edAnalizar(fl, st.otrasMia.url); aviso('Listo: el video va con tu canción.');
-}
-
-const AUD = { ctx: null, ruido: null, eco: null };
-// el audio se prende con un toque (los celulares no dejan que suene solo)
-function audioCtx() {
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return null;
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* en el iPhone: que suene aunque esté en silencio */ }
-  if (!AUD.ctx || AUD.ctx.state === 'closed') { try { AUD.ctx = new AC(); } catch (e) { return null; } }
-  if (AUD.ctx.state !== 'running') { try { AUD.ctx.resume(); } catch (e) { /* nada */ } }
-  return AUD.ctx;
-}
-// arranca la música; salida: un destino extra (la grabación) además del parlante. Devuelve el control (parar, silencio).
-function crearMusica(k, salida, sinParlante) {
-  const ctx = audioCtx();
-  if (!ctx || k === 'no' || !urlMusica(k)) return null;
-  const entrada = ctx.createGain(), comp = ctx.createDynamicsCompressor(), fade = ctx.createGain(), mute = ctx.createGain();
-  comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
-  entrada.connect(comp); comp.connect(fade); fade.connect(mute);
-  if (!sinParlante) mute.connect(ctx.destination);
-  if (salida) mute.connect(salida);
-  const t0 = ctx.currentTime + 0.06;
-  entrada.gain.value = edAudio.volumen / 100; fade.gain.setValueAtTime(edAudio.entrada ? 0.0001 : 1, t0); if(edAudio.entrada) fade.gain.linearRampToValueAtTime(1, t0 + 0.5);
-  const yo = { k: k, muda: false, vivo: true };
-  let audio = null;
-  audio = new Audio(); audio.src = urlMusica(k); audio.loop = false; const recorte=edAudio.dur>0&&edAudio.k===k; const inicio=recorte?edAudio.inicio:0, fin=recorte?edAudio.fin:Infinity; audio.addEventListener('loadedmetadata',()=>{try{audio.currentTime=inicio;}catch(e){}},{once:true}); try{audio.currentTime=inicio;}catch(e){} audio.setAttribute('playsinline', '');
-  try { ctx.createMediaElementSource(audio).connect(entrada); } catch (e) { /* si no se puede, suena directo */ }
-  try { const pr = audio.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) { /* nada */ }
-  // parar(segundos que tarda en apagarse, dentro de cuántos segundos); si ya había uno programado, manda el último
-  yo.parar = (sal, en) => {
-    if (!yo.vivo) return;
-    clearTimeout(yo.tParar);
-    if (en > 0) { yo.tParar = setTimeout(() => yo.parar(sal), en * 1000); return; }
-    if (yo.bajando) return;
-    yo.bajando = true;
-    const t = ctx.currentTime, s2 = Math.max(0.05, sal || 0.3);
-    try { fade.gain.cancelScheduledValues(t); fade.gain.setValueAtTime(Math.max(0.0001, fade.gain.value), t); fade.gain.linearRampToValueAtTime(0.0001, t + s2); } catch (e) { /* nada */ }
-    setTimeout(() => { yo.vivo = false; if (audio) { try { audio.pause(); } catch (e) { /* nada */ } } try { mute.disconnect(); } catch (e) { /* nada */ } }, s2 * 1000 + 120);
-  };
-  if(recorte) audio.addEventListener('timeupdate',()=>{if(audio.currentTime>=fin)yo.parar(0.05);else if(edAudio.salida&&fin-audio.currentTime<0.8&&!yo.bajando)yo.parar(Math.max(0.05,fin-audio.currentTime));});
-  yo.silencio = m => { yo.muda = !!m; try { mute.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.04); } catch (e) { mute.gain.value = m ? 0 : 1; } };
-  return yo;
-}
-
-// ---------- compartir el video: lo arma como archivo (formato historia, con la música) para WhatsApp o Instagram ----------
+// ---------- compartir el video: lo arma como archivo (formato historia) para WhatsApp o Instagram ----------
 function tipoGrabacion() {
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return '';
   // primero MP4 con H.264 (lo aceptan WhatsApp e Instagram); si el celular no puede, lo que tenga
-  const tipos = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4;codecs=avc1,opus', 'video/mp4;codecs=avc1',
-    'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  const tipos = ['video/mp4;codecs=avc1.42E01F', 'video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1',
+    'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
   return tipos.find(x => { try { return MediaRecorder.isTypeSupported(x); } catch (e) { return false; } }) || '';
 }
-const textoVideo = () => `🏑 ${nombreCompe()} · ${document.title}${musicaElegida()!=='no' && edAudio.credito ? "\nMúsica: " + edAudio.credito : ""}`;
+const textoVideo = () => `🏑 ${nombreCompe()} · ${document.title}`;
 function compartirVideoOtras() {
   const c = compeActual();
   if (!c.fotos.length) return;
   const faltan = IS_GAS ? c.fotos.filter(f => f.id && !(st.fotoData || {})[f.id]) : [];
   if (!faltan.length) return armarVideoOtras();
   st.fotoData = st.fotoData || {};
-  cerrarVideoOtras(); pararPrevia();
+  cerrarVideoOtras();
   let i = 0;
   const paso = () => {
     if (i >= faltan.length) return armarVideoOtras();
@@ -7295,34 +7018,23 @@ function compartirVideoOtras() {
   paso();
 }
 function armarVideoOtras() {
-  const km = musicaElegida();
-  if (!urlMusica(km) && km !== 'no') { modal('<h3>🎵 Cargando la música…</h3>'); return prepararMusica(km).then(() => armarVideoOtras2()); }
-  return armarVideoOtras2();
-}
-function armarVideoOtras2() {
   const c = compeActual(), nom = nombreCompe();
   if (!c.fotos.length) return;
-  cerrarVideoOtras(); pararPrevia(); cancelarExport();
+  cerrarVideoOtras(); cancelarExport();
   const tipo = tipoGrabacion();
   if (!tipo) {
     return modal(`<h3>📤 Compartir el video</h3><p class="hint">Este celular no puede armar el archivo del video. Podés mandar el link de la app para que lo vean ahí.</p>
       <div class="btns"><button type="button" class="ghost" data-act="close">Cerrar</button><button type="button" class="primary" data-act="otrasExpLink">Mandar el link</button></div>`);
   }
   modal(`<h3>📤 Armando el video…</h3><div class="otexp"><canvas id="otExpCv" width="720" height="1280" aria-label="Vista del video que se está armando"></canvas></div>
-    <div class="otexpb"><i id="otExpBar"></i></div><p class="hint" id="otExpTxt">Se arma en el momento, con la música. No cierres la app mientras tanto.</p>
+    <div class="otexpb"><i id="otExpBar"></i></div><p class="hint" id="otExpTxt">Se arma en el momento. No cierres la app mientras tanto.</p>
     <div class="btns"><button type="button" class="ghost" data-act="otrasExpCancelar">Cancelar</button></div>`);
   const cv = $('otExpCv'), cx = cv.getContext('2d'), lien = lienzoVideo(c, nom);
   const x = st.otrasExp = { cv: cv, partes: [], tipo: tipo, nom: nom, cancelado: false };
-  // la música va a la grabación y también se escucha (es lo mismo que va a quedar en el video)
-  const musK = musicaElegida(), ctx = musK !== 'no' ? audioCtx() : null;
-  let dest = null;
-  try { dest = ctx && ctx.createMediaStreamDestination ? ctx.createMediaStreamDestination() : null; } catch (e) { dest = null; }
-  x.m = dest ? crearMusica(musK, dest) : null;
   let rec;
   try {
     const stream = cv.captureStream(30);
-    if (dest && x.m) dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
-    rec = x.rec = new MediaRecorder(stream, { mimeType: tipo, videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000 });
+    rec = x.rec = new MediaRecorder(stream, { mimeType: tipo, videoBitsPerSecond: 2500000 });
   } catch (e) { cancelarExport(); return errorExport(); }
   rec.ondataavailable = ev => { if (ev.data && ev.data.size) x.partes.push(ev.data); };
   rec.onstop = () => { if (!x.cancelado) exportListo(x); };
@@ -7330,13 +7042,12 @@ function armarVideoOtras2() {
   lien.dibujar(cx, 0);
   rec.start(1000);
   const t0 = performance.now();
-  if (x.m) x.m.parar(edAudio.salida?0.8:0.05, Math.max(0.1,(lien.dur - (edAudio.salida?800:50)) / 1000));
   x.iv = setInterval(() => {
     if (!$('otExpCv')) return cancelarExport();   // cerraron la ventana
     const ms = performance.now() - t0;
     lien.dibujar(cx, Math.min(ms, lien.dur));
     $('otExpBar').style.width = Math.min(100, Math.round(100 * ms / lien.dur)) + '%';
-    $('otExpTxt').textContent = ms < lien.dur ? `Armando el video con la música… ${Math.min(99, Math.round(100 * ms / lien.dur))}%. No cierres la app mientras tanto.` : 'Terminando…';
+    $('otExpTxt').textContent = ms < lien.dur ? `Armando el video… ${Math.min(99, Math.round(100 * ms / lien.dur))}%. No cierres la app mientras tanto.` : 'Terminando…';
     if (ms >= lien.dur + 150) { clearInterval(x.iv); try { rec.stop(); } catch (e) { /* nada */ } }
   }, 1000 / 30);
 }
@@ -7344,7 +7055,6 @@ function cancelarExport() {
   const x = st.otrasExp;
   if (!x) return;
   x.cancelado = true; clearInterval(x.iv);
-  if (x.m) x.m.parar(0.2);
   try { if (x.rec && x.rec.state !== 'inactive') x.rec.stop(); } catch (e) { /* nada */ }
   st.otrasExp = null;
 }
@@ -7419,7 +7129,6 @@ async function mandarLinkVideo() {
 }
 // dibuja el video en un lienzo de 720 x 1280 (formato historia): lo mismo que se ve en la app
 function lienzoVideo(c, nom) {
-  const pista71=musicasApp().find(m=>m.local&&'c:'+m.id===musicaElegida());
   const W = 720, H = 1280, FUNDE = 900, FONT = '"Barlow Condensed",Barlow,system-ui,sans-serif';
   const img = u => { if (!u) return null; const i = new Image(); i.decoding = 'async'; i.src = u; return i; };
   const lista = i => i && i.complete && i.naturalWidth > 0;
@@ -7527,13 +7236,6 @@ function lienzoVideo(c, nom) {
       const s = segs[k], lt = ms - s.ini;
       if (k > 0 && lt < FUNDE) { seg(cx, segs[k - 1], ms - segs[k - 1].ini, 1); seg(cx, s, lt, lt / FUNDE); }
       else seg(cx, s, lt, 1);
-      if(pista71 && ms>=dur-4000){
-        cx.save();cx.fillStyle='rgba(0,0,0,.78)';cx.fillRect(0,H-100,W,100);
-        cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#fff';cx.font='21px system-ui';
-        cx.fillText([pista71.nombre,pista71.autor,pista71.original?'': 'incompetech.com'].filter(Boolean).join(' · '),W/2,H-69,W-30);
-        cx.fillText(pista71.original?'Instrumental original para Mamis Hockey':'Adaptación · CC BY 4.0 · creativecommons.org/licenses/by/4.0/',W/2,H-35,W-30);
-        cx.restore();
-      }
     }
   };
 }
@@ -7668,10 +7370,6 @@ document.addEventListener('click', e => {
     case 'otrasQuitarFotoP': return confirmarQuitarFoto(i);
     case 'otrasVideo': return videoOtras();
     case 'otrasVideoCerrar': return cerrarVideoOtras();
-    case 'otrasVideoSon': return sonidoVideoOtras();
-    case 'otrasMusica': return probarMusica(b.dataset.v);
-    case 'otrasMusQuitar': return quitarMusica(b.dataset.v);
-    case 'otrasMusGuardar': return guardarMusica();
     case 'quienGuardar': return guardarQuien();
     case 'quienNo': st.quienNo = true; closeModal(); st.visitaPerfil = null; return contarVisita();
     case 'otrasCompartir': return compartirVideoOtras();
@@ -7799,8 +7497,6 @@ document.addEventListener('change', e => {
     case 'iArch': leerFixtureArchivo(t.files && t.files[0]); t.value = ''; break;
     case 'iSimDia': renderSimDias(); break;
     case 'otCat': st.otrasNac = t.value; renderOtras(); return;
-    case 'otMiaArch': { const fl = t.files && t.files[0]; elegirMiCancion(fl); t.value = ''; return; }
-    case 'otMusArch': { const fl = t.files && t.files[0]; formSubirMusica(fl); t.value = ''; return; }
     case 'oLogoArch': { const fl = t.files && t.files[0]; achicarLogo(fl, 240).then(u => u.length > 47000 ? achicarLogo(fl, 170) : u).then(u => { st.otrasLogoPend = u; $('oLogoPrev').innerHTML = `<img src="${u}" alt="">`; }).catch(err => { $('oErr').innerHTML = `<li>${esc(msgError(err))}</li>`; $('oErr').hidden = false; }); t.value = ''; return; }
     case 'oFotosArch': {
       const eqF = $('oEq') ? $('oEq').value : '', yaTiene = compeActual().fotos.filter(f => f.equipo === eqF).length, quedan = MAX_FOTOS_EQ - yaTiene - (st.otrasFotosPend || []).length;
