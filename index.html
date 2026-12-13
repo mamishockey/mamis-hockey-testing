@@ -1012,7 +1012,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 .gav-particle.gav-shape1{clip-path:polygon(50% 0,61% 34%,99% 35%,69% 58%,80% 98%,50% 75%,20% 98%,31% 58%,1% 35%,39% 34%)}.gav-shape2{border-radius:50% 50% 46% 46%}.gav-shape3{clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
 #gavGames,#gavPreview,#gavRoster{max-height:32vh;overflow:auto}#gavGames p,#gavRoster p,#gavPreview p{padding:6px 0;border-bottom:1px solid var(--line)}
 @media(prefers-reduced-motion:reduce){.mh-cumples img.gav-portrait,.gav-particle{animation:none!important}}
-</style></head>
+</style><style>.premio-punto{display:inline-block;width:.65em;height:.65em;border-radius:50%;margin-right:.35em;box-shadow:inset 0 0 0 1px #332b3338}.premio-punto.oro{background:#e7b83c}.premio-punto.plata{background:#cbd3de}</style></head>
 <body>
 <svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none"><defs><filter id="tinta-escudo-octubre" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.1529 0.4275 0.6667 0.8745 1.0000 1.0000"/><feFuncG type="table" tableValues="0.0314 0.0667 0.1569 0.4118 0.8549 1.0000"/><feFuncB type="table" tableValues="0.1137 0.2392 0.3647 0.6078 0.9137 1.0000"/></feComponentTransfer></filter></defs></svg>
 <section class="portada" id="portada" hidden aria-label="Menú principal">
@@ -6506,7 +6506,7 @@ function premioTablas(ps,r){
    return '<tr><td>'+x.pos+'</td><td class="e">'+esc(name)+(leaders.has(key(x))?' '+premioIcon(k,leaders.get(key(x))):'')+(g?' <small>'+esc(x.club)+'</small>':'')+'</td>'+(g?'':'<td>'+x.pj+'</td>')+'<td class="p">'+(g?x.goles:x.gc)+'</td></tr>';
   });
   const expanded=active||st.verTodo?.[k], visible=expanded?rows:rows.slice(0,3);
-  $(g?'iGol':'iValla').innerHTML='<section class="sec" id="'+(g?'secGol':'secValla')+'"><h2>'+title+'</h2>'+(active?'<div class="btns">'+['',...cups].map(c=>'<button type="button" class="'+(filter===c?'primary':'ghost')+' sm" aria-pressed="'+(filter===c)+'" data-act="gavPremio" data-k="'+k+'" data-v="'+esc(c)+'">'+esc(c||'General')+'</button>').join('')+'</div>':'')+(visible.length?'<table class="tpos"><tr><th>#</th><th>'+(g?'Jugadora':'Equipo')+'</th>'+(g?'<th>Goles</th>':'<th>PJ</th><th>GC</th>')+'</tr>'+visible.join('')+'</table>':'<p class="hint">Todavía no hay estadísticas verificadas.</p>')+(!active&&rows.length>3?'<button class="ghost" data-act="iVerMas" data-v="'+k+'">'+(expanded?'Ver menos':'Ver todas')+'</button>':'')+'</section>';
+  $(g?'iGol':'iValla').innerHTML='<section class="sec" id="'+(g?'secGol':'secValla')+'"><h2>'+title+'</h2>'+(active?'<div class="btns">'+['',...cups].map(c=>'<button type="button" class="'+(filter===c?'primary':'ghost')+' sm" aria-pressed="'+(filter===c)+'" data-act="gavPremio" data-k="'+k+'" data-v="'+esc(c)+'">'+(c?'<span aria-hidden="true" class="premio-punto '+(/oro/i.test(c)?'oro':'plata')+'"></span>':'')+esc(c||'General')+'</button>').join('')+'</div>':'')+(visible.length?'<table class="tpos"><tr><th>#</th><th>'+(g?'Jugadora':'Equipo')+'</th>'+(g?'<th>Goles</th>':'<th>PJ</th><th>GC</th>')+'</tr>'+visible.join('')+'</table>':'<p class="hint">Todavía no hay estadísticas verificadas.</p>')+(!active&&rows.length>3?'<button class="ghost" data-act="iVerMas" data-v="'+k+'">'+(expanded?'Ver menos':'Ver todas')+'</button>':'')+'</section>';
  }
 }
 
