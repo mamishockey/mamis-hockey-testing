@@ -855,6 +855,27 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 .mh-jersey{animation:mhShirtPulse705 2s ease-in-out infinite}
 @keyframes mhShirtPulse705{0%,100%{filter:drop-shadow(0 0 2px #dceb5640)}50%{filter:drop-shadow(0 0 14px #dceb56) brightness(1.32)}}
 @media(prefers-reduced-motion:reduce){.mh-jersey{animation:none}}
+
+.mh-emblema .mh-svg{width:80%;height:80%;display:block}
+.mh-ejemplo>span>.mh-svg{width:32px;height:32px;display:block}
+.mh-sin-video .birthday-copy{padding:6% 5% 7%;pointer-events:auto}
+.mh-torta{width:78px;height:78px;margin:4px auto 6px;padding:11px;border-radius:50%;background:#fde3ee}
+.mh-torta .mh-svg{width:100%;height:100%;display:block}
+.mh-sin-video .birthday-copy li{flex-wrap:wrap}
+.mh-foto-sin{display:inline-grid;place-items:center;flex:none;width:52px;height:60px;border-radius:42%;background:#fde3ee;padding:7px}
+.mh-foto-sin .mh-svg{width:100%;height:100%;display:block}
+.mh-subir{flex-basis:100%;margin:4px auto 6px;max-width:260px;min-height:42px;border-radius:12px;border:1px solid #e7e5d4;background:#ffffff1f;color:#fbf6e9;font:600 15px/1 system-ui;cursor:pointer}
+.mh-perm{display:flex;align-items:flex-start;gap:10px;margin:6px 0 12px;font-size:15px}
+.mh-perm input{width:24px;height:24px;flex:none;margin:0}
+.filebtn.mh-off{opacity:.45}
+.mh-lbf{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.mh-lbf img{width:48px;height:56px;object-fit:cover;border-radius:42%;flex:none}
+.mh-lbf .mh-foto-sin{width:48px;height:56px}
+.mh-lbf-n{flex:1;min-width:0}.mh-lbf-n b{display:block}.mh-lbf-n small{color:var(--muted)}
+.mh-lbf-b{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.mh-fadm{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.mh-fadm img{width:40px;height:46px;object-fit:cover;border-radius:42%}
+.mh-fadm span{flex:1;min-width:0;font-size:14px}
 </style>
 <style> .mh-crest .esc{height:64px;max-width:90px;object-fit:contain;margin:0} </style>
 <!-- V71 TESTING: audio editor and birthday layout -->
@@ -4632,6 +4653,7 @@ function listaDelegadaHtml(eq, d, act, bajas, fila, movs) {
     <h3 class="h3">Lista de buena fe <small>(${act.length} ${act.length === 1 ? 'jugadora' : 'jugadoras'})</small></h3>
     ${act.map(j => fila(j, true)).join('') || '<p class="empty">Todavía no tiene lista. Subí el Excel arriba o dalas de alta una por una acá abajo.</p>'}
     ${movs || ''}
+    ${act.length && typeof mhFotosLbf === 'function' ? mhFotosLbf(eq, act) : ''}
     <h3 class="h3">Dar de alta una jugadora</h3>
     <div class="manual">
       <div class="dos">${campo('jApe', 'Apellidos', '', { max: 30 })}${campo('jNoms', 'Nombres', '', { max: 30 })}</div>
@@ -8207,6 +8229,37 @@ let mhState=Object.assign({enabled:true, notices:[], date:''},store.get(mhKey)||
 const mhSave=()=>store.set(mhKey,mhState);
 const mhDate=()=>mhState.date||hoy();
 const mhIcon='<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M8 40L15 15L34 34Z" fill="#dceb56"/><path d="M12 28L22 38M15 20L29 35" stroke="#929d25" stroke-width="3"/><path d="M23 12Q21 3 30 4M31 17Q41 15 42 6M34 23Q44 20 45 29" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"/><path d="M36 2v9M32 6h9" stroke="#dceb56" stroke-width="2"/><circle cx="14" cy="7" r="2" fill="white"/></svg>';
+// Íconos quietos, uno por cada tipo de evento (reemplazan a los emojis)
+const HUB_IC = {
+  cumple: '<rect x="8" y="51" width="48" height="5" rx="2.5" fill="#c9b8f0"/><rect x="12" y="33" width="40" height="19" rx="4" fill="#f6a5c4"/><path d="M12 38h40" stroke="#fff" stroke-width="6"/><path d="M12 41q5 5 10 0t10 0t10 0t10 0" fill="none" stroke="#e0679a" stroke-width="2.5"/><rect x="20" y="21" width="4" height="12" rx="1.5" fill="#7ec8e3"/><rect x="30" y="19" width="4" height="14" rx="1.5" fill="#b39ddb"/><rect x="40" y="21" width="4" height="12" rx="1.5" fill="#7ec8e3"/><path d="M22 12q3.5 4 0 7.5q-3.5-3.5 0-7.5zM32 10q3.5 4 0 7.5q-3.5-3.5 0-7.5zM42 12q3.5 4 0 7.5q-3.5-3.5 0-7.5z" fill="#f5b82e"/>',
+  inicio: '<path d="M45 6L25 45q-4 8-12 6.5q-5-1.2-3.2-6.2" fill="none" stroke="#2f7d5b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 6l-5 10" stroke="#17402e" stroke-width="7.5" stroke-linecap="round"/><circle cx="45" cy="49" r="7.5" fill="#fff" stroke="#b9c4cc" stroke-width="2"/><circle cx="43" cy="47" r="1.3" fill="#b9c4cc"/><circle cx="47.5" cy="49.5" r="1.3" fill="#b9c4cc"/><circle cx="43.5" cy="51.5" r="1.3" fill="#b9c4cc"/>',
+  final: '<path d="M20 14h-6a7 7 0 0 0 7.5 11M44 14h6a7 7 0 0 1-7.5 11" fill="none" stroke="#d9a520" stroke-width="4"/><path d="M19 9h26v11a13 13 0 0 1-26 0z" fill="#f0bf35"/><path d="M32 13l2.2 4.4 4.8.7-3.5 3.4.8 4.8-4.3-2.3-4.3 2.3.8-4.8-3.5-3.4 4.8-.7z" fill="#fff6d0"/><rect x="29" y="32" width="6" height="8" fill="#d9a520"/><rect x="21" y="40" width="22" height="6" rx="2" fill="#b98a1d"/><rect x="17" y="46" width="30" height="7" rx="2" fill="#8a6a1a"/>',
+  libre: '<rect x="9" y="12" width="46" height="42" rx="7" fill="#fff" stroke="#5a5ad9" stroke-width="3"/><path d="M9 19a7 7 0 0 1 7-7h32a7 7 0 0 1 7 7v6H9z" fill="#5a5ad9"/><rect x="19" y="6" width="5" height="11" rx="2.5" fill="#33339a"/><rect x="40" y="6" width="5" height="11" rx="2.5" fill="#33339a"/><text x="32" y="45" text-anchor="middle" font-size="12" font-weight="800" fill="#5a5ad9" font-family="system-ui,-apple-system,sans-serif">LIBRE</text>',
+  anuncio: '<path d="M10 27a4 4 0 0 1 4-4h7l22-11v38L21 39h-7a4 4 0 0 1-4-4z" fill="#5a5ad9"/><path d="M19 39l4 13h7l-3-13" fill="#33339a"/><path d="M49 25q4 6 0 12M54 20q8 11 0 22" fill="none" stroke="#9aa521" stroke-width="3.5" stroke-linecap="round"/>',
+  mujer: '<path d="M32 34v24" stroke="#3f8f5f" stroke-width="3.5" stroke-linecap="round"/><path d="M32 50q-12-2-14-12q11 0 14 10z" fill="#5fae7a"/>' + [0, 60, 120, 180, 240, 300].map(g => `<ellipse cx="32" cy="14" rx="6.5" ry="9.5" fill="#9b6ddb" transform="rotate(${g} 32 25)"/>`).join('') + '<circle cx="32" cy="25" r="6" fill="#f5c84a"/>',
+  madre: '<path d="M32 50L20 26M32 50L32 22M32 50L44 26" stroke="#3f8f5f" stroke-width="3" stroke-linecap="round"/>' + [[20, 24, '#f07aa6'], [44, 24, '#f7a7c5'], [32, 18, '#e0457f']].map(([x, y, c]) => `<path d="M${x - 7} ${y - 7}l3.5 4 3.5-6 3.5 6 3.5-4v7a7 7 0 0 1-14 0z" fill="${c}"/>`).join('') + '<path d="M22 42h20l-6 16h-8z" fill="#f3d9a4"/><path d="M26 47q6 4 12 0" fill="none" stroke="#e0457f" stroke-width="2.5" stroke-linecap="round"/>',
+  patria: '<rect x="10" y="6" width="4" height="54" rx="2" fill="#8a6a4a"/><path d="M14 10q10-4 20 0t20 0v30q-10 4-20 0t-20 0z" fill="#fff" stroke="#d6dde6" stroke-width="1"/><path d="M14 10q10-4 20 0t20 0v10q-10 4-20 0t-20 0zM14 30q10-4 20 0t20 0v10q-10 4-20 0t-20 0z" fill="#74acdf"/><circle cx="34" cy="25" r="3.6" fill="#f5b82e"/>',
+  amigo: '<circle cx="23" cy="22" r="8" fill="#f0a35e"/><path d="M9 54v-8a14 14 0 0 1 28 0v8z" fill="#f0a35e"/><circle cx="41" cy="24" r="8" fill="#7e7ee8"/><path d="M27 56v-8a14 14 0 0 1 28 0v8z" fill="#7e7ee8"/><path d="M32 13q-3-4-6-1q-2.5 3 6 9q8.5-6 6-9q-3-3-6 1z" fill="#e0457f"/>',
+  padre: '<path d="M16 9l16 9 16-9v7l-16 9-16-9z" fill="#cfd8e3"/><path d="M27 18h10l-2 7h-6z" fill="#264a86"/><path d="M29 25h6l6 22-9 9-9-9z" fill="#3a66b5"/><path d="M30 31l7 6M27.5 39l11 9" stroke="#a9c1ea" stroke-width="2.5"/>',
+  navidad: '<path d="M32 9l14 17h-6l10 13h-7l9 12H12l9-12h-7l10-13h-6z" fill="#2f8a5a"/><rect x="28" y="51" width="8" height="7" rx="1" fill="#7a4a2a"/><path d="M32 2l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" fill="#f5c84a"/><circle cx="26" cy="30" r="2.5" fill="#e0457f"/><circle cx="39" cy="38" r="2.5" fill="#f5c84a"/><circle cx="24" cy="44" r="2.5" fill="#74acdf"/><circle cx="36" cy="25" r="2" fill="#fff"/>',
+  anio: '<g transform="rotate(-16 22 40)"><path d="M15 13h14l-1.5 15a5.5 5.5 0 0 1-11 0z" fill="#f7d56b" stroke="#c9a640" stroke-width="2"/><path d="M22 34v14M15.5 49h13" stroke="#9c8a55" stroke-width="3" stroke-linecap="round"/></g><g transform="rotate(16 42 40)"><path d="M35 13h14l-1.5 15a5.5 5.5 0 0 1-11 0z" fill="#f7d56b" stroke="#c9a640" stroke-width="2"/><path d="M42 34v14M35.5 49h13" stroke="#9c8a55" stroke-width="3" stroke-linecap="round"/></g><path d="M32 3v7M28.5 6.5h7M24 9l-3-3M40 9l3-3" stroke="#e8a33d" stroke-width="2.5" stroke-linecap="round"/>'
+};
+const mhIconoSvg = k => '<svg class="mh-svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false">' + (HUB_IC[k] || HUB_IC.anuncio) + '</svg>';
+function mhIconKey(e) {
+  if (e.type === 'birthday') return 'cumple';
+  if (e.type === 'inicio') return 'inicio';
+  if (e.type === 'final') return 'final';
+  const t = String(e.title || '');
+  if (/jornada libre/i.test(t)) return 'libre';
+  if (/mujer/i.test(t)) return 'mujer';
+  if (/madre/i.test(t)) return 'madre';
+  if (/padre/i.test(t)) return 'padre';
+  if (/amigo/i.test(t)) return 'amigo';
+  if (/navidad/i.test(t)) return 'navidad';
+  if (/año nuevo/i.test(t)) return 'anio';
+  if (/25 de mayo|independencia/i.test(t)) return 'patria';
+  return 'anuncio';
+}
 const mhSpecial=(d=mhDate())=>{const x=new Date(d+'T12:00:00'), md=d.slice(5), n=x.getDate(), w=x.getDay(); const fixed={'03-08':['💜','Día de la Mujer','Celebramos a las mujeres que hacen grande nuestro hockey.'],'05-25':['🇦🇷','25 de Mayo','Conmemoramos la Revolución de Mayo.'],'07-09':['🇦🇷','Día de la Independencia','Celebremos nuestra independencia.'],'07-20':['🤝','Día del Amigo','Por las amistades que nacen en la cancha.'],'12-25':['🎄','Navidad','¡Felices fiestas!'],'01-01':['✨','Año Nuevo','¡Por otro año compartiendo nuestra pasión!']}; if(md.slice(0,2)==='06'&&w===0&&n>=15&&n<=21)return ['💙','Día del Padre','¡Feliz día a todos los papás!']; if(md.slice(0,2)==='10'&&w===0&&n>=15&&n<=21)return ['💐','Día de la Madre','¡Feliz día a todas nuestras mamis!']; return fixed[md];};
 function mhFixture(){const p=st.pub||{}; return (p.fixtureCompleto||p.proxima||[]).filter(f=>f.dia&&!f.suspendido&&!f.res&&!f.enVerif&&f.dia>=mhDate()).sort((a,b)=>(a.dia+' '+(a.hora||'')).localeCompare(b.dia+' '+(b.hora||'')));}
 function mhEventosCumple(day) {
@@ -8266,26 +8319,23 @@ function mhCelebrate(theme='fiesta',layer=$('mhConfetti')){
  }
  layer.gavTimer=setTimeout(()=>layer.replaceChildren(),3000);
 }
-function mhEmojiAnuncio(e){return '<div class="mh-emoji mh-emblema" aria-hidden="true">'+gavArt(gavPic(e))+'</div>';}
+function mhEmojiAnuncio(e){return '<div class="mh-emoji mh-emblema" aria-hidden="true">'+mhIconoSvg(mhIconKey(e))+'</div>';}
 function mhEstiloAviso(e) {
   if (e.type==='birthday') return 'cumple';
   return ({'☀️':'sol','✨':'sol','🇦🇷':'patria','🎄':'fiesta','💐':'fiesta','💜':'afecto','💙':'afecto','🤝':'afecto'})[e.icon] || 'comision';
 }
+function mhFotoDe(j){const key=j.team+'|'+j.num;return (mhState.retratosAutorizados?.[key]===j.nombre&&mhState.retratos?.[key])||(j.permiso&&j.foto)||'';}
 function mhBirthdayCard(e) {
-  const people=e.personas||[], plural=people.length>1;
+  const people=e.personas||[], plural=people.length>1, puede=st.rol==='delegada'||st.rol==='comision';
   const names=people.map(j=>{
-    const key=j.team+'|'+j.num;
-    const approved=mhState.retratosAutorizados?.[key]===j.nombre;
-    const photo=!e.demo&&!j.privada&&((approved&&mhState.retratos?.[key])||(j.permiso&&j.foto));
-    return '<li>'+(photo?'<img src="'+esc(photo)+'" alt="" onerror="this.hidden=true">':'')+'<span><b>'+esc(j.nombre)+'</b>'+esc([j.num?'#'+j.num:'',j.team].filter(Boolean).map(v=>' · '+v).join(''))+'</span></li>';
+    const photo=!e.demo&&!j.privada&&mhFotoDe(j);
+    const subir=!e.demo&&!photo&&puede?'<button type="button" class="mh-subir" data-mh-foto="'+esc(j.team+'|'+j.num)+'">📷 Subir su foto</button>':'';
+    return '<li>'+(photo?'<img src="'+esc(photo)+'" alt="" onerror="this.hidden=true">':'<span class="mh-foto-sin" aria-hidden="true">'+mhIconoSvg('cumple')+'</span>')+'<span><b>'+esc(j.nombre)+'</b>'+esc([j.num?'#'+j.num:'',j.team].filter(Boolean).map(v=>' · '+v).join(''))+'</span>'+subir+'</li>';
   }).join('');
   const wish='Desde la Comisión de Mamis Neuquén '+(plural?'les deseamos':'te deseamos')+' un hermoso día, dentro y fuera de la cancha.';
-  return '<article class="birthday-film"><video muted playsinline controls preload="none" aria-label="Animación de cumpleaños" poster="revision-celebraciones/cumple-v2.jpg" src="revision-celebraciones/cumple-v2.mp4"></video><div class="birthday-copy">'+(e.demo?'<small>Demostración</small>':'')+'<h3>¡Feliz cumpleaños!</h3><ul>'+names+'</ul><p>'+wish+'</p></div></article>';
+  return '<article class="birthday-film mh-sin-video"><div class="birthday-copy">'+(e.demo?'<small>Demostración</small>':'')+'<div class="mh-torta" aria-hidden="true">'+mhIconoSvg('cumple')+'</div><h3>¡Feliz cumpleaños!</h3><ul>'+names+'</ul><p>'+wish+'</p></div></article>';
 }
-function mhPlayBirthday(){
-  const v=$('mhEvents').querySelector('.birthday-film video');
-  if(v&&!matchMedia('(prefers-reduced-motion: reduce)').matches){v.muted=true;v.play().catch(()=>{});}
-}
+function mhPlayBirthday(){}
 function mhCards(events) {
   if(!events.length)return '<article class="mh-event"><h3>Nada nuevo por aquí</h3><p>Cuando haya novedades, las vas a encontrar acá.</p></article>';
   return events.map(e=>e.type==='birthday'?mhBirthdayCard(e):
@@ -8300,16 +8350,16 @@ function mhOpen(examples = false) {
   } else {
     cards=mhEvents();
   }
-  $('mhEvents').innerHTML = preview ? cards.map((e,i)=>'<button type="button" class="mh-ejemplo mh-tono-'+mhEstiloAviso(e)+'" data-mh-example="'+i+'"><span aria-hidden="true">'+(e.type==='birthday'?'<img class="gav-art" src="revision-celebraciones/cumple-v2.jpg" alt="">':gavArt(gavPic(e)))+'</span><b>'+esc(e.title)+'</b><i aria-hidden="true">›</i></button>').join('') : mhCards(cards);
+  $('mhEvents').innerHTML = preview ? cards.map((e,i)=>'<button type="button" class="mh-ejemplo mh-tono-'+mhEstiloAviso(e)+'" data-mh-example="'+i+'"><span aria-hidden="true">'+mhIconoSvg(mhIconKey(e))+'</span><b>'+esc(e.title)+'</b><i aria-hidden="true">›</i></button>').join('') : mhCards(cards);
   $('mhTabToday').setAttribute('aria-pressed', String(!preview));
   $('mhTabExamples').setAttribute('aria-pressed', String(preview));
   $('mhOverlay').hidden = false;
   if(!preview)mhPlayBirthday();
-  if (!preview && cards.length && cards[0].type!=='birthday') mhCelebrate(gavTheme(cards.find(e=>e.icon==='🇦🇷')||cards[0]));
+  if (!preview && cards.length) mhCelebrate(gavTheme(cards.find(e=>e.icon==='🇦🇷')||cards[0]));
   if (preview) $('mhConfetti').replaceChildren();
   $('mhOverlay').querySelector('.mh-panel').scrollTop = 0;
 }
-function mhAdmin(){const a=$('mhAdmin');if(!a)return;a.hidden=st.rol!=='comision'||st.adm.sec!=='hub';$('mhEnabled').checked=mhState.enabled;$('mhTestDate').value=mhState.date;$('mhAlias').value=mhState.alias||'';$('mhNotices').innerHTML=mhState.notices.map((n,i)=>'<div>'+esc(n.date)+' · '+esc(n.title)+' <button type="button" class="linkc" data-mh-delete="'+i+'">Eliminar</button></div>').join('');}
+function mhAdmin(){const a=$('mhAdmin');if(!a)return;const fa=$('mhFotosAdm');if(fa){const ks=Object.keys(mhState.retratos||{}).filter(k=>mhState.retratosAutorizados?.[k]);fa.innerHTML=ks.length?ks.map(k=>'<div class="mh-fadm"><img src="'+esc(mhState.retratos[k])+'" alt=""><span>'+esc(mhState.retratosAutorizados[k])+' · #'+esc(k.split('|')[1])+' · '+esc(k.split('|')[0])+'</span><button type="button" class="linkc" data-mh-quitar-foto="'+esc(k)+'">Quitar</button></div>').join(''):'<p class="hint">Todavía no hay fotos cargadas.</p>';}a.hidden=st.rol!=='comision'||st.adm.sec!=='hub';$('mhEnabled').checked=mhState.enabled;$('mhTestDate').value=mhState.date;$('mhAlias').value=mhState.alias||'';$('mhNotices').innerHTML=mhState.notices.map((n,i)=>'<div>'+esc(n.date)+' · '+esc(n.title)+' <button type="button" class="linkc" data-mh-delete="'+i+'">Eliminar</button></div>').join('');}
 if(!IS_GAS){
 document.querySelector('header.top').insertAdjacentHTML('afterend','<div id="gavClock"><button type="button" id="mhCountButton" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18m-13 4h3"/></svg><span>Próxima fecha</span><strong id="mhCountShort"></strong></button></div>');
 document.body.insertAdjacentHTML('beforeend','<dialog id="mhCountDialog" aria-label="Cuenta regresiva"><div id="mhCountDetail"></div><form method="dialog"><button class="ghost" type="submit">Cerrar</button></form></dialog>');
@@ -8318,7 +8368,7 @@ $('ptBanda').insertAdjacentHTML('afterend','<div id="mhDock"><div id="mhCountdow
 document.body.insertAdjacentHTML('beforeend','<button id="mhFloat" type="button" aria-label="Abrir Mamis Hub">'+mhIcon+'<span id="mhBadge"></span></button><div id="mhOverlay" hidden><section class="mh-panel" role="dialog" aria-modal="true" aria-labelledby="mhTitle"><button id="mhClose" type="button" aria-label="Cerrar">×</button><h2 id="mhTitle">Novedades</h2><small>TESTING · datos ficticios</small><div class="mh-modes" role="group" aria-label="Vista de anuncios"><button id="mhTabToday" type="button" class="ghost">Hoy</button><button id="mhTabExamples" type="button" class="ghost">Ver ejemplos</button></div><div id="mhEvents"></div></section><div id="mhConfetti" aria-hidden="true"></div></div>');
 $('admMenu').insertAdjacentHTML('beforeend','<button type="button" class="hub-admin-acceso" data-act="admSec" data-v="hub" aria-controls="mhAdmin">Mamis Hub <span aria-hidden="true">›</span></button>');
 $('admMenu').insertAdjacentHTML('afterend','<section id="mhAdmin" class="admgrupo sec" hidden><button type="button" class="linkc volver" data-act="admSec" data-v="">← Volver a Administración</button><h2>Mamis Hub</h2><label><input id="mhEnabled" type="checkbox"> Activar Mamis Hub</label><div class="field"><label>Simular fecha (vacío = hoy)</label><input id="mhTestDate" type="date" class="in"></div><div class="field"><label>Nombre de prueba (solo en este navegador)</label><input id="mhAlias" class="in" maxlength="40" placeholder="Nombre ficticio"><button id="mhBirthdayTest" class="ghost" type="button">Probar cumpleaños del 24/08</button><button id="mhResetDate" class="ghost" type="button">Volver a fecha real</button></div><div class="field"><label>Fecha del anuncio</label><input id="mhNoticeDate" type="date" class="in"><input id="mhNoticeTitle" class="in" maxlength="80" placeholder="Título"><textarea id="mhNoticeText" class="in" maxlength="1000" placeholder="Mensaje"></textarea><button id="mhNoticeSave" class="ghost" type="button">Programar anuncio local</button></div><div id="mhNotices"></div></section>');
-$('mhAdmin').insertAdjacentHTML('beforeend','<div class="field"><label for="mhJugadora">Foto para el cumpleaños</label><select class="in" id="mhJugadora"><option value="">Elegí la jugadora</option>'+LISTAS_DEMO.filter(j=>!j.baja).map(j=>'<option value="'+esc(j.equipo+'|'+j.camiseta)+'">'+esc(j.nombre+' · #'+j.camiseta+' · '+j.equipo)+'</option>').join('')+'</select><label><input type="checkbox" id="gavPermiso"> Tengo autorización para mostrar esta foto en los cumpleaños.</label><input type="file" id="mhRetrato" accept="image/*"></div>');
+$('mhAdmin').insertAdjacentHTML('beforeend','<div class="field"><label>Fotos para los cumpleaños</label><p class="hint">Las suben las delegadas, con el permiso de cada jugadora: desde la LBF de su equipo o desde el saludo del día. Si una jugadora no tiene foto, sale el dibujo de una torta.</p><div id="mhFotosAdm"></div></div>');
 $('mhTabToday').onclick = () => mhOpen();
 $('mhTabExamples').onclick = () => mhOpen(true);
 $('mhEvents').addEventListener('click',ev=>{
@@ -8329,7 +8379,40 @@ $('mhEvents').addEventListener('click',ev=>{
   $('mhVolverEjemplos').onclick=()=>mhOpen(true);
   $('mhVolverEjemplos').focus({preventScroll:true});
   $('mhOverlay').querySelector('.mh-panel').scrollTop=0;
-  if(evento.type==='birthday')mhPlayBirthday();else mhCelebrate(gavTheme(evento));
+  mhCelebrate(gavTheme(evento));
+});
+// ---------- Fotos para el saludo de cumpleaños: las suben las delegadas, con el permiso de la jugadora ----------
+function mhFotosLbf(eq, act){
+  const con=act.filter(j=>mhFotoDe({team:eq,num:j.camiseta,nombre:j.nombre})).length;
+  return '<details class="mas" id="mhFotosLbf"'+(st.mhFotosAbierto?' open':'')+'><summary>📷 Fotos para los cumpleaños ('+con+' de '+act.length+')</summary><p class="hint">El día de su cumpleaños, la foto sale en el saludo de la Comisión de Mamis, en el Mamis Hub. Se carga una sola vez y queda para los próximos años. Solo con el permiso de la jugadora. Si no tiene foto, sale el dibujo de una torta.</p>'+
+    act.map(j=>{const f=mhFotoDe({team:eq,num:j.camiseta,nombre:j.nombre}),k=eq+'|'+j.camiseta;return '<div class="mh-lbf">'+(f?'<img src="'+esc(f)+'" alt="">':'<span class="mh-foto-sin" aria-hidden="true">'+mhIconoSvg('cumple')+'</span>')+'<span class="mh-lbf-n"><b>'+esc(j.nombre)+'</b><small>#'+esc(j.camiseta)+'</small></span><span class="mh-lbf-b"><button type="button" class="ghost sm" data-mh-foto="'+esc(k)+'">'+(f?'Cambiar':'📷 Subir')+'</button>'+(f?'<button type="button" class="linkc" data-mh-quitar-foto="'+esc(k)+'">Quitar</button>':'')+'</span></div>';}).join('')+'</details>';
+}
+function mhFotoModal(key, desdeHub){
+  if(st.rol!=='delegada'&&st.rol!=='comision')return pedirClave();
+  const j=LISTAS_DEMO.find(x=>!x.baja&&x.equipo+'|'+x.camiseta===key)||(mhEvents().find(e=>e.type==='birthday')?.personas||[]).map(x=>({equipo:x.team,camiseta:x.num,nombre:x.nombre})).find(x=>x.equipo+'|'+x.camiseta===key);
+  if(!j)return aviso('No encontré a esa jugadora en la lista de buena fe.');
+  st.mhFotoP={key:key,nombre:j.nombre,desdeHub:!!desdeHub};
+  if(desdeHub)$('mhOverlay').hidden=true;
+  modal('<h3>Foto de '+esc(j.nombre)+'</h3><p class="hint">'+esc(j.equipo)+' · #'+esc(j.camiseta)+'. Sale en el saludo de cumpleaños de la Comisión de Mamis, todos los años.</p><label class="mh-perm"><input type="checkbox" id="mhfPerm"> '+esc(String(j.nombre).split(/\s+/)[0]||j.nombre)+' me dio permiso para mostrar su foto.</label><label class="primary filebtn wide mh-off" id="mhfBtn">📷 Elegir la foto<input type="file" id="mhfArch" accept="image/'+'*" disabled></label><p class="hint" id="mhfMsg" hidden></p><div class="btns"><button type="button" class="ghost" data-act="close">Cancelar</button></div>');
+}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-mh-foto]');
+  if(b){ev.preventDefault();return mhFotoModal(b.dataset.mhFoto,!!b.closest('#mhOverlay'));}
+  const q=ev.target.closest('[data-mh-quitar-foto]');
+  if(q){const k=q.dataset.mhQuitarFoto;if(mhState.retratos)delete mhState.retratos[k];if(mhState.retratosAutorizados)delete mhState.retratosAutorizados[k];mhSave();aviso('Listo: se quitó la foto.');st.mhFotosAbierto=true;if(st.tab==='listas')renderEquipos();mhAdmin();}
+});
+document.addEventListener('change',ev=>{
+  const t=ev.target;
+  if(t.id==='mhfPerm'){$('mhfArch').disabled=!t.checked;$('mhfBtn').classList.toggle('mh-off',!t.checked);return;}
+  if(t.id!=='mhfArch'||!t.files||!t.files[0])return;
+  const p=st.mhFotoP;if(!p)return;
+  if(!$('mhfPerm').checked){t.value='';return;}
+  const msg=$('mhfMsg');msg.hidden=false;msg.textContent='Guardando la foto…';t.disabled=true;$('mhfPerm').disabled=true;
+  achicarLogo(t.files[0],220).then(src=>{
+    mhState.retratos=mhState.retratos||{};mhState.retratos[p.key]=src;mhState.retratosAutorizados=mhState.retratosAutorizados||{};mhState.retratosAutorizados[p.key]=p.nombre;mhSave();
+    closeModal();aviso('Listo: foto guardada.');st.mhFotosAbierto=true;if(st.tab==='listas')renderEquipos();mhAdmin();
+    if(p.desdeHub)mhOpen();
+  }).catch(e=>{msg.textContent=msgError(e);t.disabled=false;t.value='';$('mhfPerm').disabled=false;});
 });
 function openAnnouncementExamplesFromLink() {
   if (location.hash === '#anuncios') mhOpen(true);
