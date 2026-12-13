@@ -605,6 +605,16 @@ body.con-hub .pt-in,body.con-hub main .wrap{padding-bottom:96px}
 .hub-pers b{display:block;font-size:18px}
 .hub-pers small{display:flex;align-items:center;gap:5px;font-size:14px;color:var(--muted)}
 .hub-pers .esc{width:18px;height:18px}
+.hub-foto.sin{background:#fde3ee;padding:8px}
+.hub-foto.sin .hub-svg{width:100%;height:100%;display:block}
+.hub-cumples li{flex-wrap:wrap}
+.hub-pers{flex:1;min-width:0}
+.hub-subir{flex-basis:100%;margin-top:2px}
+.hub-deseo{margin:12px 2px 0;font-size:16px;line-height:1.45;font-weight:600;color:var(--ink)}
+.hub-lbf{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.hub-lbf .hub-foto{width:48px;height:48px}
+.hub-lbfb{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.filebtn.off{opacity:.45}
 .hub-vacio{padding:18px;border-radius:18px;background:var(--soft);text-align:center}
 .hub-vacio p{margin:0 0 4px}
 .hub-sw{display:flex;align-items:flex-start;gap:12px;margin:6px 0 14px;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:var(--soft)}
@@ -4319,6 +4329,7 @@ function listaDelegadaHtml(eq, d, act, bajas, fila, movs) {
     <h3 class="h3">Lista de buena fe <small>(${act.length} ${act.length === 1 ? 'jugadora' : 'jugadoras'})</small></h3>
     ${act.map(j => fila(j, true)).join('') || '<p class="empty">Todavía no tiene lista. Subí el Excel arriba o dalas de alta una por una acá abajo.</p>'}
     ${movs || ''}
+    ${act.length ? lbfFotosHtml(eq, act) : ''}
     <h3 class="h3">Dar de alta una jugadora</h3>
     <div class="manual">
       <div class="dos">${campo('jApe', 'Apellidos', '', { max: 30 })}${campo('jNoms', 'Nombres', '', { max: 30 })}</div>
@@ -7510,7 +7521,8 @@ document.addEventListener('click', e => {
     case 'hubCerrar': return cerrarHub();
     case 'hubProx': return setTab('proxima');
     case 'hubAnuncio': return hubProgramar();
-    case 'hubRetrato': return hubGuardarRetrato();
+    case 'hubFotoJug': return hubFotoJug(b.dataset.v, !!b.closest('#hub'));
+    case 'hubFotoQuitar': return hubFotoQuitar(b.dataset.v, b.dataset.eq);
     case 'hubQuitarAnuncio': return hubQuitar('quitarAnuncio', b.dataset.v);
     case 'hubQuitarRetrato': return hubQuitar('quitarRetrato', b.dataset.v);
     case 'otrasFoto': return verFotoOtras(i);
@@ -7647,7 +7659,8 @@ document.addEventListener('change', e => {
     case 'iSimDia': renderSimDias(); break;
     case 'otCat': st.otrasNac = t.value; renderOtras(); return;
     case 'selectorCorto': st.torneoCorto = t.value; verCortos(true); return;
-    case 'hubEq': st.adm.hubEq = t.value; verHubAdmin(); return;
+    case 'hfPerm': { const a = $('hfArch'); if (a) { a.disabled = !t.checked; $('hfBtn').classList.toggle('off', !t.checked); } return; }
+    case 'hfArch': hubFotoSubir(t.files && t.files[0]); return;
     case 'hubActivo': t.disabled = true; enviarHub({ accion: 'activo', valor: t.checked }).then(() => { verHubAdmin(); aviso(t.checked ? 'Listo: el Mamis Hub se ve en la app.' : 'Listo: el Mamis Hub quedó oculto.'); }).catch(err => { t.checked = !t.checked; t.disabled = false; aviso(msgError(err)); }); return;
     case 'otMiaArch': { const fl = t.files && t.files[0]; elegirMiCancion(fl); t.value = ''; return; }
     case 'otMusArch': { const fl = t.files && t.files[0]; formSubirMusica(fl); t.value = ''; return; }
@@ -7812,6 +7825,7 @@ function hubEspecial_(dia) {
 const HUB_DEMO = { activo: true, anuncios: [], retratos: [] };
 function hubDemoInit_() {
   if (HUB_DEMO.listo) return; HUB_DEMO.listo = true;
+  const guardadas = store.get('cp-hub-retratos'); if (Array.isArray(guardadas)) HUB_DEMO.retratos = guardadas;   // en la demo las fotos quedan en este celular
   const d = hoyDemo(), dm = d.slice(8, 10) + '/' + d.slice(5, 7);
   const a = LISTAS_DEMO.find(j => j.equipo === EQ_CASI && !j.baja), b = LISTAS_DEMO.find(j => j.equipo !== EQ_CASI && !j.baja);
   if (a) a.nac = dm + '/1984'; if (b) b.nac = dm + '/1979';
@@ -7858,10 +7872,14 @@ function hubTarjetas(evs, ejemplo) {
     const marca = ejemplo ? '<small class="hub-ej">Ejemplo</small>' : '';
     if (e.tema === 'cumple') {
       const pers = e.personas.map(x => {
-        const ini = String(x.nombre).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-        return `<li><span class="hub-foto">${x.foto ? `<img src="${esc(x.foto)}" alt="" loading="lazy">` : esc(ini)}</span><span class="hub-pers"><b>${esc(x.nombre)}</b><small>${escudo(x.equipo)}${esc(x.equipo)}${x.num ? ' · N.º ' + esc(x.num) : ''}</small></span></li>`;
+        // sin foto: el dibujo de la torta (nada de iniciales); las delegadas pueden subirla desde acá
+        const foto = x.foto ? `<span class="hub-foto"><img src="${esc(x.foto)}" alt="" loading="lazy"></span>` : `<span class="hub-foto sin">${hubIcono('cumple')}</span>`;
+        const subir = !ejemplo && !x.foto && (st.rol === 'delegada' || st.rol === 'comision')
+          ? `<button type="button" class="ghost sm hub-subir" data-act="hubFotoJug" data-v="${esc(x.equipo + '|' + x.num + '|' + x.nombre)}">📷 Subir su foto</button>` : '';
+        return `<li>${foto}<span class="hub-pers"><b>${esc(x.nombre)}</b><small>${escudo(x.equipo)}${esc(x.equipo)}${x.num ? ' · N.º ' + esc(x.num) : ''}</small></span>${subir}</li>`;
       }).join('');
-      return `<article class="hub-card hub-t-cumple"><div class="hub-cab"><span class="hub-ic">${hubIcono('cumple')}</span><div class="hub-tx">${marca}<h3>${esc(e.titulo)}</h3><p>${e.personas.length === 1 ? 'Hoy cumple años:' : 'Hoy cumplen años:'}</p></div></div><ul class="hub-cumples">${pers}</ul></article>`;
+      const deseo = 'Desde la Comisión de Mamis Neuquén ' + (e.personas.length > 1 ? 'les deseamos' : 'te deseamos') + ' un hermoso día, dentro y fuera de la cancha.';
+      return `<article class="hub-card hub-t-cumple"><div class="hub-cab"><span class="hub-ic">${hubIcono('cumple')}</span><div class="hub-tx">${marca}<h3>${esc(e.titulo)}</h3><p>${e.personas.length === 1 ? 'Hoy cumple años:' : 'Hoy cumplen años:'}</p></div></div><ul class="hub-cumples">${pers}</ul><p class="hub-deseo">${esc(deseo)}</p></article>`;
     }
     return `<article class="hub-card hub-t-${esc(e.tema)}"><div class="hub-cab"><span class="hub-ic">${hubIcono(e.tema)}</span><div class="hub-tx">${marca}<h3>${esc(e.titulo)}</h3><p>${esc(e.texto || '').replace(/\n/g, '<br>')}</p></div></div></article>`;
   }).join('');
@@ -7947,27 +7965,16 @@ function enviarHub(op) {
       HUB_DEMO.anuncios.push({ id: 'd' + Date.now(), fecha: op.fecha, titulo: op.titulo.slice(0, 80), texto: op.texto.slice(0, 1000) });
       HUB_DEMO.anuncios.sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0));
     } else if (op.accion === 'quitarAnuncio') HUB_DEMO.anuncios = HUB_DEMO.anuncios.filter(a => a.id !== op.id);
-    else if (op.accion === 'retrato') {
-      if (op.permiso !== true) throw new Error('Falta marcar que la jugadora dio permiso para mostrar su foto.');
-      HUB_DEMO.retratos = HUB_DEMO.retratos.filter(x => !(x.equipo === op.equipo && x.num === op.num));
-      HUB_DEMO.retratos.push({ id: 'd' + Date.now(), equipo: op.equipo, num: op.num, nombre: op.nombre, foto: 'data:image/jpeg;base64,' + op.data });
-    } else if (op.accion === 'quitarRetrato') HUB_DEMO.retratos = HUB_DEMO.retratos.filter(x => x.id !== op.id);
+    else if (op.accion === 'quitarRetrato') { HUB_DEMO.retratos = HUB_DEMO.retratos.filter(x => x.id !== op.id); store.set('cp-hub-retratos', HUB_DEMO.retratos); }
     st.adm.hub = { activo: HUB_DEMO.activo, anuncios: HUB_DEMO.anuncios.filter(a => a.fecha >= hoyDemo()), retratos: HUB_DEMO.retratos.slice() };
     hubRefrescar();
     return st.adm.hub;
   });
 }
-function hubJugadoras() {
-  const l = (st.adm.datos && st.adm.datos.listas) || (IS_GAS ? [] : LISTAS_DEMO);
-  return l.filter(j => !j.baja && j.equipo && j.nombre);
-}
 function verHubAdmin(cargando) {
   const el = $('hubAdm'); if (!el) return;
   const h = st.adm.hub;
   if (!h) { el.innerHTML = '<p class="hint">Cargando…</p>'; return; }
-  const js = hubJugadoras(), eqs = [...new Set(js.map(j => j.equipo))].sort((a, b) => a.localeCompare(b, 'es'));
-  const eqSel = st.adm.hubEq && eqs.includes(st.adm.hubEq) ? st.adm.hubEq : '';
-  const deEq = js.filter(j => j.equipo === eqSel).sort((a, b) => a.camiseta - b.camiseta);
   const hoyAdm = IS_GAS ? hoy() : hoyDemo();
   el.innerHTML = `<label class="hub-sw"><input type="checkbox" id="hubActivo"${h.activo ? ' checked' : ''}> <span><b>Mostrar el Mamis Hub en la app</b><small>Cumpleaños, fechas especiales, anuncios y la cuenta regresiva a la próxima fecha.</small></span></label>
     <button type="button" class="ghost wide" data-act="hubAbrir" data-v="ej">Ver cómo se ven los anuncios</button>
@@ -7979,14 +7986,8 @@ function verHubAdmin(cargando) {
       <button type="button" class="primary wide" data-act="hubAnuncio">Programar anuncio</button>
       ${h.anuncios.length ? `<p class="hub-sub">Anuncios programados</p><ul class="hub-alist">${h.anuncios.map(a => `<li><span><b>${esc(fmtCorto_(a.fecha))}</b> · ${esc(a.titulo)}</span><button type="button" class="linkc" data-act="hubQuitarAnuncio" data-v="${esc(a.id)}">Quitar</button></li>`).join('')}</ul>` : ''}
     </section>
-    <section class="sec"><h2>Fotos para los cumpleaños</h2><p class="hint">El día del cumpleaños sale la foto de la jugadora. Si no tiene foto, salen sus iniciales.</p>
-      <div class="field"><label for="hubEq">Equipo</label><select class="in" id="hubEq"><option value="">Elegí el equipo</option>${eqs.map(e => `<option${e === eqSel ? ' selected' : ''}>${esc(e)}</option>`).join('')}</select></div>
-      ${eqSel ? `<div class="field"><label for="hubJug">Jugadora</label><select class="in" id="hubJug"><option value="">Elegí la jugadora</option>${deEq.map(j => `<option value="${esc(j.camiseta + '|' + j.nombre)}">${esc('N.º ' + j.camiseta + ' · ' + j.nombre)}</option>`).join('')}</select></div>
-      <div class="field"><label for="hubFoto">Foto</label><input class="in" type="file" id="hubFoto" accept="image/${'*'}"></div>
-      <label class="hub-perm"><input type="checkbox" id="hubPermiso"> La jugadora me dio permiso para mostrar su foto.</label>
-      <ul class="errs" id="hubErrF" hidden></ul>
-      <button type="button" class="primary wide" data-act="hubRetrato">Guardar foto</button>` : ''}
-      ${h.retratos.length ? `<p class="hub-sub">Fotos cargadas</p><ul class="hub-alist hub-rlist">${h.retratos.map(r => `<li><span class="hub-foto"><img src="${esc(r.foto)}" alt="" loading="lazy"></span><span>${esc(r.nombre)}<small>${esc(r.equipo)} · N.º ${esc(r.num)}</small></span><button type="button" class="linkc" data-act="hubQuitarRetrato" data-v="${esc(r.id)}">Quitar</button></li>`).join('')}</ul>` : ''}
+    <section class="sec"><h2>Fotos para los cumpleaños</h2><p class="hint">Las suben las delegadas, con el permiso de cada jugadora: desde la <b>LBF</b> de su equipo o desde el saludo del día. Se cargan una sola vez y quedan para los próximos años. Si una jugadora no tiene foto, sale el dibujo de una torta.</p>
+      ${h.retratos.length ? `<p class="hub-sub">Fotos cargadas (${h.retratos.length})</p><ul class="hub-alist hub-rlist">${h.retratos.map(r => `<li><span class="hub-foto"><img src="${esc(r.foto)}" alt="" loading="lazy"></span><span>${esc(r.nombre)}<small>${esc(r.equipo)} · N.º ${esc(r.num)}</small></span><button type="button" class="linkc" data-act="hubQuitarRetrato" data-v="${esc(r.id)}">Quitar</button></li>`).join('')}</ul>` : '<p class="hint">Todavía no hay fotos cargadas.</p>'}
     </section>`;
   if (cargando) el.insertAdjacentHTML('afterbegin', '<p class="hint">Actualizando…</p>');
 }
@@ -8016,16 +8017,64 @@ function hubRecorte(file) {
     img.src = url;
   });
 }
-function hubGuardarRetrato() {
-  const jug = $('hubJug') && $('hubJug').value, file = $('hubFoto') && $('hubFoto').files[0];
-  if (!jug) return hubErr('hubErrF', 'Elegí la jugadora.');
-  if (!file) return hubErr('hubErrF', 'Elegí la foto.');
-  if (!$('hubPermiso').checked) return hubErr('hubErrF', 'Marcá que la jugadora dio permiso para mostrar su foto.');
-  const i = jug.indexOf('|'), num = Number(jug.slice(0, i)), nombre = jug.slice(i + 1);
-  hubErr('hubErrF', ''); hubBoton('hubRetrato', 'Subiendo…');
-  hubRecorte(file).then(data => enviarHub({ accion: 'retrato', equipo: st.adm.hubEq, num: num, nombre: nombre, data: data, permiso: true }))
-    .then(() => { verHubAdmin(); aviso('Listo: foto guardada.'); })
-    .catch(err => { hubBoton('hubRetrato', ''); hubErr('hubErrF', msgError(err)); });
+// ---------- Fotos para el saludo de cumpleaños (las suben las delegadas, con el permiso de la jugadora) ----------
+function enviarRetrato(op) {
+  if (IS_GAS) return llamar('delegadaRetrato', st.clave, op).then(l => { st.hubRet = st.hubRet || {}; st.hubRet[op.equipo] = l; return l; });
+  return intentar(() => {
+    hubDemoInit_();
+    if (op.accion === 'subir') {
+      if (op.permiso !== true) throw new Error('Falta marcar que la jugadora dio permiso para mostrar su foto.');
+      HUB_DEMO.retratos = HUB_DEMO.retratos.filter(x => !(x.equipo === op.equipo && x.num === op.num));
+      HUB_DEMO.retratos.push({ id: 'd' + Date.now(), equipo: op.equipo, num: op.num, nombre: op.nombre, foto: 'data:image/jpeg;base64,' + op.data });
+    } else if (op.accion === 'quitar') HUB_DEMO.retratos = HUB_DEMO.retratos.filter(x => x.id !== op.id);
+    try { store.set('cp-hub-retratos', HUB_DEMO.retratos); } catch (e) { /* sin lugar en el celular: queda en esta pantalla */ }
+    st.hubRet = st.hubRet || {}; st.hubRet[op.equipo] = HUB_DEMO.retratos.filter(x => x.equipo === op.equipo);
+    return st.hubRet[op.equipo];
+  });
+}
+// en la LBF de la delegada: cada jugadora con su foto (o la torta) y el botón para subirla
+function lbfFotosHtml(eq, act) {
+  const ret = (st.hubRet || {})[eq];
+  if (!ret) { enviarRetrato({ accion: 'leer', equipo: eq }).then(() => { const el = $('lbfFotos'); if (el && st.lst && st.lst.eq === eq) el.outerHTML = lbfFotosHtml(eq, act); }).catch(() => {}); }
+  const de = j => (ret || []).find(r => r.num === j.camiseta && r.nombre === j.nombre);
+  const con = act.filter(de).length;
+  return `<details class="mas" id="lbfFotos"${st.lbfFotosAbierto ? ' open' : ''}><summary>📷 Fotos para los cumpleaños${ret ? ` (${con} de ${act.length})` : ''}</summary>
+    <p class="hint">El día de su cumpleaños, la foto sale en el saludo de la Comisión de Mamis, en el Mamis Hub. Se carga una sola vez y queda para los próximos años. Solo con el permiso de la jugadora. Si no tiene foto, sale el dibujo de una torta.</p>
+    ${!ret ? '<p class="hint">Cargando…</p>' : act.map(j => { const r = de(j);
+      return `<div class="hub-lbf"><span class="hub-foto${r ? '' : ' sin'}">${r ? `<img src="${esc(r.foto)}" alt="" loading="lazy">` : hubIcono('cumple')}</span><span class="hub-pers"><b>${esc(j.nombre)}</b><small>N.º ${esc(j.camiseta)}</small></span>
+        <span class="hub-lbfb"><button type="button" class="ghost sm" data-act="hubFotoJug" data-v="${esc(eq + '|' + j.camiseta + '|' + j.nombre)}">${r ? 'Cambiar' : '📷 Subir'}</button>${r ? `<button type="button" class="linkc" data-act="hubFotoQuitar" data-v="${esc(r.id)}" data-eq="${esc(eq)}">Quitar</button>` : ''}</span></div>`; }).join('') || '<p class="empty">Todavía no tiene lista.</p>'}
+  </details>`;
+}
+// ventanita para subir la foto de una jugadora (desde la LBF o desde el saludo del día)
+function hubFotoJug(v, desdeHub) {
+  if (st.rol !== 'delegada' && st.rol !== 'comision') return pedirClave();
+  const p = String(v).split('|'), eq = p[0], num = Number(p[1]) || 0, nombre = p.slice(2).join('|');
+  st.hubFotoP = { equipo: eq, num: num, nombre: nombre, desdeHub: !!desdeHub };
+  if (desdeHub) cerrarHub();
+  modal(`<h3>Foto de ${esc(nombre)}</h3><p class="hint">${esc(eq)} · N.º ${esc(num)}. Sale en el saludo de cumpleaños de la Comisión de Mamis, todos los años.</p>
+    <label class="hub-perm"><input type="checkbox" id="hfPerm"> ${esc(nombre.split(/\s+/)[0] || nombre)} me dio permiso para mostrar su foto.</label>
+    <label class="primary filebtn wide off" id="hfBtn">📷 Elegir la foto<input type="file" id="hfArch" accept="image/${'*'}" disabled></label>
+    <ul class="errs" id="hfErr" hidden></ul>
+    <div class="btns"><button type="button" class="ghost" data-act="close">Cancelar</button></div>`);
+}
+function hubFotoSubir(file) {
+  const p = st.hubFotoP; if (!p || !file) return;
+  const err = txt => { const e = $('hfErr'); if (e) { e.innerHTML = txt ? `<li>${esc(txt)}</li>` : ''; e.hidden = !txt; } };
+  if (!$('hfPerm') || !$('hfPerm').checked) return err('Marcá que la jugadora dio permiso para mostrar su foto.');
+  const b = $('hfBtn'); if (b) { b.classList.add('off'); b.firstChild.textContent = 'Subiendo la foto…'; }
+  $('hfArch').disabled = true; $('hfPerm').disabled = true; err('');
+  hubRecorte(file).then(data => enviarRetrato({ accion: 'subir', equipo: p.equipo, num: p.num, nombre: p.nombre, data: data, permiso: true }))
+    .then(() => {
+      closeModal(); aviso('Listo: foto guardada.');
+      const el = $('lbfFotos'); if (el && st.tab === 'listas') { st.lbfFotosAbierto = true; renderEquipos(); }
+      return IS_GAS ? cargarHub() : hubRefrescar();
+    })
+    .then(() => { if (p.desdeHub) abrirHub(); })
+    .catch(e => { if (b) { b.classList.remove('off'); b.firstChild.textContent = '📷 Elegir la foto'; } if ($('hfArch')) { $('hfArch').disabled = false; $('hfArch').value = ''; } if ($('hfPerm')) $('hfPerm').disabled = false; err(msgError(e)); });
+}
+function hubFotoQuitar(id, eq) {
+  enviarRetrato({ accion: 'quitar', id: id, equipo: eq }).then(() => { aviso('Listo: se quitó la foto.'); st.lbfFotosAbierto = true; if (st.tab === 'listas') renderEquipos(); return IS_GAS ? cargarHub() : hubRefrescar(); })
+    .catch(e => aviso(msgError(e)));
 }
 function hubQuitar(accion, id) {
   enviarHub({ accion: accion, id: id }).then(() => { verHubAdmin(); aviso(accion === 'quitarAnuncio' ? 'Listo: se quitó el anuncio.' : 'Listo: se quitó la foto.'); })
