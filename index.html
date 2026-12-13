@@ -4728,22 +4728,16 @@ function listaDelegadaHtml(eq, d, act, bajas, fila, movs) {
 function coloresEquipoHtml(eq, inf) {
   inf = inf || {};
   const cs = inf.colores || {}, of = inf.oficial || {}, al = inf.alternativa || {};
-  const ofi = (st.colores || {})[eq] || [];
+  const camiseta = (cs.oficial || [])[0] || colorRopa_(of.remera) || ((st.colores || {})[eq] || [])[0];
   const sq = (id, guardado, texto, etiqueta) => { const v = guardado || colorRopa_(texto) || '';
     return `<label class="colin"><input type="color" id="${id}" value="${esc(v || '#ffffff')}" data-ok="${v ? 1 : ''}" aria-label="${esc(etiqueta)}"><small>${etiqueta}</small></label>`; };
-  // segundo color de la camiseta: a mano, solo si la camiseta tiene dos colores
-  const segundo = (id, guardado) => { const ya = guardado && !/^#?f{6}$/i.test(guardado);
-    return (ya ? '' : `<button type="button" class="linkc ind2b" data-act="aEqCol2">＋ La camiseta tiene un segundo color</button>`) +
-      `<div class="indrow ind2"${ya ? '' : ' hidden'}>${sq(id, ya ? guardado : '', '', '2° color de la camiseta')}</div>`; };
   return `<div class="indum">
       <h3 class="h3">Indumentaria oficial</h3>
-      <div class="indrow">${sq('col1', ofi[0], of.remera, 'Camiseta')}${sq('colM1', (cs.medias || [])[0], of.medias, 'Medias')}</div>
-      ${segundo('col2', ofi[1])}
+      <div class="indrow">${sq('col1', camiseta, of.remera, 'Camiseta')}${sq('colM1', (cs.medias || [])[0], of.medias, 'Medias')}</div>
       <h3 class="h3">Indumentaria alternativa</h3>
       <div class="indrow">${sq('colA1', (cs.alternativa || [])[0], al.remera, 'Camiseta')}${sq('colM2', (cs.medias || [])[1], al.medias, 'Medias')}</div>
-      ${segundo('colA2', (cs.alternativa || [])[1])}
       <button type="button" class="ghost wide" data-act="aEqColores">Guardar colores</button>
-      <p class="hint" id="colMsg">Tocá cada cuadrado para elegir el color. El de la camiseta oficial se ve al lado del nombre del equipo y en los flyers.</p>
+      <p class="hint" id="colMsg">Tocá cada cuadrado para elegir el color. En la ficha del equipo, el primer punto muestra la camiseta oficial y el segundo, las medias oficiales.</p>
     </div>`;
 }
 const nacParaFecha = t => { const m = String(t || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : ''; };
@@ -5054,14 +5048,14 @@ function accionEquipos(a, b) {
     modal('<h3>Falta tu nombre</h3><p>Escribilo arriba, en <b>Tu nombre</b>. Queda anotado quién hizo cada cambio en la lista.</p><div class="btns"><button type="button" class="primary" data-act="close">Entendido</button></div>');
     return;
   }
-  if (a === 'aEqCol2') { const box = b.nextElementSibling; b.hidden = true; if (box) { box.hidden = false; const i = box.querySelector('input'); if (i) i.dataset.tocado = '1'; } return; }
   if (a === 'aEqColores') {
-    const c2 = $('col2').value.toLowerCase();
+    const prev = ((d.equiposInfo || {})[eq] || {}).colores || {};
+    const c2 = (prev.oficial || (st.colores || {})[eq] || [])[1] || '';
     // los que no se tocaron y no tenían color quedan vacíos; el blanco de las medias sí se guarda
     const val = id => { const el = $(id); return el && (el.dataset.ok || el.dataset.tocado) ? el.value.toLowerCase() : ''; };
-    const extra = $('colA1') ? { alt1: val('colA1'), alt2: val('colA2') === '#ffffff' ? '' : val('colA2'), med1: val('colM1'), med2: val('colM2') } : null;
+    const extra = $('colA1') ? { alt1: val('colA1'), alt2: (prev.alternativa || [])[1] || '', med1: val('colM1'), med2: val('colM2') } : null;
     $('colMsg').textContent = 'Guardando…';
-    api.colores(eq, $('col1').value.toLowerCase(), c2 === '#ffffff' ? '' : c2, extra).then(r => {
+    api.colores(eq, val('col1'), c2, extra).then(r => {
       aplicarLogos(Object.assign({ ver: r.ver }, r));
       if (r.equiposInfo) { d.equiposInfo = r.equiposInfo; st.pub = null; renderEquipos(); }
       $('colMsg').textContent = 'Listo, colores guardados.'; })
@@ -6347,9 +6341,20 @@ function renderEquiposPublico() {
 }
 // Jugadoras de alta en la lista de buena fe de un equipo (la parte pública recibe las listas por equipo)
 const jugadorasDe = eq => (((st.pub && st.pub.listas) || {})[eq] || []).length;
+function puntosUniformeOficial(eq, inf) {
+  const cs = (inf && inf.colores) || {}, uniforme = (inf && inf.oficial) || {};
+  const camiseta = (cs.oficial || [])[0] || colorRopa_(uniforme.remera) || ((st.colores || {})[eq] || [])[0];
+  const medias = (cs.medias || [])[0] || colorRopa_(uniforme.medias);
+  return [['Camiseta oficial', camiseta], ['Medias oficiales', medias]].map(([etiqueta, color]) => {
+    const conocido = /^#[a-f0-9]{6}$/i.test(color || '');
+    const nombre = conocido ? etiqueta + ': ' + color : etiqueta + ' sin color cargado';
+    const estilo = conocido ? 'background:' + color : 'background:transparent;border-style:dashed';
+    return `<span class="ccol" style="${estilo}" role="img" title="${esc(nombre)}" aria-label="${esc(nombre)}"></span>`;
+  }).join('');
+}
 function verInfoEquipo(eq) {
   const inf = ((st.pub && st.pub.equiposInfo) || {})[eq], hay = inf && (inf.club || inf.dt || inf.capitana || inf.delegada || (inf.oficial && inf.oficial.remera));
-  modal(`<div class="eqhead eqmod">${escudo(eq, 'eg') || `<span class="ini big">${esc(iniciales(eq))}</span>`}<div class="eqhb"><h3>${esc(eq)}${colorDots(eq)}</h3>${inf && inf.copa ? `<small class="muted">${esc(inf.copa)}</small>` : ''}</div></div>
+  modal(`<div class="eqhead eqmod">${escudo(eq, 'eg') || `<span class="ini big">${esc(iniciales(eq))}</span>`}<div class="eqhb"><h3>${esc(eq)}${puntosUniformeOficial(eq, inf)}</h3>${inf && inf.copa ? `<small class="muted">${esc(inf.copa)}</small>` : ''}</div></div>
     ${(() => { const n = jugadorasDe(eq); return n ? `<p class="hint"><b>${n} ${n === 1 ? 'jugadora' : 'jugadoras'}</b> en la lista de buena fe.</p>` : ''; })()}
     ${hay ? `<div class="eqinfo eqdatos">${infoEquipoHtml(inf)}</div>` : '<p class="hint">Todavía no cargó los datos de la lista de buena fe: ahí vienen el cuerpo técnico, las capitanas, las delegadas y las camisetas.</p>'}
     <div class="btns"><button type="button" class="ghost" data-act="close">Cerrar</button><button type="button" class="primary" data-act="verEquipo" data-v="${esc(eq)}">Ver sus partidos</button></div>`);
