@@ -1024,7 +1024,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 #mhDock .mh-digits,#mhCountDetail .mh-digits{display:grid;justify-items:center;gap:5px}
 .mh-dia-grande{font:700 30px/1 "Barlow Condensed",sans-serif;color:#eff887}.mh-hora{display:flex;gap:5px}
 .mh-cumples{list-style:none;padding:0;margin:12px 0}.mh-cumples li{padding:5px}.mh-cumples img,.arb-foto{width:38px;height:38px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:7px}
-</style><style>.acceso-arbitral{width:100%;margin-top:18px;border-top:1px solid #ffffff36;padding-top:10px}.acceso-arbitral .pt-ant{margin:0}#vArbitros .volver{margin-top:16px}</style><style>.uso-fila{margin:.65rem 0}.uso-fila>div{display:flex;justify-content:space-between;gap:12px}.uso-fila progress{width:100%;height:9px;accent-color:var(--accent)}</style><style>
+</style><style>.tabmenu{position:relative;display:flex;min-width:0}.tabmenu>button{flex:1;min-width:0}#tabs .tabmenu .flecha{display:inline;font-size:.75em;margin-left:4px;opacity:.85}.tabpop{position:absolute;top:calc(100% + 6px);left:0;z-index:45;min-width:200px;display:grid;gap:5px;padding:7px;background:#fff;border-radius:18px;box-shadow:0 14px 34px rgba(20,18,70,.3)}.tabpop[hidden]{display:none}#tabs .tabpop button{height:48px;border-radius:13px;background:#f1f0fb;color:#1e1d4a;font-size:17px;padding:0 16px;text-align:left;white-space:nowrap}#tabs .tabpop button[aria-pressed=true]{background:var(--lima);color:#1e1d4a}.arbav{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--line);color:var(--muted);font:700 15px/1 "Barlow",sans-serif;overflow:hidden}.arbav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.arbav.grande{width:128px;height:128px;font-size:40px;margin:4px auto 12px;box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--lima)}.arbav.chica{width:34px;height:34px;font-size:12px}.arbficha{text-align:center}.arbficha h3{margin:4px 0 2px}.arbedad{font-size:18px;font-weight:600;color:var(--muted);margin:0 0 8px}.arbchip{min-height:64px}.arblista{display:grid;gap:8px;margin-top:12px}.arbfila{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft)}.arbfila .eqt{display:flex;flex-direction:column;flex:1;min-width:0}.arbpart{padding:10px 0;border-top:1px solid var(--line)}.arbpart p{margin:0 0 4px}.arbpart small{display:block;color:var(--muted)}.arbchecks{display:grid;gap:6px;margin:8px 0}.arbcheck{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;font-weight:600}.arbcheck input,.pdfop input{width:24px;height:24px;flex:none;accent-color:var(--pitch)}.arbcheck:has(input:checked),.pdfop:has(input:checked){border-color:var(--pitch);background:var(--soft)}.arbnom{font-weight:700}.arbpor{color:var(--muted)}.pdfgrupo{border:0;padding:0;margin:0 0 14px;min-width:0}.pdfgrupo legend{font-weight:700;margin-bottom:6px;padding:0}#pdfFechas{display:grid;gap:6px;max-height:44vh;overflow:auto;padding:2px}.pdfop{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1.5px solid var(--line);border-radius:12px;margin:0 0 6px}#pdfFechas .pdfop{margin:0}.pdfop span{display:flex;flex-direction:column}.pdfop small{color:var(--muted);font-weight:500}.pdfbtn{margin:4px 0 12px}body:has(#modal:not([hidden])) #mhFloat{visibility:hidden}</style><style>.uso-fila{margin:.65rem 0}.uso-fila>div{display:flex;justify-content:space-between;gap:12px}.uso-fila progress{width:100%;height:9px;accent-color:var(--accent)}</style><style>
 .pt-ic .gav-art{width:83%;height:83%;object-fit:contain}.mh-emblema .gav-art{width:90%;height:90%;object-fit:contain}.mh-ejemplo .gav-art{width:32px;height:32px;object-fit:contain}
 #mhDock .mh-date small{font-size:14.5px;font-weight:600;color:#f6f4fc;line-height:14.4px}
 #gavClock{position:sticky;top:0;z-index:8;display:flex;justify-content:center;background:var(--bg);padding:3px 0;border-bottom:1px solid var(--line)}body.con-portada #gavClock,#gavClock:has(button[hidden]){display:none}
@@ -1154,7 +1154,6 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
     <div class="bandas pt-banda" id="ptBanda" hidden></div>
     <p class="pt-preg">¿Cómo querés entrar?</p>
     <div class="pt-ops" id="ptOps"></div>
-    <aside class="acceso-arbitral"><button type="button" class="pt-ant" data-act="ptArbitros">Acceso de árbitros <span aria-hidden="true">›</span></button></aside>
     <button type="button" class="pt-ant" data-act="ptAnterior"><span aria-hidden="true" id="icoTorneoAnterior"></span> Ver resultados del torneo anterior</button>
     <p class="pt-pie"><button type="button" class="linkc" data-act="instalar">Tener la app en este dispositivo</button></p>
   </div>
@@ -1170,7 +1169,8 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
     </div>
     <h1 id="h1">Actualidad</h1>
     <nav class="tabs" id="tabs" aria-label="Secciones">
-      <button type="button" data-tab="equipos" aria-pressed="false">Equipos</button>
+      <div class="tabmenu" id="tabEqArb"><button type="button" id="bEqArb" data-act="eqArbMenu" aria-haspopup="true" aria-expanded="false" aria-pressed="false"><span id="bEqArbTx">Equipos</span><span class="flecha" aria-hidden="true">▾</span></button>
+        <div class="tabpop" id="eqArbPop" hidden><button type="button" data-tab="equipos" aria-pressed="false">Equipos</button><button type="button" data-tab="arbitros" aria-pressed="false">Árbitros</button></div></div>
       <button type="button" data-tab="inicio" aria-pressed="true">Actualidad</button>
       <button type="button" data-tab="proxima" aria-pressed="false"><span>Próximas</span> <span>fechas</span></button>
       <button type="button" data-tab="fixture" aria-pressed="false">Fixture</button>
@@ -1204,7 +1204,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
   </div>
 </main>
 
-<main id="vArbitros" hidden><div class="wrap"><button class="linkc volver" type="button" data-act="portada">‹ Volver al menú</button><section class="sec"><h2>Árbitros</h2><div id="arbBox"></div></section></div></main>
+<main id="vArbitros" hidden><div class="wrap"><div id="arbBox"></div></div></main>
 <main id="vCortos" hidden><div class="wrap"><section class="sec"><div id="cortosPublico"></div></section></div></main>
 <main id="vEquipos" hidden>
   <div class="wrap">
@@ -1398,8 +1398,15 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
       <p class="pt-preg admpreg">¿Qué querés hacer?</p>
       <button type="button" class="pt-op admop" data-act="admSec" data-v="boletin"><span class="pt-ic" aria-hidden="true">✅</span><span class="pt-tx"><b>Verificar partidos</b><small>Verificar las planillas, armar y mandar el boletín, y tarjetas.</small><span class="admbadge" id="admBadgeBol"></span></span><span class="pt-fl" aria-hidden="true">›</span></button>
       <button type="button" class="pt-op admop" data-act="admSec" data-v="fixture"><span class="pt-ic" aria-hidden="true">📅</span><span class="pt-tx"><b>Fixture y fechas</b><small>Fixture, próxima fecha, partidos suspendidos y fechas para recuperar, modificar partidos verificados, simulación y pase a las copas.</small><span class="admbadge" id="admBadgeFx"></span></span><span class="pt-fl" aria-hidden="true">›</span></button>
+      <button type="button" class="pt-op admop" data-act="admSec" data-v="arbitros"><span class="pt-ic" aria-hidden="true">🟨</span><span class="pt-tx"><b>Árbitros</b><small>Fichas de los árbitros (foto, nombre, fecha de nacimiento) y designaciones de cada partido.</small></span><span class="pt-fl" aria-hidden="true">›</span></button>
       <button type="button" class="pt-op admop chica" data-act="admSec" data-v="otros"><span class="pt-ic" aria-hidden="true">👥</span><span class="pt-tx"><b>Equipos y más</b><small>Escudos y listas de buena fe, reglamento, canchas, fin del torneo, pruebas.</small></span><span class="pt-fl" aria-hidden="true">›</span></button>
       <button type="button" class="pt-op admop chica" data-act="admSec" data-v="visitas"><span class="pt-ic" aria-hidden="true">📈</span><span class="pt-tx"><b>Métricas</b><small>Uso por perfil, sección y franja horaria.</small></span><span class="pt-fl" aria-hidden="true">›</span></button>
+    </div>
+    <div id="admArbitros" class="admgrupo" hidden>
+      <button type="button" class="linkc volver" data-act="admSec" data-v="">← Volver al menú de Administración</button>
+      <p class="admtit">🟨 Árbitros</p>
+      <div id="admArbBox"></div>
+      <button type="button" class="ghost wide" data-act="admSec" data-v="">← Volver al menú de Administración</button>
     </div>
     <div id="admVisitas" class="admgrupo" hidden>
       <button type="button" class="linkc volver" data-act="admSec" data-v="">← Volver al menú de Administración</button>
@@ -1463,7 +1470,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
       <p class="hint" id="lcMsg"></p></details>
     </section>
     </div>
-    <div id="admFixture" class="admgrupo" hidden><div id="gavAwards"></div><button class="ghost wide" data-act="gavOpen">Carga de Árbitros</button>
+    <div id="admFixture" class="admgrupo" hidden><div id="gavAwards"></div>
       <button type="button" class="linkc volver" data-act="admSec" data-v="">← Volver al menú de Administración</button>
       <p class="admtit">📅 Fixture y fechas</p>
       <button type="button" class="primary" data-act="nuevoCorto">Crear torneo</button>
@@ -3964,7 +3971,6 @@ function restaurarPerfilPestana() {
 function activarPerfil(rol, clave) {
   if (st.rol !== rol) { st.adm.datos=null; st.adm.sec=''; st.lst=null; st.bol=null; }
   st.clave=clave; st.rol=rol;
-  arbitroActivo=null;
   guardarPerfilPestana(rol);
   store.set('cp-clave',clave); store.set('cp-rol',rol);
   if(rol && clave) store.set('cp-acceso-'+rol,clave);
@@ -4029,7 +4035,7 @@ function mostrarTabs() {
 // Cada fila contiene exclusivamente el nombre de un contador y su total.
 let baseUso, perfilUso='',seccionUso='';
 const perfilesUso={publico:'Público',delegada:'Delegada',comision:'Administración',arbitros:'Árbitros'};
-const areasAdm={boletin:'Verificar partidos',fixture:'Fixture y fechas',otros:'Equipos y más',visitas:'Métricas',hub:'Mamis Hub'};
+const areasAdm={boletin:'Verificar partidos',fixture:'Fixture y fechas',arbitros:'Árbitros',otros:'Equipos y más',visitas:'Métricas',hub:'Mamis Hub'};
 const franjasUso=['00–06','06–12','12–18','18–24'];
 function abrirUso(){
   if(!baseUso)baseUso=new Promise((ok,no)=>{
@@ -4045,7 +4051,7 @@ function usoSumar(claves){claves.forEach(k=>{usoPend[k]=(usoPend[k]||0)+1;});cle
 function usoMandar(){clearTimeout(usoT);const x=usoPend;usoPend={};if(!Object.keys(x).length)return;try{google.script.run.withFailureHandler(()=>{}).registrarUso(x);}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(IS_GAS&&document.visibilityState==='hidden')usoMandar();});
 function registrarUso(vista,area){
-  const perfil=vista==='arbitros'?'arbitros':st.rol||'publico';
+  const perfil=st.rol||'publico';
   const seccion=area?'Administración · '+areasAdm[area]:vista==='otras'?(st.otras==='seven'?'Seven':'Nacional'):VISTAS[vista][1];
   if(perfilUso===perfil && seccionUso===seccion)return;
   const hora=Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:'America/Argentina/Buenos_Aires'}).format(new Date()));
@@ -4184,12 +4190,13 @@ function mostrarAdm(sec) {
   if (sec !== undefined) st.adm.sec = sec;
   const s = st.adm.sec || '';
   $('admMenu').hidden = !!s;
-  [['boletin', 'admBoletin'], ['fixture', 'admFixture'], ['otros', 'admOtros'], ['visitas', 'admVisitas']].forEach(([k, id]) => { $(id).hidden = s !== k; });
+  [['boletin', 'admBoletin'], ['fixture', 'admFixture'], ['arbitros', 'admArbitros'], ['otros', 'admOtros'], ['visitas', 'admVisitas']].forEach(([k, id]) => { $(id).hidden = s !== k; });
   const hub = $('mhAdmin');
   if (hub) hub.hidden = st.rol !== 'comision' || s !== 'hub';
   if (s === 'hub') cargarHubAdmGAS();
   if (s === 'fixture') {verCortos();premioAjustes();}
   if (s === 'visitas') cargarVisitas();
+  if (s === 'arbitros') { renderAdmArbitros(); if (!st.pub) cargarPublico(); if (IS_GAS) cargarArbGAS(); }
 }
 function cargarComision() {
   $('aEstado').textContent = 'Cargando…';
@@ -4591,7 +4598,6 @@ function renderReunion() {
   const c = REU[sec], l = r[sec] || [];
   $('reuSec').innerHTML = `<button type="button" class="linkc volver" data-act="reuSec" data-v="">← Volver a Reunión de delegadas</button><h2 class="reutit">${esc(c.titulo)}</h2>` +
     `<button type="button" class="primary wide" data-act="docNuevo" data-t="${sec}">${esc(c.nuevo)}</button><p class="hint">Podés adjuntar un archivo (PDF, foto, Word o Excel). Lo ven todas en la pestaña Disposiciones y durante una semana sale el aviso de novedades.</p>` +
-    (sec==='gavym'&&(st.rol==='delegada'||st.rol==='comision')?'<button class="ghost wide" data-act="gavOpen">Carga de Árbitros</button>':'') +
     (ordenDocs(l).map(o => docConNueva(sec, o, true)).join('') || `<p class="empty">Todavía no hay ${sec === 'actas' ? 'actas' : 'disposiciones'}.</p>`);
 }
 function leerAdjunto(file) {
@@ -4676,7 +4682,6 @@ function renderActas() {
   if (!sec) return;
   const l = r[sec] || [];
   $('dispSec').innerHTML = `<button type="button" class="linkc volver" data-act="dispSec" data-v="">← Volver a Disposiciones</button><h2 class="reutit">${esc(DISP[sec][0])}</h2>` +
-    (sec==='gavym'&&(st.rol==='delegada'||st.rol==='comision')?'<button class="ghost wide" data-act="gavOpen">Carga de Árbitros</button>':'') +
     (ordenDocs(l).map(o => docConNueva(sec, o, false)).join('') ||
       `<p class="empty">Todavía no hay ${DISP[sec][2]} cargadas.</p>`);
 }
@@ -6545,81 +6550,8 @@ function renderAnterior() {
   box.innerHTML = anios + (htmlPremios ? `<section class="sec"><h2>Campeonas y premios</h2>${htmlPremios}</section>` : '') + htmlTablas + htmlGol;   // sin la lista de resultados (pedido de la comisión)
 }
 // Tarjeta de un partido de la próxima fecha (o para recuperar)
-const pagosArbitro=['Sin preferencia','Efectivo','Transferencia','Tarjeta'];
-let arbitroActivo=null;
 const GAV_ART={"chart": "data:image/webp;base64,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", "stick": "data:image/webp;base64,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", "key": "data:image/webp;base64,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"};
 const gavNorm = x => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
-const gavFixture = () => (st.pub?.fixtureCompleto || []).filter(f=>f.id);
-function gavCSV(text) {
-  text=text.replace(/^\uFEFF/,'');
-  const sep=text.split(/\r?\n/)[0].includes(';')?';':',', rows=[];
-  let row=[], cell='', quoted=false;
-  for(let i=0;i<text.length;i++){
-    const c=text[i];
-    if(c==='"' && quoted && text[i+1]==='"'){cell+='"';i++;}
-    else if(c==='"')quoted=!quoted;
-    else if(c===sep&&!quoted){row.push(cell.trim());cell='';}
-    else if(c==='\n'&&!quoted){row.push(cell.trim());rows.push(row);row=[];cell='';}
-    else cell+=c;
-  }
-  if(quoted)throw Error('Hay comillas sin cerrar en el CSV.');
-  row.push(cell.trim());rows.push(row);return rows;
-}
-function gavPlan(rows,kind,original,fixture){
-  rows=rows.filter(r=>r.some(v=>String(v??'').trim()));
-  if(rows.length<2)throw Error('Faltan el encabezado o las filas de datos.');
-  const headers=rows[0].map(gavNorm), roster=kind==='padron';
-  if(roster?!headers.includes('nombre'):!headers.includes('arbitro'))throw Error('Falta la columna '+(roster?'Nombre':'Árbitro')+'.');
-  if(new Set(headers.filter(Boolean)).size!==headers.filter(Boolean).length)throw Error('Hay encabezados repetidos.');
-  const d=JSON.parse(JSON.stringify(original)), lines=[], errors=[], groups=new Map(),seen=new Set();
-  for(const [index,row] of rows.slice(1).entries()){
-    const val=k=>String(row[headers.indexOf(k)]??'').trim();
-    try{
-      if(roster){
-        const id=val('id'), name=val('nombre'), pago=val('pago');
-        if(!name)throw Error('Falta el nombre.');
-        const named=d.personas.filter(a=>gavNorm(a.nombre)===gavNorm(name)), byId=id&&d.personas.find(a=>a.id===id);
-        if(named.length>1||named.length&&id&&named[0].id!==id)throw Error('El nombre y el ID no identifican un único árbitro.');
-        const person=byId||named[0]||{id:id||crypto.randomUUID(),pago:'Sin preferencia'};
-        if(seen.has(person.id))throw Error('Árbitro repetido en el archivo.');
-        seen.add(person.id);
-        if(pago){const match=pagosArbitro.find(p=>gavNorm(p)===gavNorm(pago));if(!match)throw Error('Forma de pago desconocida.');person.pago=match;}
-        person.nombre=name;
-        for(const k of ['matricula','categoria'])if(val(k))person[k]=val(k);
-        lines.push((byId||named[0]?'Actualizar':'Agregar')+' · '+name);
-        if(!d.personas.includes(person))d.personas.push(person);
-      }else{
-        const id=val('partido')||val('id partido'), ref=val('arbitro');
-        const matches=fixture.filter(f=>id?f.id===id: gavNorm(f.local)===gavNorm(val('local'))&&gavNorm(f.visitante)===gavNorm(val('visitante'))&&gavNorm(f.categoria)===gavNorm(val('categoria'))&&String(f.fechaNro)===val('fecha'));
-        if(matches.length!==1)throw Error('Partido inexistente o ambiguo.');
-        const people=d.personas.filter(a=>a.id===ref||gavNorm(a.nombre)===gavNorm(ref));
-        if(people.length!==1)throw Error('Árbitro inexistente o ambiguo.');
-        const f=matches[0],a=people[0], group=groups.get(f.id)||{f,ids:[]};
-        if(group.ids.includes(a.id))throw Error('Designación duplicada.');
-        group.ids.push(a.id);groups.set(f.id,group);
-      }
-    }catch(e){errors.push('Fila '+(index+2)+' · '+e.message);}
-  }
-  const changed=[];
-  const scheduled=new Map();
-  if(!roster)for(const f of fixture){
-    const game=groups.get(f.id), ids=game?.ids||d.partidos[f.id]||[];
-    if(!f.dia||!f.hora||f.suspendido)continue;
-    for(const id of ids){
-      const key=JSON.stringify([id,f.dia,f.hora]),other=scheduled.get(key);
-      if(other&&(game||groups.has(other)))errors.push('Superposición de horario · '+f.dia+' '+f.hora+' · '+other+' y '+f.id);
-      scheduled.set(key,f.id);
-    }
-  }
-  for(const {f,ids} of groups.values()){
-    const old=d.partidos[f.id]||[], replaced=old.length>0;
-    if(ids.length===old.length&&ids.every(x=>old.includes(x)))continue;
-    d.partidos[f.id]=ids;changed.push({f,replaced});
-    const names=list=>list.map(id=>d.personas.find(a=>a.id===id)?.nombre||id).join(', ');
-    lines.push(f.categoria+' · Fecha '+f.fechaNro+' · '+f.local+' vs '+f.visitante+' · '+(replaced?names(old)+' → ':'')+names(ids));
-  }
-  return {d,lines,errors,changed};
-}
 function gavNotice(d,changes,now=Date.now()){
   const groups=new Map();
   changes.forEach(({f,replaced})=>{const label=f.categoria+' · Fecha '+f.fechaNro;groups.set(label,replaced||groups.get(label)||false);});
@@ -6627,57 +6559,7 @@ function gavNotice(d,changes,now=Date.now()){
   groups.forEach((updated,jornada)=>d.avisos.push({jornada, titulo:updated?'Actualización de designaciones arbitrales':'Designaciones arbitrales',vence:now+72*3600000}));
 }
 function gavNews(){
-  return (datosArbitraje().avisos||[]).filter(a=>a.vence>Date.now()).map(a=>'<button type="button" class="novs" data-act="gavOpen" data-v="'+esc(a.jornada)+'">'+esc(a.titulo+' · '+a.jornada)+' ›</button>').join('');
-}
-let gavPending=null;
-function gavOpen(jornada=''){
-  gavPending=null;
-  const manage=st.rol==='comision',staff=manage||st.rol==='delegada';
-  modal('<h3>'+(staff?'Carga de Árbitros':'Designaciones arbitrales')+'</h3>'+(staff?'<details><summary>Padrón de árbitros</summary><label>Buscar por nombre, matrícula o categoría<input id="gavPerson" class="in"></label><div id="gavRoster"></div></details>':'')+
-    '<h4>Designaciones</h4><div class="filtros">'+['Jornada','Categoría','Equipo','Árbitro'].map((s,i)=>'<label>'+s+'<select class="in" id="gavF'+i+'"></select></label>').join('')+'</div><div id="gavGames"></div>'+
-    (manage?'<details><summary>Importar Excel o CSV</summary><label>Tipo de carga<select class="in" id="gavKind"><option value="padron">Padrón</option><option value="designaciones">Designaciones</option></select></label><p class="hint">Padrón · Nombre y, opcionalmente, ID, Matrícula, Categoría y Pago. Las celdas vacías conservan el dato anterior.</p><p class="hint">Designaciones · Partido (ID) y Árbitro (ID o nombre), una fila por árbitro. También podés identificar el partido con Categoría, Fecha, Local y Visitante. Incluí todos los árbitros de cada partido que quieras reemplazar. En Excel se lee la primera hoja con datos.</p><input type="file" id="gavFile" accept=".xlsx,.csv"><div id="gavPreview" role="status"></div></details>':'')+'<button class="ghost wide" data-act="close">Cerrar</button>');
-  const d=datosArbitraje(), fixtures=gavFixture();
-  const options=[fixtures.map(f=>f.categoria+' · Fecha '+f.fechaNro),fixtures.map(f=>f.categoria),fixtures.flatMap(f=>[f.local,f.visitante]),d.personas.map(a=>a.nombre)];
-  options.forEach((vs,i)=>{const select=$('gavF'+i);select.innerHTML='<option value="">Todas las opciones</option>'+[...new Set(vs)].sort((a,b)=>a.localeCompare(b,'es',{numeric:true})).map(v=>'<option>'+esc(v)+'</option>').join('');if(!i&&jornada)select.value=jornada;select.onchange=draw;});
-  function draw(){
-    const fs=options.map((_,i)=>$('gavF'+i).value);
-    if(staff){const q=gavNorm($('gavPerson').value);$('gavRoster').innerHTML=d.personas.filter(a=>gavNorm([a.nombre,a.matricula,a.categoria].join(' ')).includes(q)).map(a=>'<p>'+esc([a.nombre,a.matricula,a.categoria].filter(Boolean).join(' · '))+'</p>').join('')||'<p>Sin coincidencias.</p>';}
-    $('gavGames').innerHTML=fixtures.filter(f=>(!fs[0]||fs[0]===f.categoria+' · Fecha '+f.fechaNro)&&(!fs[1]||fs[1]===f.categoria)&&(!fs[2]||[f.local,f.visitante].includes(fs[2]))).map(f=>{const names=d.personas.filter(a=>(d.partidos[f.id]||[]).includes(a.id)).map(a=>a.nombre);if(fs[3]&&!names.includes(fs[3])||!manage&&!names.length)return '';return '<p><b>'+esc(f.local+' vs '+f.visitante)+'</b><br>'+esc([f.categoria,'Fecha '+f.fechaNro,f.dia,manage?f.id:''].filter(Boolean).join(' · '))+'<br>'+esc(names.join(', ')||'Por designar')+'</p>';}).join('')||'<p>Sin designaciones para esta selección.</p>';
-  }
-  draw();if(staff)$('gavPerson').oninput=draw;
-  if(!manage)return;
-  const input=$('gavFile'),kind=$('gavKind'),preview=$('gavPreview');
-  kind.onchange=()=>{input.value='';gavPending=null;preview.textContent='';};
-  input.onchange=async()=>{
-    gavPending=null;const file=input.files[0],type=kind.value;
-    if(!file)return;
-    try{
-      if(file.size>8*1024*1024)throw Error('El archivo supera los 8 MB.');
-      const rows=/\.xlsx$/i.test(file.name)?(await xlsxHojas(file)).find(h=>h.filas.some(r=>r.some(Boolean)))?.filas:/\.csv$/i.test(file.name)?gavCSV(await file.text()):null;
-      if(!rows)throw Error('Elegí un Excel o CSV con datos.');
-      if(st.rol!=='comision'||!input.isConnected||input.files[0]!==file||type!==kind.value)return;
-      const base=datosArbitraje(), fixture=gavFixture(),plan=gavPlan(rows,type,base,fixture);
-      preview.innerHTML='<h4>Vista previa</h4>'+[...plan.errors,...plan.lines].map(s=>'<p>'+esc(s)+'</p>').join('');
-      if(!plan.errors.length&&plan.lines.length){gavPending={plan,base:JSON.stringify(base),fixture:JSON.stringify(fixture)};preview.insertAdjacentHTML('beforeend','<button class="primary" data-act="gavConfirm">Confirmar importación</button>');}
-      if(!plan.lines.length&&!plan.errors.length)preview.textContent='Las designaciones ya están actualizadas.';
-    }catch(e){preview.textContent=e.message;}
-  };
-}
-function gavConfirm(){return navigator.locks?navigator.locks.request('mamis-import-arbitros',gavCommit):gavCommit();}
-function gavCommit(){
-  if(st.rol!=='comision'||!gavPending||!$('gavPreview'))return;
-  const {plan,base,fixture}=gavPending;
-  if(base!==JSON.stringify(datosArbitraje())||fixture!==JSON.stringify(gavFixture())){gavPending=null;$('gavPreview').textContent='Los datos cambiaron. Volvé a seleccionar el archivo.';return;}
-  if(IS_GAS){
-    $('gavPreview').textContent='Guardando…';
-    return llamar('comisionArbitraje',st.clave,{personas:plan.d.personas.map(a=>({id:a.id,nombre:a.nombre,pago:a.pago,matricula:a.matricula,categoria:a.categoria})),partidos:plan.d.partidos},
-      (plan.changed||[]).map(c=>({categoria:c.f.categoria,fechaNro:c.f.fechaNro,replaced:!!c.replaced})))
-      .then(r=>{st.arbGAS=r;gavPending=null;refrescarArb();gavOpen();aviso('Importación confirmada.');})
-      .catch(e=>{$('gavPreview').textContent=msgError(e);});
-  }
-  gavNotice(plan.d,plan.changed);
-  try{guardarArbitraje(plan.d);}catch(e){$('gavPreview').textContent='No se pudo guardar en este dispositivo.';return;}
-  gavPending=null;renderNovedades();renderFixture();renderProxima();gavOpen();aviso('Importación confirmada.');
+  return (datosArbitraje().avisos||[]).filter(a=>a.vence>Date.now()).map(a=>'<button type="button" class="novs" data-act="verDesignaciones" data-v="'+esc(a.jornada)+'">'+esc(a.titulo+' · '+a.jornada)+' ›</button>').join('');
 }
 function premios2027(){return Number((String(CFG.torneo||CFG.nombreApp).match(/20\d\d/)||[])[0])>=2027;}
 function premioConfig(){if(IS_GAS)return (st.pub&&st.pub.premios)||{};return store.get('premios-'+CFG.torneo)||{};}
@@ -6717,119 +6599,503 @@ function premioTablas(ps,r){
  }
 }
 
-function datosArbitraje(){
-  if (IS_GAS) {   // app real: lo que vino de la planilla (copia), con la forma de pago del árbitro que entró
-    const d = JSON.parse(JSON.stringify(st.arbGAS || {personas:[],partidos:{},avisos:[]}));
-    if (st.arbYo) d.personas.forEach(a => { if (a.id === st.arbYo.id) a.pago = st.arbYo.pago; });
-    return d;
+// ---------- Árbitros: los carga y los designa Administración; el público ve foto, nombre y edad ----------
+// (la fecha de nacimiento no se muestra: solo sirve para calcular la edad; la forma de pago la ven delegadas y Comisión)
+const PAGOS_ARB = ['Sin preferencia', 'Efectivo', 'Transferencia', 'Tarjeta'];
+const arbNombre = a => [a.nombre, a.apellido].map(x => String(x || '').trim()).filter(Boolean).join(' ');
+function edadDe(nac, ref) {
+  const m = String(nac || '').match(/^(\d{4})-(\d{2})-(\d{2})$/), h = String(ref || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m || !h) return null;
+  let e = Number(h[1]) - Number(m[1]);
+  if (h[2] + h[3] < m[2] + m[3]) e--;
+  return e >= 0 && e < 120 ? e : null;
+}
+function arbEdad(a) { return a.nacimiento ? edadDe(a.nacimiento, hoy()) : (typeof a.edad === 'number' ? a.edad : null); }
+function arbEdadTxt(a) { const e = arbEdad(a); return e == null ? '' : e + (e === 1 ? ' año' : ' años'); }
+function arbFoto(a, cls) {
+  const ini = arbNombre(a).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+  return '<span class="arbav' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><span>' + esc(ini) + '</span>' +
+    (a.foto ? '<img src="' + esc(a.foto) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</span>';
+}
+const ordenArb = (a, b) => arbNombre(a).localeCompare(arbNombre(b), 'es');
+// partidos de una fecha: por día, horario y cancha
+const ordenPartido = (a, b) => (a.dia || '9999').localeCompare(b.dia || '9999') ||
+  String(a.hora || '99:99').padStart(5, '0').localeCompare(String(b.hora || '99:99').padStart(5, '0')) || String(a.sede || '').localeCompare(String(b.sede || ''), 'es');
+// demo de GitHub: árbitros inventados para ver la sección (solo si este celular todavía no tiene ninguno guardado)
+const ARB_DEMO = [['Laura', 'Méndez', '1988-05-14', 'Transferencia'], ['Paula', 'Ríos', '1995-11-02', 'Efectivo'], ['Carolina', 'Sosa', '1979-08-21', 'Sin preferencia'],
+  ['Valeria', 'Domínguez', '1991-01-30', 'Transferencia'], ['Sofía', 'Herrera', '1999-07-09', 'Efectivo']];
+function datosArbitraje() {
+  if (IS_GAS) return JSON.parse(JSON.stringify(st.arbGAS || { personas: [], partidos: {}, avisos: [] }));   // app real: lo que vino de la planilla (copia)
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem('mamis-testing:arbitraje')); } catch (e) { d = null; }
+  if (!d) {
+    d = { personas: ARB_DEMO.map(([nombre, apellido, nacimiento, pago], i) => ({ id: 'demo-arb-' + (i + 1), nombre, apellido, nacimiento, pago })), partidos: {}, avisos: [], demo: true };
+    try { guardarArbitraje(d); } catch (e) { /* sin lugar: igual se muestra */ }
   }
-  try {return JSON.parse(localStorage.getItem('mamis-testing:arbitraje'))||{personas:[],partidos:{}};}catch(e){return {personas:[],partidos:{}};}
+  if (d.demo && !d.demoDesig && st.pub && (st.pub.proxima || []).length) {   // y algunos partidos de la próxima fecha ya designados
+    st.pub.proxima.slice(0, 3).forEach((f, i) => { if (f.id) d.partidos[f.id] = [['demo-arb-1'], ['demo-arb-2', 'demo-arb-3'], ['demo-arb-4']][i]; });
+    d.demoDesig = true;
+    try { guardarArbitraje(d); } catch (e) { /* nada */ }
+  }
+  d.personas = (d.personas || []).filter(a => a && a.id); d.partidos = d.partidos || {};
+  return d;
 }
-// app real: carga los árbitros de la planilla (delegadas y administración ven también la forma de pago y el padrón)
-function cargarArbGAS(){
-  if(!IS_GAS)return Promise.resolve();
-  return llamar('obtenerArbitraje',st.rol?st.clave:'').then(r=>{st.arbGAS=r;refrescarArb();}).catch(()=>{});
+// app real: los árbitros de la planilla (delegadas y Comisión reciben también la forma de pago; la Comisión, la fecha de nacimiento)
+function cargarArbGAS() {
+  if (!IS_GAS) return Promise.resolve();
+  return llamar('obtenerArbitraje', st.rol ? st.clave : '').then(r => { st.arbGAS = r; refrescarArb(); }).catch(() => {});
 }
-function refrescarArb(){
+function refrescarArb() {
   renderNovedades();
-  if(st.tab==='arbitros')renderArbitros();
-  if(st.pub){try{renderFixture();renderProxima();}catch(e){/* todavía no se dibujaron */}}
+  renderArbitros();
+  if (st.tab === 'comision' && st.adm && st.adm.sec === 'arbitros') renderAdmArbitros();
+  if (st.pub) { try { renderFixture(); renderProxima(); } catch (e) { /* todavía no se dibujaron */ } }
 }
-function guardarArbitraje(datos){
-  localStorage.setItem('mamis-testing:arbitraje',JSON.stringify(datos));
+function guardarArbitraje(datos) {
+  localStorage.setItem('mamis-testing:arbitraje', JSON.stringify(datos));
 }
-function designados(id){
-  const d=datosArbitraje(), ids=d.partidos[id]||[];
-  return d.personas.filter(a=>ids.includes(a.id));
+function designados(id) {
+  const d = datosArbitraje(), ids = d.partidos[id] || [];
+  return ids.map(x => d.personas.find(a => a.id === x)).filter(Boolean);
 }
-function arbitrajeHtml(f){
-  const personas=designados(f.id);
-  if(!personas.length)return '';
-  const nombres='Arbitraje: '+personas.map(a=>a.nombre).join(' · ');
-  return st.rol==='delegada'||st.rol==='comision'
-    ? '<button type="button" class="linkc" data-act="consultaArbitraje" data-id="'+esc(f.id)+'">'+esc(nombres)+' ›</button>'
-    : esc(nombres);
+// "Árbitro: …" (cada nombre abre su ficha) o "Árbitro por designar" si el partido todavía no se jugó
+function arbitrajeHtml(f) {
+  const l = designados(f.id);
+  if (!l.length) return f.res || f.enVerif ? '' : '<span class="arbpor">Árbitro por designar</span>';
+  return (l.length > 1 ? 'Árbitros: ' : 'Árbitro: ') + l.map(a => '<button type="button" class="linkc arbnom" data-act="verArbitro" data-v="' + esc(a.id) + '">' + esc(arbNombre(a)) + '</button>').join(' · ');
 }
-function consultaArbitraje(id){
-  if(st.rol!=='delegada' && st.rol!=='comision')return;
-  const fichas=designados(id).map(a=>'<div class="pend"><div>'+(a.foto?'<img class="arb-foto" alt="" src="'+esc(a.foto)+'">':'')+'<b>'+esc(a.nombre)+'</b><small>Forma de pago: '+esc(a.pago)+'</small></div></div>');
-  modal('<h3>Arbitraje del partido</h3>'+fichas.join('')+'<button class="ghost wide" data-act="close">Cerrar</button>');
+function verArbitro(id) {
+  const a = datosArbitraje().personas.find(x => x.id === id);
+  if (!a) return;
+  const staff = st.rol === 'delegada' || st.rol === 'comision';
+  modal('<div class="arbficha">' + arbFoto(a, 'grande') + '<h3>' + esc(arbNombre(a)) + '</h3>' + (arbEdadTxt(a) ? '<p class="arbedad">' + esc(arbEdadTxt(a)) + '</p>' : '') +
+    (staff && a.pago ? '<p class="hint">Forma de pago preferida: <b>' + esc(a.pago) + '</b></p>' : '') + '</div>' +
+    '<div class="btns">' + (st.rol === 'comision' ? '<button type="button" class="ghost" data-act="arbFicha" data-v="' + esc(a.id) + '">Editar ficha</button>' : '') +
+    '<button type="button" class="primary" data-act="close">Cerrar</button></div>');
 }
-function renderArbitros(){
-  const box=$('arbBox');if(!box)return;
-  const d=datosArbitraje(),yo=d.personas.find(a=>a.id===arbitroActivo && !st.rol);
-  const puedeVerPago=st.rol==='delegada'||st.rol==='comision';
-  box.innerHTML=d.personas.map(a=>'<article class="pend"><div>'+(a.foto?'<img class="arb-foto" alt="" src="'+esc(a.foto)+'">':'')+'<b>'+esc(a.nombre)+'</b>'+((puedeVerPago||a===yo)?'<small>Forma de pago: '+esc(a.pago)+'</small>':'')+'</div></article>').join('')||'<p class="hint">Todavía no hay árbitros inscriptos.</p>';
-  if(st.rol)return;
-  if(!yo){
-    box.insertAdjacentHTML('beforeend','<div class="btns"><button type="button" class="primary" data-act="arbAlta">Registrarme como árbitro</button>'+(d.personas.length?'<button type="button" class="ghost" data-act="arbEntrar">Acceso de árbitros</button>':'')+'</div>');return;
+// Pestaña Árbitros (se elige desde "Equipos ▾"): tarjetas como las de los equipos
+function renderArbitros() {
+  const box = $('arbBox');
+  if (!box) return;
+  if (IS_GAS && !st.arbGAS) { box.innerHTML = '<p class="hint">Cargando…</p>'; return; }
+  const l = datosArbitraje().personas.slice().sort(ordenArb);
+  box.innerHTML = l.length ? '<div class="eqgrid eqpub arbgrid">' + l.map(a => '<button type="button" class="eqchip arbchip" data-act="verArbitro" data-v="' + esc(a.id) + '">' + arbFoto(a) +
+    '<span class="eqt"><b>' + esc(arbNombre(a)) + '</b>' + (arbEdadTxt(a) ? '<small>' + esc(arbEdadTxt(a)) + '</small>' : '') + '</span></button>').join('') + '</div><p class="hint">Tocá un árbitro para ver su ficha.</p>'
+    : '<p class="empty">Todavía no hay árbitros cargados.' + (st.rol === 'comision' ? ' Se cargan en Administración › Árbitros.' : '') + '</p>';
+}
+// Menú compartido "Equipos ▾" (Equipos o Árbitros), sin agregar otra pestaña
+function eqArbMenu(abrir) {
+  const pop = $('eqArbPop'), b = $('bEqArb');
+  if (!pop) return;
+  const ver = abrir === undefined ? pop.hidden : abrir;
+  pop.hidden = !ver; b.setAttribute('aria-expanded', String(ver));
+}
+function eqArbMarcar(t) {
+  const b = $('bEqArb');
+  if (!b) return;
+  eqArbMenu(false);
+  b.setAttribute('aria-pressed', String(t === 'equipos' || t === 'arbitros'));
+  $('bEqArbTx').textContent = t === 'arbitros' ? 'Árbitros' : 'Equipos';
+  if (t === 'equipos' || t === 'arbitros') $('h1').hidden = true;
+}
+document.addEventListener('click', e => { const p = $('eqArbPop'); if (p && !p.hidden && !e.target.closest('#tabEqArb')) eqArbMenu(false); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') eqArbMenu(false); });
+
+// ---------- Administración › Árbitros: fichas y designaciones ----------
+function renderAdmArbitros() {
+  const box = $('admArbBox');
+  if (!box || st.rol !== 'comision') return;
+  if (IS_GAS && !st.arbGAS) { box.innerHTML = '<p class="hint">Cargando…</p>'; return; }
+  const l = datosArbitraje().personas.slice().sort(ordenArb);
+  const fc = ((st.pub || {}).fixtureCompleto || []).filter(f => f.id), fechas = fechasFx(fc);
+  const deFecha = g => fc.filter(f => f.categoria === g.cat && Number(f.fechaNro) === g.n);
+  if (!fechas.some(g => g.k === st.arbFecha)) {
+    const sig = fechas.find(g => deFecha(g).some(f => !f.res && !f.enVerif));
+    st.arbFecha = (sig || fechas[fechas.length - 1] || {}).k || '';
   }
-  const partidos=((st.pub||{}).fixtureCompleto||[]).filter(f=>f.id&&!f.res&&!f.enVerif);
-  box.insertAdjacentHTML('beforeend','<h3>'+esc(yo.nombre)+'</h3><div class="btns"><button class="ghost" data-act="arbEditar">Editar mi ficha</button><button class="ghost" data-act="arbSalir">Cerrar acceso de árbitro</button></div><h3>Mis designaciones</h3><div class="field"><label for="arbPartido">Partido</label><select class="in" id="arbPartido">'+partidos.map(f=>'<option value="'+esc(f.id)+'">'+esc([f.categoria,'Fecha '+f.fechaNro,f.local+' vs '+f.visitante,f.dia,f.hora].filter(Boolean).join(' · '))+'</option>').join('')+'</select></div>'+(partidos.length?'<button class="primary" data-act="arbDesignar">Agregar mi designación</button>':'<p class="hint">No hay partidos pendientes.</p>')+partidos.filter(f=>(d.partidos[f.id]||[]).includes(yo.id)).map(f=>'<p>'+esc(f.local+' vs '+f.visitante)+' <button class="linkc" data-act="arbRetirar" data-id="'+esc(f.id)+'">Quitar mi designación</button></p>').join(''));
+  const g = fechas.find(x => x.k === st.arbFecha), partidos = g ? deFecha(g).sort(ordenPartido) : [];
+  box.innerHTML = '<section class="sec"><h2>Fichas de los árbitros</h2><button type="button" class="primary wide" data-act="arbFicha" data-v="">Agregar árbitro</button>' +
+    (l.length ? '<div class="arblista">' + l.map(a => '<div class="arbfila">' + arbFoto(a) + '<span class="eqt"><b>' + esc(arbNombre(a)) + '</b><small>' +
+      esc([arbEdadTxt(a) || 'Sin fecha de nacimiento', a.pago && a.pago !== 'Sin preferencia' ? a.pago : ''].filter(Boolean).join(' · ')) + '</small></span>' +
+      '<button type="button" class="ghost sm" data-act="arbFicha" data-v="' + esc(a.id) + '">Editar</button></div>').join('') + '</div>' : '<p class="empty">Todavía no hay árbitros cargados.</p>') + '</section>' +
+    '<section class="sec"><h2>Designaciones</h2>' + (!st.pub ? '<p class="hint">Cargando el fixture…</p>' : fechas.length ?
+      '<label class="sr" for="arbFechaSel">Fecha</label><select class="in" id="arbFechaSel">' + fechas.map(x => '<option value="' + esc(x.k) + '"' + (x.k === st.arbFecha ? ' selected' : '') + '>' +
+        esc(x.cat + ' · Fecha ' + x.n + (x.dia ? ' · ' + fmtDia(x.dia) : '')) + '</option>').join('') + '</select>' +
+      partidos.map(f => '<div class="arbpart"><p><b>' + esc(f.local + ' vs ' + f.visitante) + '</b><small>' + esc([cuandoTexto_(f) || 'Día y hora a confirmar', f.sede || 'Cancha a confirmar'].join(' · ')) + '</small></p>' +
+        '<p class="hint">' + (arbitrajeHtml(f) || 'Sin árbitros cargados') + '</p><button type="button" class="ghost sm" data-act="arbDesignar" data-id="' + esc(f.id) + '">' +
+        (designados(f.id).length ? 'Cambiar árbitros' : 'Designar árbitros') + '</button></div>').join('')
+      : '<p class="empty">Todavía no hay fixture cargado.</p>') + '</section>';
+  const sel = $('arbFechaSel');
+  if (sel) sel.onchange = () => { st.arbFecha = sel.value; renderAdmArbitros(); };
 }
-function fichaArbitro(modo){
-  if(st.rol)return;
-  const d=datosArbitraje(),yo=modo==='editar'?d.personas.find(x=>x.id===arbitroActivo):null;
-  if(modo==='editar'&&!yo)return;
-  const login=modo==='entrar';
-  modal('<h3>'+(login?'Acceso de árbitros':yo?'Editar mi ficha':'Alta de árbitro')+'</h3>'+
-    (login?'<label>Árbitro<select id="arbId" class="in">'+d.personas.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.nombre)+'</option>').join('')+'</select></label>':'<label>Nombre y apellido<input class="in" id="arbNombre" maxlength="75" value="'+esc(yo?.nombre||'')+'"></label><label>Foto (opcional)<input type="file" id="arbFoto" accept="image/'+'*"></label><label>Forma de pago preferida<select id="arbPago" class="in">'+pagosArbitro.map(p=>'<option'+(p===yo?.pago?' selected':'')+'>'+p+'</option>').join('')+'</select></label>')+
-    (yo?'':'<label>Clave personal<input type="password" id="arbClave" class="in" autocomplete="'+(login?'current-password':'new-password')+'"></label>')+
-    '<p class="hint solo-pruebas">Prueba local. Usá datos ficticios.</p><p role="status" id="arbError"></p><div class="btns"><button class="ghost" data-act="close">Cancelar</button><button class="primary" data-act="arbGuardar" data-v="'+modo+'">'+(login?'Entrar':'Guardar')+'</button></div>');
+function arbFicha(id) {
+  if (st.rol !== 'comision') return;
+  const a = id ? datosArbitraje().personas.find(x => x.id === id) : null;
+  if (id && !a) return;
+  modal('<h3>' + (a ? 'Editar árbitro' : 'Agregar árbitro') + '</h3>' + (a ? '<div class="arbficha">' + arbFoto(a, 'grande') + '</div>' : '') +
+    '<label>Nombre<input class="in" id="arbNom" maxlength="40" autocomplete="off" value="' + esc(a ? a.nombre || '' : '') + '"></label>' +
+    '<label>Apellido<input class="in" id="arbApe" maxlength="40" autocomplete="off" value="' + esc(a ? a.apellido || '' : '') + '"></label>' +
+    '<label>Fecha de nacimiento<input class="in" id="arbNac" type="date" min="1920-01-01" max="' + hoy() + '" value="' + esc(a ? a.nacimiento || '' : '') + '"></label>' +
+    '<p class="hint">No se muestra: la app calcula la edad y la actualiza sola en cada cumpleaños.</p>' +
+    '<label>Forma de pago preferida<select class="in" id="arbPago">' + PAGOS_ARB.map(p => '<option' + (((a && a.pago) || 'Sin preferencia') === p ? ' selected' : '') + '>' + p + '</option>').join('') + '</select></label>' +
+    '<p class="hint">La ven solo las delegadas y la Comisión.</p>' +
+    '<label>Foto' + (a && a.foto ? ' (elegí otra para cambiarla)' : ' (opcional)') + '<input type="file" id="arbFotoIn" accept="image/' + '*"></label>' +
+    (a && a.foto ? '<label class="chkg"><input type="checkbox" id="arbSinFoto"> Sacar la foto</label>' : '') +
+    '<p role="status" id="arbError" class="hint"></p><div class="btns">' + (a ? '<button type="button" class="ghost" data-act="arbQuitar" data-v="' + esc(a.id) + '">Quitar árbitro</button>' : '') +
+    '<button type="button" class="ghost" data-act="close">Cancelar</button><button type="button" class="primary" data-act="arbGuardar" data-v="' + esc(a ? a.id : '') + '">Guardar</button></div>');
 }
-async function claveArbitro(clave,sal){
-  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(clave),'PBKDF2',false,['deriveBits']);
-  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(sal),iterations:150000},k,256);
-  return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('');
-}
-async function guardarFichaArbitro(modo,boton){
-  if(st.rol||boton.disabled)return;
-  const error=$('arbError');boton.disabled=true;
-  try{
-    if(IS_GAS){
-      let r;
-      if(modo==='entrar'){const id=$('arbId').value,clave=$('arbClave').value;r=await llamar('arbitroEntrar',id,clave);st.arbCred={id,clave};}
-      else{
-        const nombre=$('arbNombre').value.trim(),pago=$('arbPago').value,file=$('arbFoto').files[0];
-        if(!nombre)throw Error('Ingresá tu nombre.');
-        const foto=file?await mhRecorte(file):'';
-        if(modo==='alta'){const clave=$('arbClave').value;if(clave.length<6)throw Error('Elegí una clave de al menos seis caracteres.');r=await llamar('arbitroAlta',{nombre,pago,foto,clave});st.arbCred={id:r.yo.id,clave};}
-        else{if(!st.arbCred)throw Error('Volvé a entrar con tu clave.');r=await llamar('arbitroEditar',st.arbCred.id,st.arbCred.clave,{nombre,pago,foto});}
-      }
-      st.arbGAS=r.datos;st.arbYo=r.yo;arbitroActivo=r.yo.id;closeModal();renderArbitros();renderNovedades();return;
+async function guardarArbitro(id, boton) {
+  if (st.rol !== 'comision' || boton.disabled) return;
+  const err = $('arbError'), nombre = $('arbNom').value.trim(), apellido = $('arbApe').value.trim(), nacimiento = $('arbNac').value, pago = $('arbPago').value;
+  const file = $('arbFotoIn').files[0], sinFoto = !!($('arbSinFoto') && $('arbSinFoto').checked);
+  if (!nombre || !apellido) { err.textContent = 'Completá el nombre y el apellido.'; return; }
+  if (nacimiento && edadDe(nacimiento, hoy()) == null) { err.textContent = 'Revisá la fecha de nacimiento.'; return; }
+  boton.disabled = true; err.textContent = 'Guardando…';
+  try {
+    const foto = file ? await mhRecorte(file) : '';
+    if (IS_GAS) st.arbGAS = await llamar('comisionArbitro', st.clave, { accion: 'guardar', id, nombre, apellido, nacimiento, pago, foto, sinFoto });
+    else {
+      const d = datosArbitraje();
+      if (d.personas.some(x => x.id !== id && gavNorm(arbNombre(x)) === gavNorm(nombre + ' ' + apellido))) throw Error('Ya hay un árbitro con ese nombre y apellido.');
+      let a = id && d.personas.find(x => x.id === id);
+      if (!a) { a = { id: crypto.randomUUID() }; d.personas.push(a); }
+      Object.assign(a, { nombre, apellido, nacimiento, pago });
+      delete a.hash;   // las claves del acceso de árbitros que ya no existe
+      if (foto) a.foto = 'data:image/jpeg;base64,' + foto; else if (sinFoto) delete a.foto;
+      guardarArbitraje(d);
     }
-    const d=datosArbitraje();
-    if(modo==='entrar'){
-      const a=d.personas.find(x=>x.id===$('arbId').value);
-      if(!a||await claveArbitro($('arbClave').value,a.id)!==a.hash)throw Error('Revisá la clave.');
-      arbitroActivo=a.id;
-    }else{
-      const nombre=$('arbNombre').value.trim(),pago=$('arbPago').value,file=$('arbFoto').files[0];
-      if(!nombre)throw Error('Ingresá tu nombre.');
-      const a=modo==='editar'?d.personas.find(x=>x.id===arbitroActivo):{id:crypto.randomUUID()};
-      if(!a)return;
-      if(d.personas.some(x=>x.id!==a.id&&gavNorm(x.nombre)===gavNorm(nombre)))throw Error('Ya existe una ficha con ese nombre. Consultá a la Comisión.');
-      if(modo==='alta'){
-        const clave=$('arbClave').value;
-        if(clave.length<6)throw Error('Elegí una clave de al menos seis caracteres.');
-        a.hash=await claveArbitro(clave,a.id);d.personas.push(a);
-      }
-      if(file)a.foto=await achicarLogo(file,160);
-      Object.assign(a,{nombre,pago});guardarArbitraje(d);arbitroActivo=a.id;
-    }
-    closeModal();renderArbitros();
-  }catch(e){error.textContent=msgError(e);}finally{boton.disabled=false;}
+    closeModal(); refrescarArb(); aviso('Listo: árbitro guardado.');
+  } catch (e) { err.textContent = msgError(e); boton.disabled = false; }
 }
-function designarArbitro(id,quitar){
-  if(st.rol||!arbitroActivo||!fxPub(id))return;
-  if(IS_GAS){
-    if(!st.arbCred)return;
-    return llamar('arbitroDesignar',st.arbCred.id,st.arbCred.clave,id,!!quitar).then(r=>{st.arbGAS=r.datos;st.arbYo=r.yo;refrescarArb();aviso(quitar?'Listo: te bajaste de ese partido.':'Listo: quedaste anotado en ese partido.');}).catch(e=>aviso(msgError(e)));
+function arbQuitar(id) {
+  const a = datosArbitraje().personas.find(x => x.id === id);
+  if (st.rol !== 'comision' || !a) return;
+  modal('<h3>¿Quitar a ' + esc(arbNombre(a)) + '?</h3><p>Se borra su ficha y sale de los partidos donde estaba designado. No se puede deshacer.</p>' +
+    '<div class="btns"><button type="button" class="ghost" data-act="arbFicha" data-v="' + esc(a.id) + '">No, volver</button><button type="button" class="primary" data-act="arbQuitarOk" data-v="' + esc(a.id) + '">Sí, quitar</button></div>');
+}
+async function arbQuitarOk(id, boton) {
+  if (st.rol !== 'comision' || boton.disabled) return;
+  boton.disabled = true;
+  try {
+    if (IS_GAS) st.arbGAS = await llamar('comisionArbitro', st.clave, { accion: 'quitar', id });
+    else {
+      const d = datosArbitraje();
+      d.personas = d.personas.filter(x => x.id !== id);
+      Object.keys(d.partidos).forEach(k => { d.partidos[k] = d.partidos[k].filter(x => x !== id); if (!d.partidos[k].length) delete d.partidos[k]; });
+      guardarArbitraje(d);
+    }
+    closeModal(); refrescarArb(); aviso('Listo: árbitro quitado.');
+  } catch (e) { boton.disabled = false; aviso(msgError(e)); }
+}
+function arbDesignar(id) {
+  if (st.rol !== 'comision') return;
+  const f = fxPub(id);
+  if (!f) return;
+  const d = datosArbitraje(), ya = d.partidos[id] || [], l = d.personas.slice().sort(ordenArb);
+  modal('<h3>Árbitros del partido</h3><p><b>' + esc(f.local + ' vs ' + f.visitante) + '</b><br><small class="muted">' +
+    esc([f.categoria + ' · Fecha ' + Number(f.fechaNro), cuandoTexto_(f), f.sede].filter(Boolean).join(' · ')) + '</small></p>' +
+    (l.length ? '<p class="hint">Marcá uno o varios.</p><div class="arbchecks">' + l.map(a => '<label class="arbcheck"><input type="checkbox" value="' + esc(a.id) + '"' + (ya.includes(a.id) ? ' checked' : '') + '>' +
+      arbFoto(a, 'chica') + '<span>' + esc(arbNombre(a)) + '</span></label>').join('') + '</div>' : '<p class="empty">Primero cargá los árbitros en Administración › Árbitros.</p>') +
+    '<p role="status" id="arbError" class="hint"></p><div class="btns"><button type="button" class="ghost" data-act="close">Cancelar</button>' +
+    (l.length ? '<button type="button" class="primary" data-act="arbDesignarOk" data-id="' + esc(id) + '">Guardar</button>' : '') + '</div>');
+}
+async function arbDesignarOk(id, boton) {
+  if (st.rol !== 'comision' || boton.disabled) return;
+  const ids = [...document.querySelectorAll('.arbchecks input:checked')].map(x => x.value);
+  boton.disabled = true;
+  try {
+    if (IS_GAS) st.arbGAS = await llamar('comisionDesignar', st.clave, id, ids);
+    else {
+      const d = datosArbitraje(), antes = d.partidos[id] || [];
+      if (JSON.stringify(antes) !== JSON.stringify(ids)) {
+        gavNotice(d, [{ f: fxPub(id), replaced: antes.length > 0 }]);
+        if (ids.length) d.partidos[id] = ids; else delete d.partidos[id];
+        guardarArbitraje(d);
+      }
+    }
+    closeModal(); refrescarArb(); aviso(ids.length ? 'Listo: árbitros designados.' : 'Listo: el partido quedó sin árbitros.');
+  } catch (e) { boton.disabled = false; $('arbError').textContent = msgError(e); }
+}
+// el aviso de Novedades "Designaciones arbitrales · <competencia> · Fecha N" abre los partidos de esa fecha
+function verDesignaciones(j) {
+  const fc = ((st.pub || {}).fixtureCompleto || []).filter(f => f.id && f.categoria + ' · Fecha ' + f.fechaNro === j).sort(ordenPartido);
+  modal('<h3>Designaciones arbitrales</h3><p class="hint">' + esc(j) + '</p>' + (fc.map(f => '<div class="arbpart"><p><b>' + esc(f.local + ' vs ' + f.visitante) + '</b><small>' +
+    esc([cuandoTexto_(f), f.sede].filter(Boolean).join(' · ')) + '</small></p><p class="hint">' + (arbitrajeHtml(f) || 'Sin árbitros cargados') + '</p></div>').join('') ||
+    '<p class="empty">No encontré esos partidos.</p>') + '<button type="button" class="ghost wide" data-act="close">Cerrar</button>');
+}
+
+// ---------- PDF de la programación (Próximas fechas) ----------
+// Se arma en el celular con los datos del fixture: programación oficial (con árbitros) o solicitud de árbitros para GAVYM (sin árbitros).
+const PDF_W = { r: [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,556,222,556,333,1000,556,556,333,1000,667,333,1000,556,611,556,556,222,222,333,333,350,556,1000,333,1000,500,333,944,556,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],
+  b: [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,556,278,556,500,1000,556,556,333,1000,667,333,1000,556,611,556,556,278,278,500,500,350,556,1000,333,1000,556,333,944,556,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556] };
+const PDF_CP = { 0x20AC: 128, 0x201A: 130, 0x0192: 131, 0x201E: 132, 0x2026: 133, 0x2020: 134, 0x2021: 135, 0x02C6: 136, 0x2030: 137, 0x0160: 138, 0x2039: 139, 0x0152: 140, 0x017D: 142,
+  0x2018: 145, 0x2019: 146, 0x201C: 147, 0x201D: 148, 0x2022: 149, 0x2013: 150, 0x2014: 151, 0x02DC: 152, 0x2122: 153, 0x0161: 154, 0x203A: 155, 0x0153: 156, 0x017E: 158, 0x0178: 159 };
+function pdfCodigos(s) {
+  const out = [];
+  for (const ch of String(s == null ? '' : s).normalize('NFC')) {
+    const c = ch.codePointAt(0);
+    out.push((c >= 32 && c < 127) || (c >= 160 && c < 256) ? c : PDF_CP[c] || (c === 9 || c === 10 ? 32 : 63));
   }
-  const d=datosArbitraje(),ids=new Set(d.partidos[id]||[]);
-  if(quitar)ids.delete(arbitroActivo);else ids.add(arbitroActivo);
-  if((d.partidos[id]||[]).length===ids.size)return;gavNotice(d,[{f:fxPub(id),replaced:!!d.partidos[id]?.length}]);d.partidos[id]=[...ids];guardarArbitraje(d);renderNovedades();renderArbitros();renderFixture();renderProxima();
+  return out;
 }
+const pdfAncho = (s, neg, tam) => pdfCodigos(s).reduce((t, c) => t + ((neg ? PDF_W.b : PDF_W.r)[c - 32] || 556), 0) * tam / 1000;
+function pdfCortar(s, neg, tam, max) {
+  const out = [];
+  String(s == null ? '' : s).split('\n').forEach(par => {
+    let l = '';
+    par.split(/\s+/).filter(Boolean).forEach(p => {
+      const prueba = l ? l + ' ' + p : p;
+      if (!l || pdfAncho(prueba, neg, tam) <= max) l = prueba; else { out.push(l); l = p; }
+      while (pdfAncho(l, neg, tam) > max && l.length > 1) {   // una palabra que no entra: se corta
+        let k = l.length - 1;
+        while (k > 1 && pdfAncho(l.slice(0, k), neg, tam) > max) k--;
+        out.push(l.slice(0, k)); l = l.slice(k);
+      }
+    });
+    out.push(l);
+  });
+  return out;
+}
+// el escudo de la comisión como JPEG (para meterlo en el PDF); si no se puede, el PDF va sin escudo
+let pdfLogoProm = null;
+function pdfLogo() {
+  if (pdfLogoProm) return pdfLogoProm;
+  pdfLogoProm = new Promise(ok => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+        cv.width = cv.height = 240; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 240, 240);
+        const k = Math.min(240 / img.naturalWidth, 240 / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+        ctx.drawImage(img, (240 - w) / 2, (240 - h) / 2, w, h);
+        const b = atob(cv.toDataURL('image/jpeg', 0.9).split(',')[1]), u = new Uint8Array(b.length);
+        for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+        ok({ w: 240, h: 240, bytes: u });
+      } catch (e) { ok(null); }
+    };
+    img.onerror = () => ok(null);
+    img.src = st.logoCom || LOGO_COMISION_BASE;
+    setTimeout(() => ok(null), 4000);
+  });
+  return pdfLogoProm;
+}
+// op: { tipo: 'oficial' | 'solicitud', grupos: [{ titulo, dias: [{ dia, partidos: [{ hora, cancha, local, visitante, nota, arbitros: [] }] }], libre }], logo, generado }
+function pdfProgramacionBytes(op) {
+  const W = 595.28, H = 841.89, M = 36, CW = W - 2 * M, PIE = 44, oficial = op.tipo === 'oficial';
+  const cols = oficial ? [['Hora', 62], ['Cancha', 128], ['Partido', 192], ['Árbitros', CW - 382]] : [['Hora', 62], ['Cancha', 170], ['Partido', CW - 232]];
+  const paginas = [];
+  let c = null, y = 0;
+  const n2 = n => (Math.round(n * 100) / 100).toString();
+  const rgb = h => [1, 3, 5].map(i => (parseInt(h.substr(i, 2), 16) / 255).toFixed(3)).join(' ');
+  const hex = s => '<' + pdfCodigos(s).map(b => b.toString(16).padStart(2, '0')).join('') + '>';
+  const T = (x, yt, s, tam, neg, col) => c.push('BT /' + (neg ? 'F2' : 'F1') + ' ' + tam + ' Tf ' + rgb(col || '#1c1b45') + ' rg ' + n2(x) + ' ' + n2(H - yt) + ' Td ' + hex(s) + ' Tj ET');
+  const TD = (xd, yt, s, tam, neg, col) => T(xd - pdfAncho(s, neg, tam), yt, s, tam, neg, col);   // alineado a la derecha
+  const R = (x, yt, w, h, col) => c.push(rgb(col) + ' rg ' + n2(x) + ' ' + n2(H - yt - h) + ' ' + n2(w) + ' ' + n2(h) + ' re f');
+  const L = (x1, yt, x2, col, g) => c.push(rgb(col) + ' RG ' + (g || 0.6) + ' w ' + n2(x1) + ' ' + n2(H - yt) + ' m ' + n2(x2) + ' ' + n2(H - yt) + ' l S');
+  const circulo = (cx, cy, r) => { const k = 0.5523 * r, Y = H - cy;
+    return n2(cx + r) + ' ' + n2(Y) + ' m ' + [[cx + r, Y + k, cx + k, Y + r, cx, Y + r], [cx - k, Y + r, cx - r, Y + k, cx - r, Y], [cx - r, Y - k, cx - k, Y - r, cx, Y - r], [cx + k, Y - r, cx + r, Y - k, cx + r, Y]]
+      .map(p => p.map(n2).join(' ') + ' c').join(' '); };
+  function pagina() {
+    c = []; paginas.push(c);
+    R(0, 0, W, 78, '#4040b4'); R(0, 78, W, 4, '#dceb56');
+    c.push('1 1 1 rg ' + circulo(M + 25, 39, 26) + ' f');
+    if (op.logo) c.push('q ' + circulo(M + 25, 39, 24) + ' W n 48 0 0 48 ' + n2(M + 1) + ' ' + n2(H - 63) + ' cm /Im1 Do Q');
+    T(M + 62, 36, 'Torneo 2027 - Mamis Hockey Neuquén', 17, true, '#ffffff');
+    T(M + 62, 54, 'Comisión de Mamis Neuquén', 11, false, '#dceb56');
+    y = 106;
+  }
+  const lineaH = t => t * 1.22;
+  function cabeceraTabla() {
+    R(M, y, CW, 18, '#f1f1fb');
+    let x = M;
+    cols.forEach(([t, w]) => { T(x + 6, y + 12.2, t.toUpperCase(), 7.6, true, '#5a5980'); x += w; });
+    y += 18;
+  }
+  function tituloGrupo(g, sigue) {
+    R(M, y, CW, 26, '#ecebfb'); R(M, y, 5, 26, '#4040b4');
+    T(M + 14, y + 17.5, g.titulo + (sigue ? ' (continúa)' : ''), 12.5, true, '#1c1b45');
+    const dias = g.dias.map(d => d.dia).filter(Boolean);
+    if (g.dias.length === 1 && dias.length === 1) { const t = fmtLargo_(dias[0]); TD(M + CW - 10, y + 17, t.charAt(0).toUpperCase() + t.slice(1), 10, false, '#4040b4'); }
+    y += 32;
+  }
+  const lugar = h => y + h <= H - PIE;
+  pagina();
+  // título del documento (solo arriba de la primera hoja)
+  T(M, y + 8, oficial ? 'Programación oficial' : 'Solicitud de árbitros', 20, true, '#1c1b45');
+  TD(M + CW, y + 8, 'Generado el ' + op.generado, 8.5, false, '#5a5980');
+  y += 22;
+  const intro = oficial ? 'Partidos de las fechas elegidas, ordenados por día, horario y cancha, con los árbitros designados hasta el momento.'
+    : 'La Comisión de Mamis Neuquén solicita a GAVYM la designación de árbitros para los partidos que se detallan a continuación.';
+  pdfCortar(intro, false, 10, CW).forEach(l => { T(M, y + 6, l, 10, false, '#3a3966'); y += 13; });
+  y += 12;
+  op.grupos.forEach((g, gi) => {
+    if (gi && !lugar(26 + 32 + 18 + 40)) pagina(); else if (gi) y += 8;
+    if (!lugar(32 + 18 + 40)) pagina();
+    tituloGrupo(g, false);
+    g.dias.forEach(d => {
+      const varios = g.dias.length > 1 || !d.dia;
+      const subt = () => { if (!varios) return; const t = d.dia ? fmtLargo_(d.dia) : 'Día a confirmar'; T(M + 2, y + 10, t.charAt(0).toUpperCase() + t.slice(1), 10.5, true, '#4040b4'); y += 16; };
+      if (!lugar((varios ? 16 : 0) + 18 + 40)) { pagina(); tituloGrupo(g, true); }
+      subt(); cabeceraTabla();
+      d.partidos.forEach((p, pi) => {
+        const celdas = [
+          [p.hora ? p.hora + ' hs' : 'A confirmar', !!p.hora, p.hora ? 10 : 8.5, p.hora ? '#1c1b45' : '#8a89a8'],
+          [p.cancha || 'Cancha a confirmar', false, 9.5, p.cancha ? '#1c1b45' : '#8a89a8'],
+          [p.local + ' vs ' + p.visitante + (p.nota ? '\n' + p.nota : ''), true, 10, '#1c1b45'],
+          [p.arbitros && p.arbitros.length ? p.arbitros.join('\n') : 'Por designar', false, 9.5, p.arbitros && p.arbitros.length ? '#1c1b45' : '#8a89a8']
+        ].slice(0, cols.length).map((x, i) => {
+          let ls = pdfCortar(x[0], x[1], x[2], cols[i][1] - 12);
+          if (i === 2 && p.nota) {   // la aclaración va en letra chica, debajo del partido
+            const nl = pdfCortar(p.nota, false, 8.5, cols[i][1] - 12), pl = pdfCortar(p.local + ' vs ' + p.visitante, true, 10, cols[i][1] - 12);
+            return { ls: pl.map(t => [t, true, 10, '#1c1b45']).concat(nl.map(t => [t, false, 8.5, '#6f4a00'])) };
+          }
+          return { ls: ls.map(t => [t, x[1], x[2], x[3]]) };
+        });
+        const alto = Math.max(...celdas.map(k => k.ls.reduce((t, l) => t + lineaH(l[2]), 0))) + 12;
+        if (!lugar(alto)) { pagina(); tituloGrupo(g, true); subt(); cabeceraTabla(); }
+        if (pi % 2) R(M, y, CW, alto, '#fafafe');
+        let x = M;
+        celdas.forEach((k, i) => {
+          let yy = y + 6;
+          k.ls.forEach(([t, neg, tam, col]) => { yy += lineaH(tam); T(x + 6, yy - tam * 0.28, t, tam, neg, col); });
+          x += cols[i][1];
+        });
+        y += alto;
+        L(M, y, M + CW, '#dcdcf3', 0.6);
+      });
+      y += 6;
+    });
+    if (g.libre) { if (!lugar(16)) pagina(); T(M + 2, y + 10, 'Libre: ' + g.libre, 9.5, false, '#5a5980'); y += 16; }
+    y += 6;
+  });
+  if (!oficial) {
+    const cierre = pdfCortar('Muchas gracias. Ante cualquier cambio de día, horario o cancha, la Comisión lo informará a la brevedad.', false, 10, CW);
+    if (!lugar(cierre.length * 13 + 20)) pagina();
+    y += 8; cierre.forEach(l => { T(M, y + 6, l, 10, false, '#3a3966'); y += 13; });
+    y += 18; T(M, y, 'Comisión de Mamis Neuquén', 10.5, true, '#1c1b45');
+  }
+  // pie de cada hoja
+  paginas.forEach((pg, i) => {
+    c = pg;
+    L(M, H - 30, M + CW, '#dcdcf3', 0.6);
+    T(M, H - 17, 'Torneo 2027 - Mamis Hockey Neuquén · Comisión de Mamis Neuquén', 8, false, '#5a5980');
+    TD(M + CW, H - 17, 'Hoja ' + (i + 1) + ' de ' + paginas.length, 8, false, '#5a5980');
+  });
+  // armado del archivo PDF
+  const partes = [], offs = [];
+  let largo = 0;
+  const pon = x => { const u = typeof x === 'string' ? Uint8Array.from(x, ch => ch.charCodeAt(0) & 255) : x; partes.push(u); largo += u.length; };
+  const obj = (n, cuerpo) => { offs[n] = largo; pon(n + ' 0 obj\n'); (Array.isArray(cuerpo) ? cuerpo : [cuerpo]).forEach(pon); pon('\nendobj\n'); };
+  const titulo = (oficial ? 'Programación oficial' : 'Solicitud de árbitros') + ' - Torneo 2027 - Mamis Hockey Neuquén';
+  const utf16 = s => '<FEFF' + Array.from(s).map(ch => ch.charCodeAt(0).toString(16).padStart(4, '0')).join('') + '>';
+  const primera = 6, nObjs = primera + paginas.length * 2;
+  pon('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Count ' + paginas.length + ' /Kids [' + paginas.map((_, i) => (primera + i * 2) + ' 0 R').join(' ') + '] >>');
+  obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  if (op.logo) obj(5, ['<< /Type /XObject /Subtype /Image /Width ' + op.logo.w + ' /Height ' + op.logo.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + op.logo.bytes.length + ' >>\nstream\n', op.logo.bytes, '\nendstream']);
+  else obj(5, '<< /Title ' + utf16(titulo) + ' >>');
+  paginas.forEach((pg, i) => {
+    const n = primera + i * 2, cont = pg.join('\n');
+    obj(n, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>' + (op.logo ? ' /XObject << /Im1 5 0 R >>' : '') + ' >> /Contents ' + (n + 1) + ' 0 R >>');
+    obj(n + 1, ['<< /Length ' + cont.length + ' >>\nstream\n', cont, '\nendstream']);
+  });
+  const info = nObjs;
+  obj(info, '<< /Title ' + utf16(titulo) + ' /Author ' + utf16('Comisión de Mamis Neuquén') + ' /Creator (Torneo 2027 - Mamis Hockey Neuquen) >>');
+  const xref = largo;
+  pon('xref\n0 ' + (info + 1) + '\n0000000000 65535 f \n');
+  for (let i = 1; i <= info; i++) pon((offs[i] === undefined ? '0000000000 65535 f ' : String(offs[i]).padStart(10, '0') + ' 00000 n ') + '\n');
+  pon('trailer\n<< /Size ' + (info + 1) + ' /Root 1 0 R /Info ' + info + ' 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+  const out = new Uint8Array(largo);
+  let k = 0;
+  partes.forEach(u => { out.set(u, k); k += u.length; });
+  return { bytes: out, hojas: paginas.length };
+}
+// Ventana para elegir el tipo de PDF y las fechas
+function pdfProgramacion() {
+  const r = st.pub;
+  if (!r) return;
+  const fc = (r.fixtureCompleto || []).filter(f => f.id), fechas = fechasFx(fc);
+  if (!fechas.length) return aviso('Todavía no hay fixture cargado.');
+  const prox = new Set((r.proxima || []).map(f => f.categoria + '|' + Number(f.fechaNro)));
+  const deFecha = g => fc.filter(f => f.categoria === g.cat && Number(f.fechaNro) === g.n);
+  if (!fechas.some(g => prox.has(g.k))) { const sig = fechas.find(g => deFecha(g).some(f => !f.res && !f.enVerif)); if (sig) prox.add(sig.k); }
+  const comi = st.rol === 'comision';
+  modal('<h3>PDF de la programación</h3>' +
+    (comi ? '<fieldset class="pdfgrupo"><legend>¿Qué PDF querés?</legend>' +
+      '<label class="pdfop"><input type="radio" name="pdfTipo" value="oficial" checked><span><b>Programación oficial</b><small>Con los árbitros designados.</small></span></label>' +
+      '<label class="pdfop"><input type="radio" name="pdfTipo" value="solicitud"><span><b>Solicitud de árbitros</b><small>Sin árbitros, para pedirlos a GAVYM.</small></span></label></fieldset>' : '') +
+    '<fieldset class="pdfgrupo"><legend>¿Qué fechas?</legend><label class="pdfop pdftodas"><input type="checkbox" id="pdfTodas"><span><b>Todas las fechas</b></span></label><div id="pdfFechas">' +
+    fechas.map(g => '<label class="pdfop"><input type="checkbox" value="' + esc(g.k) + '"' + (prox.has(g.k) ? ' checked' : '') + '><span><b>' + esc(g.cat + ' · Fecha ' + g.n) + '</b><small>' +
+      esc((g.dia ? fmtDia(g.dia) : 'Día a confirmar') + (deFecha(g).every(f => f.res || f.enVerif) ? ' · ya jugada' : '')) + '</small></span></label>').join('') + '</div></fieldset>' +
+    '<p role="status" id="pdfEstado" class="hint"></p><div class="btns" id="pdfBtns"><button type="button" class="ghost" data-act="close">Cancelar</button><button type="button" class="primary" data-act="pdfGenerar">Generar PDF</button></div>');
+  const todas = $('pdfTodas'), cajas = [...document.querySelectorAll('#pdfFechas input')];
+  const marcar = () => { const n = cajas.filter(x => x.checked).length; todas.checked = n === cajas.length; todas.indeterminate = n > 0 && n < cajas.length; };
+  todas.onchange = () => { cajas.forEach(x => { x.checked = todas.checked; }); marcar(); };
+  cajas.forEach(x => { x.onchange = marcar; });
+  marcar();
+  pdfLogo();
+}
+async function pdfGenerar(boton) {
+  const r = st.pub, est = $('pdfEstado');
+  if (!r || boton.disabled) return;
+  const elegidas = [...document.querySelectorAll('#pdfFechas input:checked')].map(x => x.value);
+  if (!elegidas.length) { est.textContent = 'Marcá al menos una fecha.'; return; }
+  const tipo = st.rol === 'comision' && (document.querySelector('[name=pdfTipo]:checked') || {}).value === 'solicitud' ? 'solicitud' : 'oficial';
+  boton.disabled = true; est.textContent = 'Armando el PDF…';
+  try {
+    const fc = (r.fixtureCompleto || []).filter(f => f.id), fechas = fechasFx(fc).filter(g => elegidas.includes(g.k)).map((g, i) => ({ g, i }))
+      .sort((x, y) => (x.g.dia || '9999').localeCompare(y.g.dia || '9999') || x.i - y.i).map(x => x.g);   // en orden de calendario
+    const grupos = fechas.map(g => {
+      const ps = fc.filter(f => f.categoria === g.cat && Number(f.fechaNro) === g.n).sort(ordenPartido), dias = [];
+      ps.forEach(f => {
+        let d = dias.find(x => x.dia === (f.dia || ''));
+        if (!d) dias.push(d = { dia: f.dia || '', partidos: [] });
+        d.partidos.push({ hora: f.hora || '', cancha: (f.sede || '').trim(), local: f.local, visitante: f.visitante,
+          nota: f.suspendido && !f.res && !f.enVerif ? 'Partido suspendido: se recupera ' + (f.dia ? 'el ' + fmtCorto_(f.dia) : 'en un día a confirmar') : '',
+          arbitros: tipo === 'oficial' ? designados(f.id).map(arbNombre) : [] });
+      });
+      dias.sort((a, b) => (a.dia || '9999').localeCompare(b.dia || '9999'));
+      return { titulo: g.cat + ' · Fecha ' + g.n, dias, libre: libreFixture_(CFG.categorias, fc, g.cat, g.n) || '' };
+    });
+    const ahora = new Date(), dos = n => String(n).padStart(2, '0');
+    const generado = dos(ahora.getDate()) + '/' + dos(ahora.getMonth() + 1) + '/' + ahora.getFullYear() + ' a las ' + dos(ahora.getHours()) + ':' + dos(ahora.getMinutes()) + ' hs';
+    const logo = await pdfLogo();
+    const res = pdfProgramacionBytes({ tipo, grupos, logo, generado });
+    const cual = fechas.length === fechasFx(fc).length ? 'Todas las fechas' : fechas.length === 1 ? fechas[0].cat + ' Fecha ' + fechas[0].n : fechas.length + ' fechas';
+    const nombre = (tipo === 'oficial' ? 'Programación oficial' : 'Solicitud de árbitros') + ' - ' + cual + '.pdf';
+    st.pdfProg = { file: new File([res.bytes], nombre, { type: 'application/pdf' }), bytes: res.bytes, nombre,
+      texto: (tipo === 'oficial' ? 'Programación oficial' : 'Solicitud de árbitros') + ' · Torneo 2027 - Mamis Hockey Neuquén' };
+    let comparte = false;
+    try { comparte = !!(navigator.canShare && navigator.canShare({ files: [st.pdfProg.file] })); } catch (e) { comparte = false; }
+    est.innerHTML = '<b>Listo:</b> ' + esc(nombre) + ' (' + res.hojas + (res.hojas === 1 ? ' hoja' : ' hojas') + ').';
+    $('pdfBtns').innerHTML = '<button type="button" class="ghost" data-act="close">Cerrar</button>' +
+      (comparte ? '<button type="button" class="ghost" data-act="pdfDescargar">Descargar</button><button type="button" class="primary" data-act="pdfCompartir">Compartir (WhatsApp, correo…)</button>'
+        : '<button type="button" class="primary" data-act="pdfDescargar">Descargar PDF</button>');
+  } catch (e) { est.textContent = 'No se pudo armar el PDF. ' + msgError(e); boton.disabled = false; }
+}
+async function pdfCompartir() {
+  const p = st.pdfProg;
+  if (!p) return;
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [p.file], text: p.texto })) { await navigator.share({ files: [p.file], title: p.nombre, text: p.texto }); return; }
+    if (navigator.canShare && navigator.canShare({ files: [p.file] })) { await navigator.share({ files: [p.file], title: p.nombre }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  pdfDescargar();
+}
+function pdfDescargar() {
+  const p = st.pdfProg;
+  if (!p) return;
+  let b = '';
+  for (let i = 0; i < p.bytes.length; i += 0x8000) b += String.fromCharCode.apply(null, p.bytes.subarray(i, i + 0x8000));
+  const a = document.createElement('a');
+  a.href = 'data:application/pdf;base64,' + btoa(b); a.download = p.nombre;
+  document.body.appendChild(a); a.click(); a.remove();
+  const est = $('pdfEstado');
+  if (est) est.insertAdjacentHTML('beforeend', '<br>Si no se descargó, probá con el botón Compartir o desde otro navegador.');
+}
+
 function fxCard(f, sedes) {
   const arbitraje=arbitrajeHtml(f);
   return `<div class="fx">
@@ -6837,7 +7103,8 @@ function fxCard(f, sedes) {
       <div class="fxmeta${cuandoTexto_(f) ? '' : ' pend'}">${esc(cuandoTexto_(f) || 'Día y hora a confirmar')}</div>
       ${f.sede ? sedeHtml(f, sedes) : '<div class="fxsede"><span class="pend">Cancha a confirmar</span></div>'}
       ${f.suspendido ? `<p class="hint">${esc(f.suspendido.replace(/\. Avisó:.*$/, ''))}.</p>` : ''}
-      ${arbitraje ? '<p class="hint">'+arbitraje+'</p>' : ''}
+      ${arbitraje ? '<p class="hint arbline">'+arbitraje+'</p>' : ''}
+      ${st.rol === 'comision' && !f.res && !f.enVerif ? `<button type="button" class="ghost sm" data-act="arbDesignar" data-id="${esc(f.id)}">${designados(f.id).length ? 'Cambiar árbitros' : 'Designar árbitros'}</button>` : ''}
       <div class="mapabox" id="mapa-${esc(f.id)}" hidden></div>
       ${st.rol === 'delegada' ? `<button type="button" class="ghost sm" data-act="pEditar" data-id="${esc(f.id)}">${cuandoTexto_(f) || f.sede ? 'Cambiar día, hora o cancha' : 'Cargar día, hora y cancha'}</button>` : ''}
       <button type="button" class="ghost sm" data-act="flyer" data-id="${esc(f.id)}" style="margin-top:8px">Armar flyer del partido</button>
@@ -6894,7 +7161,7 @@ function renderProxima() {
   const libres=st.canchaProxima?'':grupos.map(k=>{const [cat,n]=k.split('|');const eq=libreFixture_(CFG.categorias,fc.length?fc:prox,cat,Number(n));return eq&&(!st.equipoProximo||st.equipoProximo===eq)?'<p class="hint libre">'+esc(cat)+' · Fecha '+esc(n)+' · Libre: '+esc(eq)+'</p>':'';}).join('');
   const cruces=filtro+dias.map(d=>'<section class="sec"><h2>'+esc(d?fmtLargo_(d):'Día a confirmar')+'</h2>'+visibles.filter(f=>(f.dia||'')===d).map(f=>'<p class="grupo">'+esc(f.categoria)+' · Fecha '+Number(f.fechaNro)+(rec.includes(f)?' · Recuperación':'')+'</p>'+fxCard(f,r.sedes)).join('')+'</section>').join('')+libres+
     (!partidos.length?'<p class="empty">Todavía no hay partidos para la próxima fecha.</p>':!visibles.length&&!libres?'<p class="empty">No hay partidos con los filtros elegidos.</p>':'');
-  $('pLista').innerHTML = avisoLibre + (sinP ? (encuentros.length ? '<details class="mas"><summary>Ver próximos cruces</summary>'+cruces+'</details>' : '') : cruces) +
+  $('pLista').innerHTML = (fc.length ? '<button type="button" class="ghost wide pdfbtn" data-act="pdfProg">📄 PDF de la programación</button>' : '') + avisoLibre + (sinP ? (encuentros.length ? '<details class="mas"><summary>Ver próximos cruces</summary>'+cruces+'</details>' : '') : cruces) +
     '<p class="hint">El fixture completo, con las fechas que vienen y las fechas para recuperar, está en la pestaña <b>Fixture</b>.</p>';
   if (!IS_GAS && prox.concat(rec).some(f => f.sede)) $('pLista').insertAdjacentHTML('beforeend', '<p class="hint">"Cómo llegar" abre la cancha en Google Maps. Si en esta vista de prueba no se abre, tocá "Copiar link" y pegalo en el navegador o en Maps. En la app instalada el botón es "Ver mapa y cómo llegar": el mapa se ve adentro de la app, con un botón para volver.</p>');
 }
@@ -6990,6 +7257,7 @@ function renderPublico() {
   renderSanciones();
   renderEquiposPublico();
   renderArbitros();
+  if (st.tab === 'comision' && st.adm && st.adm.sec === 'arbitros') renderAdmArbitros();
   if (!r) return;
   renderProxima();
   renderFixture();
@@ -7234,7 +7502,7 @@ function setTab(t, desdeAdministracion = false) {
   if (st.edit && t !== 'cargar') salirEdicion();          // si sale de la corrección sin guardar, no queda nada a medias
   st.tab = t;
   if($('portada').hidden && !st.omitirUso) registrarUso(t,t==='comision' && areasAdm[st.adm.sec]?st.adm.sec:null);
-  document.body.classList.toggle('mh-isolated', t === 'anterior' || t === 'reglamento' || t === 'arbitros');
+  document.body.classList.toggle('mh-isolated', t === 'anterior' || t === 'reglamento');
   try { sessionStorage.setItem(PREF_ + 'cp-vista', t); } catch (e) { /* sin memoria de la pestaña */ }
   Object.keys(VISTAS).forEach(k => { $(VISTAS[k][0]).hidden = k !== t; });
   $('hCargar').hidden = t !== 'cargar';
@@ -7244,6 +7512,7 @@ function setTab(t, desdeAdministracion = false) {
   // el título grande solo hace falta si la pantalla no tiene su pestaña marcada (Reglamento, Otras competencias…)
   $('h1').hidden = [...document.querySelectorAll('[data-tab]')].some(b => b.dataset.tab === t && !b.hidden && !b.closest('[hidden]'));
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === t)));
+  eqArbMarcar(t);
   const activa = document.querySelector('#tabs [aria-pressed=true], #tabs2 [aria-pressed=true]');
   if (activa && activa.scrollIntoView) try { activa.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* navegadores viejos */ }
   if (t === 'comision') { mostrarAdm(); if (st.adm.datos) renderComision(); cargarComision(); }
@@ -8156,19 +8425,20 @@ document.addEventListener('click', e => {
     case 'admSec': if(st.rol==='comision')registrarUso('comision',areasAdm[b.dataset.v]?b.dataset.v:null); mostrarAdm(b.dataset.v); return window.scrollTo(0, 0);
     case 'visActualizar': return cargarVisitas();
     case 'actualizar': return actualizar();
-    case 'arbAlta': return fichaArbitro('alta');
-    case 'arbEditar': return fichaArbitro('editar');
-    case 'arbEntrar': return fichaArbitro('entrar');
-    case 'arbSalir': arbitroActivo=null;st.arbCred=null;st.arbYo=null;return renderArbitros();
-    case 'arbGuardar': return guardarFichaArbitro(b.dataset.v,b);
-    case 'arbDesignar': return designarArbitro($('arbPartido').value,false);
-    case 'arbRetirar': return designarArbitro(b.dataset.id,true);
-    case 'ptArbitros':
-      ++intentoPerfil; activarPerfil(null,null); ocultarPortada(); return setTab('arbitros');
-    case 'gavOpen': return gavOpen(b.dataset.v||'');
-    case 'gavConfirm': return gavConfirm();
+    case 'eqArbMenu': return eqArbMenu();
+    case 'verArbitro': return verArbitro(b.dataset.v);
+    case 'arbFicha': return arbFicha(b.dataset.v || '');
+    case 'arbGuardar': return guardarArbitro(b.dataset.v || '', b);
+    case 'arbQuitar': return arbQuitar(b.dataset.v);
+    case 'arbQuitarOk': return arbQuitarOk(b.dataset.v, b);
+    case 'arbDesignar': return arbDesignar(b.dataset.id);
+    case 'arbDesignarOk': return arbDesignarOk(b.dataset.id, b);
+    case 'verDesignaciones': return verDesignaciones(b.dataset.v || '');
+    case 'pdfProg': return pdfProgramacion();
+    case 'pdfGenerar': return pdfGenerar(b);
+    case 'pdfCompartir': return pdfCompartir();
+    case 'pdfDescargar': return pdfDescargar();
     case 'gavPremio': st['premio'+b.dataset.k]=b.dataset.v;return renderInicio();
-    case 'consultaArbitraje': return consultaArbitraje(b.dataset.id);
     case 'ptPublico': return elegirPerfil(null);
     case 'verAnterior': closeModal(); st.antDesde = st.tab; return setTab('anterior');
     case 'ptAnterior': st.antDesde = 'portada'; ocultarPortada(); return setTab('anterior');
