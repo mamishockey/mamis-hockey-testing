@@ -16,7 +16,7 @@ window.addEventListener('error', function (e) {
   } catch (x) {}
   var cola = '';
   try { var ss = document.getElementsByTagName('script'), s = ss[ss.length - 1]; cola = ' | scripts=' + ss.length + ' largo=' + s.text.length + ' final=' + JSON.stringify(s.text.slice(-160)); } catch (x) {}
-  /* testing: no remote logging */
+  try { google.script.run.registrarErrorCliente(msg + cola + ' | ' + navigator.userAgent); } catch (x) {}   /* en GitHub (pruebas) no hay google: no se manda nada */
 });
 </script>
 <meta charset="utf-8">
@@ -876,6 +876,9 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 .mh-fadm{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
 .mh-fadm img{width:40px;height:46px;object-fit:cover;border-radius:42%}
 .mh-fadm span{flex:1;min-width:0;font-size:14px}
+
+/* app real: lo que todavía no se guarda en la planilla queda oculto */
+.en-gas .solo-pruebas,.en-gas .acceso-arbitral,.en-gas [data-act=gavOpen],.en-gas [data-act=falloTD],.en-gas #gavAwards{display:none!important}
 </style>
 <style> .mh-crest .esc{height:64px;max-width:90px;object-fit:contain;margin:0} </style>
 <!-- V71 TESTING: audio editor and birthday layout -->
@@ -1382,7 +1385,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
     </section>
     <section class="sec">
       <h2>Historial de suspensiones</h2>
-      <p class="hint">Todas las suspensiones del torneo por acumulación de tarjetas: cuándo se sancionó cada jugadora, en qué partido le tocaba cumplir y si la cumplió según la planilla verificada. Desde acá podés registrar lo que resolvió el Tribunal. En testing, los fallos se guardan en este navegador.</p>
+      <p class="hint">Todas las suspensiones del torneo por acumulación de tarjetas: cuándo se sancionó cada jugadora, en qué partido le tocaba cumplir y si la cumplió según la planilla verificada.<span class="solo-pruebas"> Desde acá podés registrar lo que resolvió el Tribunal. En testing, los fallos se guardan en este navegador.</span></p>
       <div class="field"><label for="hsEq">Equipo</label><select class="in" id="hsEq"></select></div>
       <div id="hsLista"></div>
     </section>
@@ -1511,7 +1514,9 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 
 <script>
 {
-const IS_GAS = false; // testing: no production backend
+const IS_GAS = !!(window.google && google.script && google.script.run);   // en GitHub (pruebas) es false: nunca toca la app real
+const PREF_ = IS_GAS ? '' : 'mamis-testing:';   // la app real usa la memoria de siempre; las pruebas, la suya
+if (IS_GAS) document.documentElement.classList.add('en-gas');
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Memoria del celular. En el iPhone, la app instalada desde la página de entrada (mamishockey.github.io) guarda todo
@@ -1520,10 +1525,10 @@ const PUENTE = { activo: false, datos: {} };
 const store = {
   get(k) {
     if (PUENTE.activo && Object.prototype.hasOwnProperty.call(PUENTE.datos, k)) return PUENTE.datos[k];
-    try { return JSON.parse(localStorage.getItem("mamis-testing:" + k)); } catch (e) { return null; }
+    try { return JSON.parse(localStorage.getItem(PREF_ + k)); } catch (e) { return null; }
   },
   set(k, v) {
-    try { localStorage.setItem("mamis-testing:" + k, JSON.stringify(v)); } catch (e) { /* sin lugar o sin permiso */ }
+    try { localStorage.setItem(PREF_ + k, JSON.stringify(v)); } catch (e) { /* sin lugar o sin permiso */ }
     if (PUENTE.activo) { PUENTE.datos[k] = v; try { window.top.postMessage({ cpStore: 'set', k: k, v: v }, '*'); } catch (e) { /* sin página de entrada */ } }
   }
 };
@@ -1704,7 +1709,7 @@ function textoMedidaTD(s) {
 function sanciones_(cfg, comps, datos, hasta) {
   const ps = datos.partidos || [], fx = datos.fixture || [];
   const jugados = new Map(ps.filter(p=>p.dia && p.dia<=hasta).map(p=>[claveCruceTD(p),p]));
-  const resoluciones = store.get('resoluciones-td-'+(cfg.torneo || cfg.liga || 'torneo')) || {};
+  const resoluciones = datos.resolucionesTD || (typeof store !== 'undefined' ? store.get('resoluciones-td-'+(cfg.torneo || cfg.liga || 'torneo')) : null) || {};
   const ocupados = new Map(), repeticiones = new Map();
   const etapas = cfg.tarjetasPorEtapa ? ['regular','copas'] : ['regular'];
   const todas = etapas.flatMap(et=>suspensiones_(cfg,ps,hasta,et)).sort((a,b)=>a.dia.localeCompare(b.dia));
@@ -3812,11 +3817,11 @@ const msgError = err => (err && err.message) || String(err || 'Algo salió mal.'
 
 let intentoPerfil = 0;
 function guardarPerfilPestana(rol) {
-  try { sessionStorage.setItem('mamis-testing:perfil',rol || 'publico'); } catch(e) {}
+  try { sessionStorage.setItem(PREF_ + 'perfil',rol || 'publico'); } catch(e) {}
 }
 function restaurarPerfilPestana() {
   let perfil;
-  try { perfil=sessionStorage.getItem('mamis-testing:perfil'); } catch(e) {}
+  try { perfil=sessionStorage.getItem(PREF_ + 'perfil'); } catch(e) {}
   if(perfil==='delegada' || perfil==='comision'){
     st.clave=store.get('cp-acceso-'+perfil);
     st.rol=st.clave ? perfil : null;
@@ -3904,6 +3909,11 @@ function abrirUso(){
   }).catch(e=>{baseUso=null;throw e;});
   return baseUso;
 }
+// app real: se juntan y se mandan de a varios (a los 15 segundos o al salir de la app); no se guarda quién es cada persona
+let usoPend={},usoT=null;
+function usoSumar(claves){claves.forEach(k=>{usoPend[k]=(usoPend[k]||0)+1;});clearTimeout(usoT);usoT=setTimeout(usoMandar,15000);}
+function usoMandar(){clearTimeout(usoT);const x=usoPend;usoPend={};if(!Object.keys(x).length)return;try{google.script.run.withFailureHandler(()=>{}).registrarUso(x);}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(IS_GAS&&document.visibilityState==='hidden')usoMandar();});
 function registrarUso(vista,area){
   const perfil=vista==='arbitros'?'arbitros':st.rol||'publico';
   const seccion=area?'Administración · '+areasAdm[area]:vista==='otras'?(st.otras==='seven'?'Seven':'Nacional'):VISTAS[vista][1];
@@ -3912,6 +3922,7 @@ function registrarUso(vista,area){
   const claves=['s/'+seccion,'f/'+Math.floor(hora/6)];
   if(perfilUso!==perfil)claves.push('p/'+perfil);
   perfilUso=perfil;seccionUso=seccion;
+  if(IS_GAS){usoSumar(claves);return;}
   abrirUso().then(db=>{
     const tabla=db.transaction('totales','readwrite').objectStore('totales');
     claves.forEach(k=>{const r=tabla.get(k);r.onsuccess=()=>tabla.put((r.result||0)+1,k);});
@@ -3921,11 +3932,15 @@ async function cargarVisitas(){
   if(st.rol!=='comision')return;
   const el=$('visBox');
   try{
+    let valores,desde='';
+    if(IS_GAS){el.innerHTML='<p class="hint">Cargando…</p>';const r=await llamar('comisionUso',st.clave);valores=r.valores||{};desde=r.desde||'';}
+    else{
     const db=await abrirUso();
-    const valores=await new Promise((ok,no)=>{
+    valores=await new Promise((ok,no)=>{
       const tabla=db.transaction('totales').objectStore('totales'),r=tabla.openCursor(),v={};
       r.onsuccess=()=>{const c=r.result;if(!c)return ok(v);v[c.key]=c.value;c.continue();};r.onerror=()=>no(r.error);
     });
+    }
     if(st.rol!=='comision'||st.adm.sec!=='visitas')return;
     const barras=(titulo,datos)=>{
       const total=datos.reduce((n,x)=>n+x[1],0);
@@ -3938,13 +3953,19 @@ async function cargarVisitas(){
     const franjas=franjasUso.map((t,i)=>[t+' h',valores['f/'+i]||0]),suma=franjas.reduce((n,x)=>n+x[1],0);
     const puntos=franjas.map((x,i)=>[20+i*90,94-(suma?84*x[1]/suma:0)]);
     const curva=suma?'<svg viewBox="0 0 310 100" aria-hidden="true" style="display:block;width:100%;max-height:140px"><path d="M20 94H290" stroke="currentColor" opacity=".2"/><polyline points="'+puntos.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="3"/>'+puntos.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="var(--accent)"/>').join('')+'</svg>':'';
-    el.innerHTML='<p class="hint">Totales de este navegador. Cada apertura de perfil cuenta un ingreso y cada cambio de sección cuenta un uso.</p>'+
+    el.innerHTML='<p class="hint">'+(IS_GAS?'Totales de todos los celulares'+(desde?' desde el '+esc(fmtCorto_(desde)):'')+'. No se guarda quién es cada persona.':'Totales de este navegador.')+' Cada apertura de perfil cuenta un ingreso y cada cambio de sección cuenta un uso.</p>'+
       barras('Ingresos por perfil',Object.entries(perfilesUso).map(([k,v])=>[v,valores['p/'+k]||0]).sort((a,b)=>b[1]-a[1]))+
       barras('Secciones más usadas',secciones)+barras('Uso por franja horaria · Argentina',franjas).replace('</h2>','</h2>'+curva);
-  }catch(e){el.textContent='El navegador no permitió consultar los contadores.';}
+  }catch(e){el.textContent=IS_GAS?msgError(e):'El navegador no permitió consultar los contadores.';}
 }
 const claveCortos='mamis-testing:torneos-cortos';
-function leerCortos(){return JSON.parse(localStorage.getItem(claveCortos)||'[]');}
+function leerCortos(){if(IS_GAS)return st.cortosGAS||store.get('cp-cortos')||[];return JSON.parse(localStorage.getItem(claveCortos)||'[]');}
+function cargarCortosGAS(){
+  if(!IS_GAS)return Promise.resolve();
+  return llamar('obtenerCortos').then(l=>{st.cortosGAS=l;store.set('cp-cortos',l);
+    if(st.tab==='cortos'||(st.tab==='comision'&&st.adm&&st.adm.sec==='fixture'))verCortos();
+    const m=$('hOtrasMenu');if(m&&!m.hidden)menuOtras(true);}).catch(()=>{});
+}
 function rondasCortas(t){
   if(t.formato==='liga')return Array.from({length:t.equipos.length-1+t.equipos.length%2},(_,i)=>ronda(t.equipos,i));
   const capacidad=2**Math.ceil(Math.log2(t.equipos.length));
@@ -4003,6 +4024,12 @@ function crearCorto(){
   const err=m=>$('tcErr').textContent=m;
   if(!nombre||!inicio||equipos.length<2||equipos.length>64)return err('Ingresá el nombre, el día y entre 2 y 64 equipos.');
   if(new Set(equipos.map(x=>x.toLocaleLowerCase('es'))).size!==equipos.length)return err('Hay un equipo repetido.');
+  if(IS_GAS){
+    const b=document.querySelector('#modal [data-act=crearCorto]');if(b)b.disabled=true;
+    return llamar('comisionCorto',st.clave,{accion:'crear',nombre,formato:$('tcFormato').value,equipos,inicio,intervalo:Number($('tcIntervalo').value)})
+      .then(l=>{st.cortosGAS=l;store.set('cp-cortos',l);const n=l.find(x=>x.nombre.toLowerCase()===nombre.toLowerCase());st.torneoCorto=n?n.id:null;closeModal();verCortos();$('tcGestion').open=true;})
+      .catch(e=>{if(b)b.disabled=false;err(msgError(e));});
+  }
   const t={id:crypto.randomUUID(),nombre,formato:$('tcFormato').value,equipos,inicio,intervalo:Number($('tcIntervalo').value),goles:{}};
   try{localStorage.setItem(claveCortos,JSON.stringify([t,...leerCortos()]));}catch(e){return err('No se pudo guardar el torneo en este navegador.');}
   st.torneoCorto=t.id;closeModal();verCortos();$('tcGestion').open=true;
@@ -4019,6 +4046,7 @@ function puntuarCorto(k,guardar){
     if(goles[0]===goles[1])return $('tcErr').textContent='En eliminación directa debe quedar un ganador.';
     if(previo && (previo[0]>previo[1])!==(goles[0]>goles[1]) && t.goles[(i+1)+'-'+Math.floor(j/2)])return $('tcErr').textContent='El equipo clasificado ya jugó la ronda siguiente.';
   }
+  if(IS_GAS)return llamar('comisionCorto',st.clave,{accion:'resultado',id:t.id,k:k,goles:goles}).then(l=>{st.cortosGAS=l;store.set('cp-cortos',l);closeModal();verCortos();}).catch(e=>{$('tcErr').textContent=msgError(e);});
   t.goles[k]=goles;try{localStorage.setItem(claveCortos,JSON.stringify(lista));}catch(e){return $('tcErr').textContent='No se pudo guardar el resultado.';}
   closeModal();verCortos();
 }
@@ -4029,6 +4057,7 @@ function mostrarAdm(sec) {
   [['boletin', 'admBoletin'], ['fixture', 'admFixture'], ['otros', 'admOtros'], ['visitas', 'admVisitas']].forEach(([k, id]) => { $(id).hidden = s !== k; });
   const hub = $('mhAdmin');
   if (hub) hub.hidden = st.rol !== 'comision' || s !== 'hub';
+  if (s === 'hub') cargarHubAdmGAS();
   if (s === 'fixture') {verCortos();premioAjustes();}
   if (s === 'visitas') cargarVisitas();
 }
@@ -6503,7 +6532,7 @@ function gavCommit(){
 }
 function premios2027(){return Number((String(CFG.torneo||CFG.nombreApp).match(/20\d\d/)||[])[0])>=2027;}
 function premioConfig(){return store.get('premios-'+CFG.torneo)||{};}
-function premioAjustes(){
+function premioAjustes(){if(IS_GAS){const g=$('gavAwards');if(g)g.innerHTML='';return;}
  const box=$('gavAwards');if(!box)return;box.innerHTML='';
  if(!premios2027()||st.rol!=='comision')return;
  const conf=premioConfig();
@@ -6537,6 +6566,7 @@ function premioTablas(ps,r){
 }
 
 function datosArbitraje(){
+  if (IS_GAS) return {personas:[],partidos:{}};   // árbitros: todavía no pasados a la planilla
   try {return JSON.parse(localStorage.getItem('mamis-testing:arbitraje'))||{personas:[],partidos:{}};}catch(e){return {personas:[],partidos:{}};}
 }
 function guardarArbitraje(datos){
@@ -6577,7 +6607,7 @@ function fichaArbitro(modo){
   if(modo==='editar'&&!yo)return;
   const login=modo==='entrar';
   modal('<h3>'+(login?'Acceso de árbitros':yo?'Editar mi ficha':'Alta de árbitro')+'</h3>'+
-    (login?'<label>Árbitro<select id="arbId" class="in">'+d.personas.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.nombre)+'</option>').join('')+'</select></label>':'<label>Nombre y apellido<input class="in" id="arbNombre" maxlength="75" value="'+esc(yo?.nombre||'')+'"></label><label>Foto (opcional)<input type="file" id="arbFoto" accept="image/*"></label><label>Forma de pago preferida<select id="arbPago" class="in">'+pagosArbitro.map(p=>'<option'+(p===yo?.pago?' selected':'')+'>'+p+'</option>').join('')+'</select></label>')+
+    (login?'<label>Árbitro<select id="arbId" class="in">'+d.personas.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.nombre)+'</option>').join('')+'</select></label>':'<label>Nombre y apellido<input class="in" id="arbNombre" maxlength="75" value="'+esc(yo?.nombre||'')+'"></label><label>Foto (opcional)<input type="file" id="arbFoto" accept="image/'+'*"></label><label>Forma de pago preferida<select id="arbPago" class="in">'+pagosArbitro.map(p=>'<option'+(p===yo?.pago?' selected':'')+'>'+p+'</option>').join('')+'</select></label>')+
     (yo?'':'<label>Clave personal<input type="password" id="arbClave" class="in" autocomplete="'+(login?'current-password':'new-password')+'"></label>')+
     '<p class="hint">Prueba local. Usá datos ficticios.</p><p role="status" id="arbError"></p><div class="btns"><button class="ghost" data-act="close">Cancelar</button><button class="primary" data-act="arbGuardar" data-v="'+modo+'">'+(login?'Entrar':'Guardar')+'</button></div>');
 }
@@ -7021,7 +7051,7 @@ function setTab(t, desdeAdministracion = false) {
   st.tab = t;
   if($('portada').hidden && !st.omitirUso) registrarUso(t,t==='comision' && areasAdm[st.adm.sec]?st.adm.sec:null);
   document.body.classList.toggle('mh-isolated', t === 'anterior' || t === 'reglamento' || t === 'arbitros');
-  try { sessionStorage.setItem('mamis-testing:cp-vista', t); } catch (e) { /* sin memoria de la pestaña */ }
+  try { sessionStorage.setItem(PREF_ + 'cp-vista', t); } catch (e) { /* sin memoria de la pestaña */ }
   Object.keys(VISTAS).forEach(k => { $(VISTAS[k][0]).hidden = k !== t; });
   $('hCargar').hidden = t !== 'cargar';
   document.body.classList.toggle('en-otras', t === 'otras');   // en Otras competencias no va el menú del torneo
@@ -7334,7 +7364,7 @@ function formOtras(k, equipo) {
   const f = {
     anotar: sev ? ['Anotar a un equipo en el ' + nom, campo('oEq', 'Equipo', selEquipo('oEq', '')) + campo('oOtro', 'Si no está en la lista, escribí el nombre', inp('oOtro', '', 'maxlength="40"'))]
       : ['¿Vamos al Nacional?', campo('oCat', 'Categoría', `<select class="in" id="oCat">${CATS_NAC.map(([k2, t]) => `<option value="${k2}"${k2 === st.otrasNac ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`) + campo('oEq', 'Equipo', selEquipo('oEq', ''))],
-    datos: [nom + ': datos', '<label class="ghost wide filebtn">Importar datos desde PDF<input type="file" id="oPdfTorneo" accept="application/pdf,.pdf"></label><p class="hint" id="oPdfEstado">Podés revisar los campos antes de guardar.</p>' + (sev ? campo('oDes', 'Fecha', inp('oDes', c.desde, 'type="date"')) : campo('oDes', 'Desde', inp('oDes', c.desde, 'type="date"')) + campo('oHas', 'Hasta', inp('oHas', c.hasta, 'type="date"'))) +
+    datos: [nom + ': datos', (IS_GAS ? '' : '<label class="ghost wide filebtn">Importar datos desde PDF<input type="file" id="oPdfTorneo" accept="application/pdf,.pdf"></label><p class="hint" id="oPdfEstado">Podés revisar los campos antes de guardar.</p>') + (sev ? campo('oDes', 'Fecha', inp('oDes', c.desde, 'type="date"')) : campo('oDes', 'Desde', inp('oDes', c.desde, 'type="date"')) + campo('oHas', 'Hasta', inp('oHas', c.hasta, 'type="date"'))) +
       campo('oCiu', 'Ciudad', inp('oCiu', c.ciudad, 'maxlength="60"')) + campo('oSede', 'Sede (cancha o club, opcional)', inp('oSede', c.sede, 'maxlength="80"')) +
       campo('oIns', 'Inscripciones hasta', inp('oIns', c.inscripcion, 'type="date"')) + campo('oInsta', 'Instagram del torneo (opcional)', inp('oInsta', c.instagram, 'maxlength="120" autocapitalize="off" placeholder="@cuenta o el link"')) +
       `<div class="field"><span class="lbl">Logo del torneo (opcional)</span><div class="otlogoed"><span class="otlogo chico" id="oLogoPrev">${c.logo ? `<img src="${esc(c.logo)}" alt="">` : ''}</span>` +
@@ -7343,7 +7373,7 @@ function formOtras(k, equipo) {
       (sev ? '' : campo('oCopa', '¿En qué copa quedaron?', `<select class="in" id="oCopa"><option value="">Elegí la copa</option>${COPAS_NAC.map(([k2, t]) => `<option value="${k2}">${t}</option>`).join('')}</select>`)) +
       campo('oPuesto', sev ? 'Puesto (1 = primero)' : 'Puesto en esa copa (1 = campeonas de la copa)', inp('oPuesto', '', 'type="number" min="1" max="300" inputmode="numeric"'))],
     fotos: ['Subir fotos del ' + nom, campo('oEq', 'Equipo de las fotos', selEquipo('oEq', equipo || '', c.equipos)) +
-      '<label class="ghost wide filebtn">📷 Elegir las fotos<input type="file" id="oFotosArch" accept="' + ACEPTA_IMG + '" multiple></label><label class="ghost wide filebtn">Sacar una foto<input id="oCamFoto" type="file" accept="image/*" capture="environment"></label><p class="hint" id="oFotosN">Hasta ' + MAX_FOTOS_EQ + ' fotos por equipo.</p>']
+      '<label class="ghost wide filebtn">📷 Elegir las fotos<input type="file" id="oFotosArch" accept="' + ACEPTA_IMG + '" multiple></label><label class="ghost wide filebtn">Sacar una foto<input id="oCamFoto" type="file" accept="image/'+'*" capture="environment"></label><p class="hint" id="oFotosN">Hasta ' + MAX_FOTOS_EQ + ' fotos por equipo.</p>']
   }[k];
   if (!f) return;
   modal(`<h3>${esc(f[0])}</h3>${f[1]}<ul class="errs" id="oErr" hidden></ul><div class="btns"><button type="button" class="ghost" data-act="close">Cancelar</button><button type="button" class="primary" data-act="otrasGuardar" data-v="${k}">Guardar</button></div>`);
@@ -7447,7 +7477,7 @@ const VID_TIT = 3200, VID_FOTO = 3600, VID_FIN = 6500;
 let cancionLocal = null;
 let audioPresentacion = null;
 function audioLocalHtml() {
-  return '<p class="hint">Música del video (opcional)</p><input id="otAudioLocal" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" hidden>' +
+  return '<p class="hint">Música del video (opcional)</p><input id="otAudioLocal" type="file" accept="audio/'+'*,.mp3,.m4a,.aac,.wav,.ogg" hidden>' +
     '<button type="button" class="ghost" data-act="elegirAudioLocal">' + (cancionLocal ? 'Cambiar canción' : 'Elegir canción de mi dispositivo') + '</button>' +
     (cancionLocal ? '<p class="hint">'+esc(cancionLocal.nombre)+' · <button type="button" class="linkc" data-act="quitarAudioLocal">Quitar música</button></p>' : '');
 }
@@ -8181,7 +8211,7 @@ function mostrarPortada() {
   if (st.edit) salirEdicion();
   renderPortada();
   $('portada').hidden = false; document.body.classList.add('con-portada'); $('portada').scrollTop = 0;
-  try { sessionStorage.setItem('mamis-testing:cp-vista', ''); } catch (e) { /* sin memoria de la pestaña */ }
+  try { sessionStorage.setItem(PREF_ + 'cp-vista', ''); } catch (e) { /* sin memoria de la pestaña */ }
 }
 function ocultarPortada() { $('portada').hidden = true; document.body.classList.remove('con-portada'); window.scrollTo(0, 0); ajustarLiga(); }
 function festejar(){mhCelebrate('final',$('confeti'));}
@@ -8217,7 +8247,7 @@ function init(data) {
   renderPaso();
   // Si la página se recargó (actualizar del navegador), vuelve a la misma pestaña en vez de al menú
   let vista = '';
-  try { vista = sessionStorage.getItem('mamis-testing:cp-vista') || ''; } catch (e) { vista = ''; }
+  try { vista = sessionStorage.getItem(PREF_ + 'cp-vista') || ''; } catch (e) { vista = ''; }
   const sePuede = v => VISTAS[v] && (!perfilDeVista(v) || perfilDeVista(v) === st.rol);
   if (vista && sePuede(vista)) setTab(vista);
   else { st.omitirUso=true; setTab('inicio'); st.omitirUso=false; mostrarPortada(); }
@@ -8225,9 +8255,9 @@ function init(data) {
 }
 /* MAMIS HUB V70 — prototype isolated, local demo only */
 const mhKey='mamis-hub-v701-testing';
-let mhState=Object.assign({enabled:true, notices:[], date:''},store.get(mhKey)||{});
-const mhSave=()=>store.set(mhKey,mhState);
-const mhDate=()=>mhState.date||hoy();
+let mhState=Object.assign({enabled:true, notices:[], date:''},IS_GAS?{enabled:(store.get('cp-hub-estado')||{}).enabled!==false}:(store.get(mhKey)||{}));
+const mhSave=()=>{if(!IS_GAS)store.set(mhKey,mhState);};
+const mhDate=()=>IS_GAS?((st.hubGAS&&st.hubGAS.hoy)||hoy()):(mhState.date||hoy());
 const mhIcon='<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M8 40L15 15L34 34Z" fill="#dceb56"/><path d="M12 28L22 38M15 20L29 35" stroke="#929d25" stroke-width="3"/><path d="M23 12Q21 3 30 4M31 17Q41 15 42 6M34 23Q44 20 45 29" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"/><path d="M36 2v9M32 6h9" stroke="#dceb56" stroke-width="2"/><circle cx="14" cy="7" r="2" fill="white"/></svg>';
 // Íconos quietos, uno por cada tipo de evento (reemplazan a los emojis)
 const HUB_IC = {
@@ -8263,6 +8293,7 @@ function mhIconKey(e) {
 const mhSpecial=(d=mhDate())=>{const x=new Date(d+'T12:00:00'), md=d.slice(5), n=x.getDate(), w=x.getDay(); const fixed={'03-08':['💜','Día de la Mujer','Celebramos a las mujeres que hacen grande nuestro hockey.'],'05-25':['🇦🇷','25 de Mayo','Conmemoramos la Revolución de Mayo.'],'07-09':['🇦🇷','Día de la Independencia','Celebremos nuestra independencia.'],'07-20':['🤝','Día del Amigo','Por las amistades que nacen en la cancha.'],'12-25':['🎄','Navidad','¡Felices fiestas!'],'01-01':['✨','Año Nuevo','¡Por otro año compartiendo nuestra pasión!']}; if(md.slice(0,2)==='06'&&w===0&&n>=15&&n<=21)return ['💙','Día del Padre','¡Feliz día a todos los papás!']; if(md.slice(0,2)==='10'&&w===0&&n>=15&&n<=21)return ['💐','Día de la Madre','¡Feliz día a todas nuestras mamis!']; return fixed[md];};
 function mhFixture(){const p=st.pub||{}; return (p.fixtureCompleto||p.proxima||[]).filter(f=>f.dia&&!f.suspendido&&!f.res&&!f.enVerif&&f.dia>=mhDate()).sort((a,b)=>(a.dia+' '+(a.hora||'')).localeCompare(b.dia+' '+(b.hora||'')));}
 function mhEventosCumple(day) {
+  if(IS_GAS){const c=(st.hubGAS&&st.hubGAS.hoy===day&&st.hubGAS.cumples)||[];return c.length?[{type:'birthday',title:'¡Feliz cumpleaños!',personas:c.map(x=>({nombre:x.nombre,team:x.equipo,num:x.num,foto:x.foto,permiso:!!x.foto}))}]:[];}
   const personas=LISTAS_DEMO.filter(j=>!j.baja && j.nac && String(j.nac).slice(5,10)===day.slice(5)).map(j=>({nombre:j.nombre,team:j.equipo,num:j.camiseta,foto:j.foto,permiso:j.fotoPublica===true||j.permisoFoto===true,privada:j.fotoPublica===false||j.permisoFoto===false}));
   if(day.endsWith('-08-24') && !personas.some(j=>j.team==='Panteras' && Number(j.num)===7))personas.push({nombre:mhState.alias||'Casandra',team:'Panteras',num:7});
   return personas.length?[{type:'birthday',title:'¡Feliz cumpleaños!',personas}]:[];
@@ -8324,7 +8355,7 @@ function mhEstiloAviso(e) {
   if (e.type==='birthday') return 'cumple';
   return ({'☀️':'sol','✨':'sol','🇦🇷':'patria','🎄':'fiesta','💐':'fiesta','💜':'afecto','💙':'afecto','🤝':'afecto'})[e.icon] || 'comision';
 }
-function mhFotoDe(j){const key=j.team+'|'+j.num;return (mhState.retratosAutorizados?.[key]===j.nombre&&mhState.retratos?.[key])||(j.permiso&&j.foto)||'';}
+function mhFotoDe(j){if(IS_GAS){const r=((st.retratosGAS||{})[j.team]||[]).find(x=>Number(x.num)===Number(j.num)&&x.nombre===j.nombre);return (r&&r.foto)||(j.permiso&&j.foto)||'';}const key=j.team+'|'+j.num;return (mhState.retratosAutorizados?.[key]===j.nombre&&mhState.retratos?.[key])||(j.permiso&&j.foto)||'';}
 function mhBirthdayCard(e) {
   const people=e.personas||[], plural=people.length>1, puede=st.rol==='delegada'||st.rol==='comision';
   const names=people.map(j=>{
@@ -8359,13 +8390,13 @@ function mhOpen(examples = false) {
   if (preview) $('mhConfetti').replaceChildren();
   $('mhOverlay').querySelector('.mh-panel').scrollTop = 0;
 }
-function mhAdmin(){const a=$('mhAdmin');if(!a)return;const fa=$('mhFotosAdm');if(fa){const ks=Object.keys(mhState.retratos||{}).filter(k=>mhState.retratosAutorizados?.[k]);fa.innerHTML=ks.length?ks.map(k=>'<div class="mh-fadm"><img src="'+esc(mhState.retratos[k])+'" alt=""><span>'+esc(mhState.retratosAutorizados[k])+' · #'+esc(k.split('|')[1])+' · '+esc(k.split('|')[0])+'</span><button type="button" class="linkc" data-mh-quitar-foto="'+esc(k)+'">Quitar</button></div>').join(''):'<p class="hint">Todavía no hay fotos cargadas.</p>';}a.hidden=st.rol!=='comision'||st.adm.sec!=='hub';$('mhEnabled').checked=mhState.enabled;$('mhTestDate').value=mhState.date;$('mhAlias').value=mhState.alias||'';$('mhNotices').innerHTML=mhState.notices.map((n,i)=>'<div>'+esc(n.date)+' · '+esc(n.title)+' <button type="button" class="linkc" data-mh-delete="'+i+'">Eliminar</button></div>').join('');}
-if(!IS_GAS){
+function mhAdmin(){const a=$('mhAdmin');if(!a)return;const fa=$('mhFotosAdm');if(fa&&IS_GAS){const rs=(st.hubAdmGAS&&st.hubAdmGAS.retratos)||[];fa.innerHTML=rs.length?rs.map(r=>'<div class="mh-fadm"><img src="'+esc(r.foto)+'" alt=""><span>'+esc(r.nombre)+' · #'+esc(r.num)+' · '+esc(r.equipo)+'</span><button type="button" class="linkc" data-mh-quitar-id="'+esc(r.id)+'">Quitar</button></div>').join(''):'<p class="hint">Todavía no hay fotos cargadas.</p>';}else if(fa){const ks=Object.keys(mhState.retratos||{}).filter(k=>mhState.retratosAutorizados?.[k]);fa.innerHTML=ks.length?ks.map(k=>'<div class="mh-fadm"><img src="'+esc(mhState.retratos[k])+'" alt=""><span>'+esc(mhState.retratosAutorizados[k])+' · #'+esc(k.split('|')[1])+' · '+esc(k.split('|')[0])+'</span><button type="button" class="linkc" data-mh-quitar-foto="'+esc(k)+'">Quitar</button></div>').join(''):'<p class="hint">Todavía no hay fotos cargadas.</p>';}a.hidden=st.rol!=='comision'||st.adm.sec!=='hub';$('mhEnabled').checked=mhState.enabled;$('mhTestDate').value=mhState.date;$('mhAlias').value=mhState.alias||'';$('mhNotices').innerHTML=mhState.notices.map((n,i)=>'<div>'+esc(n.date)+' · '+esc(n.title)+' <button type="button" class="linkc" data-mh-delete="'+i+'">Eliminar</button></div>').join('');}
+{   // Mamis Hub (en GitHub guarda en este celular; en la app real, en la planilla)
 document.querySelector('header.top').insertAdjacentHTML('afterend','<div id="gavClock"><button type="button" id="mhCountButton" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18m-13 4h3"/></svg><span>Próxima fecha</span><strong id="mhCountShort"></strong></button></div>');
 document.body.insertAdjacentHTML('beforeend','<dialog id="mhCountDialog" aria-label="Cuenta regresiva"><div id="mhCountDetail"></div><form method="dialog"><button class="ghost" type="submit">Cerrar</button></form></dialog>');
 $('mhCountButton').onclick=()=>setTab('proxima');
 $('ptBanda').insertAdjacentHTML('afterend','<div id="mhDock"><div id="mhCountdown" class="mh-count" aria-live="off"></div></div>');
-document.body.insertAdjacentHTML('beforeend','<button id="mhFloat" type="button" aria-label="Abrir Mamis Hub">'+mhIcon+'<span id="mhBadge"></span></button><div id="mhOverlay" hidden><section class="mh-panel" role="dialog" aria-modal="true" aria-labelledby="mhTitle"><button id="mhClose" type="button" aria-label="Cerrar">×</button><h2 id="mhTitle">Novedades</h2><small>TESTING · datos ficticios</small><div class="mh-modes" role="group" aria-label="Vista de anuncios"><button id="mhTabToday" type="button" class="ghost">Hoy</button><button id="mhTabExamples" type="button" class="ghost">Ver ejemplos</button></div><div id="mhEvents"></div></section><div id="mhConfetti" aria-hidden="true"></div></div>');
+document.body.insertAdjacentHTML('beforeend','<button id="mhFloat" type="button" aria-label="Abrir Mamis Hub">'+mhIcon+'<span id="mhBadge"></span></button><div id="mhOverlay" hidden><section class="mh-panel" role="dialog" aria-modal="true" aria-labelledby="mhTitle"><button id="mhClose" type="button" aria-label="Cerrar">×</button><h2 id="mhTitle">Novedades</h2><small class="solo-pruebas">TESTING · datos ficticios</small><div class="mh-modes" role="group" aria-label="Vista de anuncios"><button id="mhTabToday" type="button" class="ghost">Hoy</button><button id="mhTabExamples" type="button" class="ghost">Ver ejemplos</button></div><div id="mhEvents"></div></section><div id="mhConfetti" aria-hidden="true"></div></div>');
 $('admMenu').insertAdjacentHTML('beforeend','<button type="button" class="hub-admin-acceso" data-act="admSec" data-v="hub" aria-controls="mhAdmin">Mamis Hub <span aria-hidden="true">›</span></button>');
 $('admMenu').insertAdjacentHTML('afterend','<section id="mhAdmin" class="admgrupo sec" hidden><button type="button" class="linkc volver" data-act="admSec" data-v="">← Volver a Administración</button><h2>Mamis Hub</h2><label><input id="mhEnabled" type="checkbox"> Activar Mamis Hub</label><div class="field"><label>Simular fecha (vacío = hoy)</label><input id="mhTestDate" type="date" class="in"></div><div class="field"><label>Nombre de prueba (solo en este navegador)</label><input id="mhAlias" class="in" maxlength="40" placeholder="Nombre ficticio"><button id="mhBirthdayTest" class="ghost" type="button">Probar cumpleaños del 24/08</button><button id="mhResetDate" class="ghost" type="button">Volver a fecha real</button></div><div class="field"><label>Fecha del anuncio</label><input id="mhNoticeDate" type="date" class="in"><input id="mhNoticeTitle" class="in" maxlength="80" placeholder="Título"><textarea id="mhNoticeText" class="in" maxlength="1000" placeholder="Mensaje"></textarea><button id="mhNoticeSave" class="ghost" type="button">Programar anuncio local</button></div><div id="mhNotices"></div></section>');
 $('mhAdmin').insertAdjacentHTML('beforeend','<div class="field"><label>Fotos para los cumpleaños</label><p class="hint">Las suben las delegadas, con el permiso de cada jugadora: desde la LBF de su equipo o desde el saludo del día. Si una jugadora no tiene foto, sale el dibujo de una torta.</p><div id="mhFotosAdm"></div></div>');
@@ -8383,13 +8414,14 @@ $('mhEvents').addEventListener('click',ev=>{
 });
 // ---------- Fotos para el saludo de cumpleaños: las suben las delegadas, con el permiso de la jugadora ----------
 function mhFotosLbf(eq, act){
+  if(IS_GAS&&!(st.retratosGAS||{})[eq]){st.retratosGAS=st.retratosGAS||{};llamar('delegadaRetrato',st.clave,{accion:'leer',equipo:eq}).then(l=>{st.retratosGAS[eq]=l;if(st.tab==='listas')renderEquipos();}).catch(()=>{});}
   const con=act.filter(j=>mhFotoDe({team:eq,num:j.camiseta,nombre:j.nombre})).length;
   return '<details class="mas" id="mhFotosLbf"'+(st.mhFotosAbierto?' open':'')+'><summary>📷 Fotos para los cumpleaños ('+con+' de '+act.length+')</summary><p class="hint">El día de su cumpleaños, la foto sale en el saludo de la Comisión de Mamis, en el Mamis Hub. Se carga una sola vez y queda para los próximos años. Solo con el permiso de la jugadora. Si no tiene foto, sale el dibujo de una torta.</p>'+
     act.map(j=>{const f=mhFotoDe({team:eq,num:j.camiseta,nombre:j.nombre}),k=eq+'|'+j.camiseta;return '<div class="mh-lbf">'+(f?'<img src="'+esc(f)+'" alt="">':'<span class="mh-foto-sin" aria-hidden="true">'+mhIconoSvg('cumple')+'</span>')+'<span class="mh-lbf-n"><b>'+esc(j.nombre)+'</b><small>#'+esc(j.camiseta)+'</small></span><span class="mh-lbf-b"><button type="button" class="ghost sm" data-mh-foto="'+esc(k)+'">'+(f?'Cambiar':'📷 Subir')+'</button>'+(f?'<button type="button" class="linkc" data-mh-quitar-foto="'+esc(k)+'">Quitar</button>':'')+'</span></div>';}).join('')+'</details>';
 }
 function mhFotoModal(key, desdeHub){
   if(st.rol!=='delegada'&&st.rol!=='comision')return pedirClave();
-  const j=LISTAS_DEMO.find(x=>!x.baja&&x.equipo+'|'+x.camiseta===key)||(mhEvents().find(e=>e.type==='birthday')?.personas||[]).map(x=>({equipo:x.team,camiseta:x.num,nombre:x.nombre})).find(x=>x.equipo+'|'+x.camiseta===key);
+  const j=(IS_GAS?((st.lst&&st.lst.listas)||[]):LISTAS_DEMO).find(x=>!x.baja&&x.equipo+'|'+x.camiseta===key)||(mhEvents().find(e=>e.type==='birthday')?.personas||[]).map(x=>({equipo:x.team,camiseta:x.num,nombre:x.nombre})).find(x=>x.equipo+'|'+x.camiseta===key);
   if(!j)return aviso('No encontré a esa jugadora en la lista de buena fe.');
   st.mhFotoP={key:key,nombre:j.nombre,desdeHub:!!desdeHub};
   if(desdeHub)$('mhOverlay').hidden=true;
@@ -8399,6 +8431,10 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-mh-foto]');
   if(b){ev.preventDefault();return mhFotoModal(b.dataset.mhFoto,!!b.closest('#mhOverlay'));}
   const q=ev.target.closest('[data-mh-quitar-foto]');
+  const qi=ev.target.closest('[data-mh-quitar-id]');
+  if(qi&&IS_GAS){llamar('comisionHub',st.clave,{accion:'quitarRetrato',id:qi.dataset.mhQuitarId}).then(r=>{st.hubAdmGAS=r;aviso('Listo: se quitó la foto.');mhAdmin();cargarHubGAS();}).catch(e=>aviso(msgError(e)));return;}
+  if(q&&IS_GAS){const k=q.dataset.mhQuitarFoto,eq=k.slice(0,k.lastIndexOf('|')),num=Number(k.slice(k.lastIndexOf('|')+1)),r=((st.retratosGAS||{})[eq]||[]).find(x=>Number(x.num)===num);
+    if(r)llamar('delegadaRetrato',st.clave,{accion:'quitar',id:r.id,equipo:eq}).then(l=>{st.retratosGAS[eq]=l;aviso('Listo: se quitó la foto.');st.mhFotosAbierto=true;if(st.tab==='listas')renderEquipos();cargarHubGAS();}).catch(e=>aviso(msgError(e)));return;}
   if(q){const k=q.dataset.mhQuitarFoto;if(mhState.retratos)delete mhState.retratos[k];if(mhState.retratosAutorizados)delete mhState.retratosAutorizados[k];mhSave();aviso('Listo: se quitó la foto.');st.mhFotosAbierto=true;if(st.tab==='listas')renderEquipos();mhAdmin();}
 });
 document.addEventListener('change',ev=>{
@@ -8408,12 +8444,37 @@ document.addEventListener('change',ev=>{
   const p=st.mhFotoP;if(!p)return;
   if(!$('mhfPerm').checked){t.value='';return;}
   const msg=$('mhfMsg');msg.hidden=false;msg.textContent='Guardando la foto…';t.disabled=true;$('mhfPerm').disabled=true;
+  if(IS_GAS){
+    const eq=p.key.slice(0,p.key.lastIndexOf('|')),num=Number(p.key.slice(p.key.lastIndexOf('|')+1));
+    return mhRecorte(t.files[0]).then(data=>llamar('delegadaRetrato',st.clave,{accion:'subir',equipo:eq,num:num,nombre:p.nombre,data:data,permiso:true}))
+      .then(l=>{st.retratosGAS=st.retratosGAS||{};st.retratosGAS[eq]=l;closeModal();aviso('Listo: foto guardada.');st.mhFotosAbierto=true;if(st.tab==='listas')renderEquipos();return cargarHubGAS();})
+      .then(()=>{if(p.desdeHub)mhOpen();})
+      .catch(e=>{msg.textContent=msgError(e);t.disabled=false;t.value='';$('mhfPerm').disabled=false;});
+  }
   achicarLogo(t.files[0],220).then(src=>{
     mhState.retratos=mhState.retratos||{};mhState.retratos[p.key]=src;mhState.retratosAutorizados=mhState.retratosAutorizados||{};mhState.retratosAutorizados[p.key]=p.nombre;mhSave();
     closeModal();aviso('Listo: foto guardada.');st.mhFotosAbierto=true;if(st.tab==='listas')renderEquipos();mhAdmin();
     if(p.desdeHub)mhOpen();
   }).catch(e=>{msg.textContent=msgError(e);t.disabled=false;t.value='';$('mhfPerm').disabled=false;});
 });
+// foto cuadrada y chica (400 px), para el círculo del cumpleaños
+function mhRecorte(file){
+  return new Promise((ok,no)=>{const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{const lado=Math.min(img.naturalWidth,img.naturalHeight),cv=document.createElement('canvas');cv.width=cv.height=400;
+      cv.getContext('2d').drawImage(img,(img.naturalWidth-lado)/2,(img.naturalHeight-lado)/3,lado,lado,0,0,400,400);URL.revokeObjectURL(url);ok(cv.toDataURL('image/jpeg',0.85).split(',')[1]);};
+    img.onerror=()=>{URL.revokeObjectURL(url);no(new Error('No se pudo leer la foto. Probá con otra.'));};img.src=url;});
+}
+// app real: cumpleaños y anuncios de hoy, y si el Hub está prendido, salen de la planilla
+function cargarHubGAS(){
+  if(!IS_GAS)return Promise.resolve();
+  return llamar('obtenerHub').then(h=>{st.hubGAS=h;mhState.enabled=h.activo!==false;store.set('cp-hub-estado',{enabled:mhState.enabled});
+    if(!(st.rol==='comision'&&st.hubAdmGAS))mhState.notices=(h.anuncios||[]).map(a=>({id:a.id,date:a.fecha,title:a.titulo,text:a.texto,icon:'📢'}));
+    renderNovedades();mhUpdate();}).catch(()=>{});
+}
+function cargarHubAdmGAS(){
+  if(!IS_GAS||st.rol!=='comision')return;
+  llamar('comisionHub',st.clave,{accion:'leer'}).then(r=>{st.hubAdmGAS=r;mhState.enabled=r.activo;mhState.notices=r.anuncios.map(a=>({id:a.id,date:a.fecha,title:a.titulo,text:a.texto,icon:'📢'}));mhAdmin();mhUpdate();renderNovedades();}).catch(e=>aviso(msgError(e)));
+}
 function openAnnouncementExamplesFromLink() {
   if (location.hash === '#anuncios') mhOpen(true);
   if(location.hash==='#cumpleanos'){mhOpen(true);$('mhEvents').querySelector('[data-mh-example="0"]')?.click();}
@@ -8422,6 +8483,20 @@ window.addEventListener('hashchange', openAnnouncementExamplesFromLink);
 window.addEventListener('load', openAnnouncementExamplesFromLink);
 $('mhFloat').onclick=mhOpen;$('mhClose').onclick=()=>{$('mhEvents').querySelector('video')?.pause();$('mhOverlay').hidden=true;$('mhFloat').focus();};$('mhOverlay').addEventListener('click',e=>{if(e.target===$('mhOverlay'))$('mhClose').click();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mhOverlay').hidden)$('mhClose').click();});
 $('mhBirthdayTest').onclick=()=>{mhState.alias=$('mhAlias').value.trim()||'Casandra';mhState.date=hoy().slice(0,4)+'-08-24';mhSave();mhAdmin();renderNovedades();mhUpdate();mhOpen();};$('mhResetDate').onclick=()=>{mhState.date='';mhSave();mhAdmin();mhUpdate();};$('mhEnabled').onchange=e=>{mhState.enabled=e.target.checked;mhSave();mhUpdate();};$('mhTestDate').onchange=e=>{mhState.date=e.target.value;mhSave();mhUpdate();};$('mhNoticeSave').onclick=()=>{if(st.rol!=='comision')return;const date=$('mhNoticeDate').value,title=$('mhNoticeTitle').value.trim(),text=$('mhNoticeText').value.trim();if(!date||!title||!text)return aviso('Completá fecha, título y mensaje.');mhState.notices.push({date,title,text,icon:'📢'});mhSave();mhAdmin();mhUpdate();};$('mhNotices').onclick=e=>{if(st.rol!=='comision')return;const t=e.target.closest('[data-mh-delete]');if(t){mhState.notices.splice(Number(t.dataset.mhDelete),1);mhSave();mhAdmin();mhUpdate();}};
+if(IS_GAS){
+  // en la app real no hay simulación de fecha ni nombre de prueba (para ver cómo queda está Ver ejemplos)
+  ['mhTestDate','mhAlias'].forEach(id=>{const f=$(id)&&$(id).closest('.field');if(f)f.hidden=true;});
+  $('mhNoticeSave').textContent='Programar anuncio';
+  const guardarHub=op=>llamar('comisionHub',st.clave,op).then(r=>{st.hubAdmGAS=r;mhState.enabled=r.activo;mhState.notices=r.anuncios.map(a=>({id:a.id,date:a.fecha,title:a.titulo,text:a.texto,icon:'📢'}));mhAdmin();mhUpdate();renderNovedades();cargarHubGAS();return r;});
+  $('mhEnabled').onchange=e=>{const v=e.target.checked;e.target.disabled=true;guardarHub({accion:'activo',valor:v}).then(()=>{e.target.disabled=false;aviso(v?'Listo: el Mamis Hub se ve en la app.':'Listo: el Mamis Hub quedó oculto.');}).catch(x=>{e.target.checked=!v;e.target.disabled=false;aviso(msgError(x));});};
+  $('mhNoticeSave').onclick=()=>{if(st.rol!=='comision')return;const date=$('mhNoticeDate').value,title=$('mhNoticeTitle').value.trim(),text=$('mhNoticeText').value.trim();if(!date||!title||!text)return aviso('Completá fecha, título y mensaje.');
+    const b=$('mhNoticeSave');b.disabled=true;guardarHub({accion:'anuncio',fecha:date,titulo:title,texto:text}).then(()=>{b.disabled=false;$('mhNoticeTitle').value='';$('mhNoticeText').value='';aviso('Listo: anuncio programado.');}).catch(x=>{b.disabled=false;aviso(msgError(x));});};
+  $('mhNotices').onclick=e=>{if(st.rol!=='comision')return;const t=e.target.closest('[data-mh-delete]');if(!t)return;const n=mhState.notices[Number(t.dataset.mhDelete)];if(n&&n.id)guardarHub({accion:'quitarAnuncio',id:n.id}).then(()=>aviso('Listo: se quitó el anuncio.')).catch(x=>aviso(msgError(x)));};
+  // carga inicial y cuando se actualiza o se vuelve a la app otro día
+  setTimeout(()=>{cargarHubGAS();cargarCortosGAS();},2000);
+  const actualizarOriginal=actualizar;actualizar=function(...args){cargarHubGAS();cargarCortosGAS();return actualizarOriginal.apply(this,args);};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&st.hubGAS&&st.hubGAS.hoy!==hoy())cargarHubGAS();});
+}
 const mhOriginalPortada=mostrarPortada;mostrarPortada=function(...args){const r=mhOriginalPortada.apply(this,args);try{mhUpdate();}catch(e){}return r;};const mhOriginalOcultar=ocultarPortada;ocultarPortada=function(...args){const r=mhOriginalOcultar.apply(this,args);try{mhUpdate();}catch(e){}return r;};const mhOriginalRender=renderPublico;renderPublico=function(...args){const r=mhOriginalRender.apply(this,args);try{mhUpdate();}catch(e){console.warn('Hub testing',e);}return r;};const mhOriginalAdmin=renderComision;renderComision=function(...args){const r=mhOriginalAdmin.apply(this,args);try{mhAdmin();}catch(e){console.warn('Hub testing',e);}return r;};setInterval(()=>{try{mhUpdate();}catch(e){}},1000);
 }
 
