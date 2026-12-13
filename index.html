@@ -878,7 +878,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 .mh-fadm span{flex:1;min-width:0;font-size:14px}
 
 /* app real: lo que todavía no se guarda en la planilla queda oculto */
-.en-gas .solo-pruebas,.en-gas .acceso-arbitral,.en-gas [data-act=gavOpen]{display:none!important}
+.en-gas .solo-pruebas{display:none!important}
 </style>
 <style> .mh-crest .esc{height:64px;max-width:90px;object-fit:contain;margin:0} </style>
 <!-- V71 TESTING: audio editor and birthday layout -->
@@ -3840,6 +3840,7 @@ function activarPerfil(rol, clave) {
   store.set('cp-clave',clave); store.set('cp-rol',rol);
   if(rol && clave) store.set('cp-acceso-'+rol,clave);
   mostrarTabs(); renderPublico(); renderPortada();
+  if(IS_GAS)cargarArbGAS();
 }
 async function elegirPerfil(rol) {
   const intento=++intentoPerfil;
@@ -6533,6 +6534,13 @@ function gavCommit(){
   if(st.rol!=='comision'||!gavPending||!$('gavPreview'))return;
   const {plan,base,fixture}=gavPending;
   if(base!==JSON.stringify(datosArbitraje())||fixture!==JSON.stringify(gavFixture())){gavPending=null;$('gavPreview').textContent='Los datos cambiaron. Volvé a seleccionar el archivo.';return;}
+  if(IS_GAS){
+    $('gavPreview').textContent='Guardando…';
+    return llamar('comisionArbitraje',st.clave,{personas:plan.d.personas.map(a=>({id:a.id,nombre:a.nombre,pago:a.pago,matricula:a.matricula,categoria:a.categoria})),partidos:plan.d.partidos},
+      (plan.changed||[]).map(c=>({categoria:c.f.categoria,fechaNro:c.f.fechaNro,replaced:!!c.replaced})))
+      .then(r=>{st.arbGAS=r;gavPending=null;refrescarArb();gavOpen();aviso('Importación confirmada.');})
+      .catch(e=>{$('gavPreview').textContent=msgError(e);});
+  }
   gavNotice(plan.d,plan.changed);
   try{guardarArbitraje(plan.d);}catch(e){$('gavPreview').textContent='No se pudo guardar en este dispositivo.';return;}
   gavPending=null;renderNovedades();renderFixture();renderProxima();gavOpen();aviso('Importación confirmada.');
@@ -6575,8 +6583,22 @@ function premioTablas(ps,r){
 }
 
 function datosArbitraje(){
-  if (IS_GAS) return {personas:[],partidos:{}};   // árbitros: todavía no pasados a la planilla
+  if (IS_GAS) {   // app real: lo que vino de la planilla (copia), con la forma de pago del árbitro que entró
+    const d = JSON.parse(JSON.stringify(st.arbGAS || {personas:[],partidos:{},avisos:[]}));
+    if (st.arbYo) d.personas.forEach(a => { if (a.id === st.arbYo.id) a.pago = st.arbYo.pago; });
+    return d;
+  }
   try {return JSON.parse(localStorage.getItem('mamis-testing:arbitraje'))||{personas:[],partidos:{}};}catch(e){return {personas:[],partidos:{}};}
+}
+// app real: carga los árbitros de la planilla (delegadas y administración ven también la forma de pago y el padrón)
+function cargarArbGAS(){
+  if(!IS_GAS)return Promise.resolve();
+  return llamar('obtenerArbitraje',st.rol?st.clave:'').then(r=>{st.arbGAS=r;refrescarArb();}).catch(()=>{});
+}
+function refrescarArb(){
+  renderNovedades();
+  if(st.tab==='arbitros')renderArbitros();
+  if(st.pub){try{renderFixture();renderProxima();}catch(e){/* todavía no se dibujaron */}}
 }
 function guardarArbitraje(datos){
   localStorage.setItem('mamis-testing:arbitraje',JSON.stringify(datos));
@@ -6618,7 +6640,7 @@ function fichaArbitro(modo){
   modal('<h3>'+(login?'Acceso de árbitros':yo?'Editar mi ficha':'Alta de árbitro')+'</h3>'+
     (login?'<label>Árbitro<select id="arbId" class="in">'+d.personas.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.nombre)+'</option>').join('')+'</select></label>':'<label>Nombre y apellido<input class="in" id="arbNombre" maxlength="75" value="'+esc(yo?.nombre||'')+'"></label><label>Foto (opcional)<input type="file" id="arbFoto" accept="image/'+'*"></label><label>Forma de pago preferida<select id="arbPago" class="in">'+pagosArbitro.map(p=>'<option'+(p===yo?.pago?' selected':'')+'>'+p+'</option>').join('')+'</select></label>')+
     (yo?'':'<label>Clave personal<input type="password" id="arbClave" class="in" autocomplete="'+(login?'current-password':'new-password')+'"></label>')+
-    '<p class="hint">Prueba local. Usá datos ficticios.</p><p role="status" id="arbError"></p><div class="btns"><button class="ghost" data-act="close">Cancelar</button><button class="primary" data-act="arbGuardar" data-v="'+modo+'">'+(login?'Entrar':'Guardar')+'</button></div>');
+    '<p class="hint solo-pruebas">Prueba local. Usá datos ficticios.</p><p role="status" id="arbError"></p><div class="btns"><button class="ghost" data-act="close">Cancelar</button><button class="primary" data-act="arbGuardar" data-v="'+modo+'">'+(login?'Entrar':'Guardar')+'</button></div>');
 }
 async function claveArbitro(clave,sal){
   const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(clave),'PBKDF2',false,['deriveBits']);
@@ -6629,6 +6651,18 @@ async function guardarFichaArbitro(modo,boton){
   if(st.rol||boton.disabled)return;
   const error=$('arbError');boton.disabled=true;
   try{
+    if(IS_GAS){
+      let r;
+      if(modo==='entrar'){const id=$('arbId').value,clave=$('arbClave').value;r=await llamar('arbitroEntrar',id,clave);st.arbCred={id,clave};}
+      else{
+        const nombre=$('arbNombre').value.trim(),pago=$('arbPago').value,file=$('arbFoto').files[0];
+        if(!nombre)throw Error('Ingresá tu nombre.');
+        const foto=file?await mhRecorte(file):'';
+        if(modo==='alta'){const clave=$('arbClave').value;if(clave.length<6)throw Error('Elegí una clave de al menos seis caracteres.');r=await llamar('arbitroAlta',{nombre,pago,foto,clave});st.arbCred={id:r.yo.id,clave};}
+        else{if(!st.arbCred)throw Error('Volvé a entrar con tu clave.');r=await llamar('arbitroEditar',st.arbCred.id,st.arbCred.clave,{nombre,pago,foto});}
+      }
+      st.arbGAS=r.datos;st.arbYo=r.yo;arbitroActivo=r.yo.id;closeModal();renderArbitros();renderNovedades();return;
+    }
     const d=datosArbitraje();
     if(modo==='entrar'){
       const a=d.personas.find(x=>x.id===$('arbId').value);
@@ -6653,6 +6687,10 @@ async function guardarFichaArbitro(modo,boton){
 }
 function designarArbitro(id,quitar){
   if(st.rol||!arbitroActivo||!fxPub(id))return;
+  if(IS_GAS){
+    if(!st.arbCred)return;
+    return llamar('arbitroDesignar',st.arbCred.id,st.arbCred.clave,id,!!quitar).then(r=>{st.arbGAS=r.datos;st.arbYo=r.yo;refrescarArb();aviso(quitar?'Listo: te bajaste de ese partido.':'Listo: quedaste anotado en ese partido.');}).catch(e=>aviso(msgError(e)));
+  }
   const d=datosArbitraje(),ids=new Set(d.partidos[id]||[]);
   if(quitar)ids.delete(arbitroActivo);else ids.add(arbitroActivo);
   if((d.partidos[id]||[]).length===ids.size)return;gavNotice(d,[{f:fxPub(id),replaced:!!d.partidos[id]?.length}]);d.partidos[id]=[...ids];guardarArbitraje(d);renderNovedades();renderArbitros();renderFixture();renderProxima();
@@ -7077,7 +7115,7 @@ function setTab(t, desdeAdministracion = false) {
   if (t === 'reunion') { st.reu = st.reu || {}; renderReunion(); }
   if (t === 'reglamento') cargarReglamento();
   if(t==='cortos')verCortos();
-  if(t==='arbitros'){renderArbitros();if(!st.pub)cargarPublico();}
+  if(t==='arbitros'){renderArbitros();if(!st.pub)cargarPublico();if(IS_GAS)cargarArbGAS();}
   if (t === 'otras') cargarOtras();
   if (['equipos', 'inicio', 'sanciones', 'proxima', 'fixture', 'actas', 'boletines', 'reunion'].includes(t) || (t === 'cargar' && !st.pub)) cargarPublico();
   if (t === 'cargar') renderBoard(false);
@@ -7938,7 +7976,7 @@ document.addEventListener('click', e => {
     case 'arbAlta': return fichaArbitro('alta');
     case 'arbEditar': return fichaArbitro('editar');
     case 'arbEntrar': return fichaArbitro('entrar');
-    case 'arbSalir': arbitroActivo=null;return renderArbitros();
+    case 'arbSalir': arbitroActivo=null;st.arbCred=null;st.arbYo=null;return renderArbitros();
     case 'arbGuardar': return guardarFichaArbitro(b.dataset.v,b);
     case 'arbDesignar': return designarArbitro($('arbPartido').value,false);
     case 'arbRetirar': return designarArbitro(b.dataset.id,true);
@@ -8502,8 +8540,8 @@ if(IS_GAS){
     const b=$('mhNoticeSave');b.disabled=true;guardarHub({accion:'anuncio',fecha:date,titulo:title,texto:text}).then(()=>{b.disabled=false;$('mhNoticeTitle').value='';$('mhNoticeText').value='';aviso('Listo: anuncio programado.');}).catch(x=>{b.disabled=false;aviso(msgError(x));});};
   $('mhNotices').onclick=e=>{if(st.rol!=='comision')return;const t=e.target.closest('[data-mh-delete]');if(!t)return;const n=mhState.notices[Number(t.dataset.mhDelete)];if(n&&n.id)guardarHub({accion:'quitarAnuncio',id:n.id}).then(()=>aviso('Listo: se quitó el anuncio.')).catch(x=>aviso(msgError(x)));};
   // carga inicial y cuando se actualiza o se vuelve a la app otro día
-  setTimeout(()=>{cargarHubGAS();cargarCortosGAS();},2000);
-  const actualizarOriginal=actualizar;actualizar=function(...args){cargarHubGAS();cargarCortosGAS();return actualizarOriginal.apply(this,args);};
+  setTimeout(()=>{cargarHubGAS();cargarCortosGAS();cargarArbGAS();},2000);
+  const actualizarOriginal=actualizar;actualizar=function(...args){cargarHubGAS();cargarCortosGAS();cargarArbGAS();return actualizarOriginal.apply(this,args);};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&st.hubGAS&&st.hubGAS.hoy!==hoy())cargarHubGAS();});
 }
 const mhOriginalPortada=mostrarPortada;mostrarPortada=function(...args){const r=mhOriginalPortada.apply(this,args);try{mhUpdate();}catch(e){}return r;};const mhOriginalOcultar=ocultarPortada;ocultarPortada=function(...args){const r=mhOriginalOcultar.apply(this,args);try{mhUpdate();}catch(e){}return r;};const mhOriginalRender=renderPublico;renderPublico=function(...args){const r=mhOriginalRender.apply(this,args);try{mhUpdate();}catch(e){console.warn('Hub testing',e);}return r;};const mhOriginalAdmin=renderComision;renderComision=function(...args){const r=mhOriginalAdmin.apply(this,args);try{mhAdmin();}catch(e){console.warn('Hub testing',e);}return r;};setInterval(()=>{try{mhUpdate();}catch(e){}},1000);
