@@ -878,7 +878,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 .mh-fadm span{flex:1;min-width:0;font-size:14px}
 
 /* app real: lo que todavía no se guarda en la planilla queda oculto */
-.en-gas .solo-pruebas,.en-gas .acceso-arbitral,.en-gas [data-act=gavOpen],.en-gas [data-act=falloTD],.en-gas #gavAwards{display:none!important}
+.en-gas .solo-pruebas,.en-gas .acceso-arbitral,.en-gas [data-act=gavOpen]{display:none!important}
 </style>
 <style> .mh-crest .esc{height:64px;max-width:90px;object-fit:contain;margin:0} </style>
 <!-- V71 TESTING: audio editor and birthday layout -->
@@ -1385,7 +1385,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
     </section>
     <section class="sec">
       <h2>Historial de suspensiones</h2>
-      <p class="hint">Todas las suspensiones del torneo por acumulación de tarjetas: cuándo se sancionó cada jugadora, en qué partido le tocaba cumplir y si la cumplió según la planilla verificada.<span class="solo-pruebas"> Desde acá podés registrar lo que resolvió el Tribunal. En testing, los fallos se guardan en este navegador.</span></p>
+      <p class="hint">Todas las suspensiones del torneo por acumulación de tarjetas: cuándo se sancionó cada jugadora, en qué partido le tocaba cumplir y si la cumplió según la planilla verificada. Desde acá podés registrar lo que resolvió el Tribunal.<span class="solo-pruebas"> En testing, los fallos se guardan en este navegador.</span></p>
       <div class="field"><label for="hsEq">Equipo</label><select class="in" id="hsEq"></select></div>
       <div id="hsLista"></div>
     </section>
@@ -2514,7 +2514,7 @@ function htmlBoletin_(cfg, comps, datos, dia, numero, opts) {
   }));
   const tjHoy = Object.keys(mTj).map(k => mTj[k]).sort((a, b) => ((a.club in ordenEq ? ordenEq[a.club] : 999) - (b.club in ordenEq ? ordenEq[b.club] : 999)) || a.camiseta - b.camiseta);
   // Suspensión de cada jugadora según las reglas de acumulación (las del recordatorio de abajo)
-  const sancDia = sanciones_(cfg, comps, { partidos: ps.filter(p => p.dia <= dia), fixture: datos.fixture || [] }, dia);
+  const sancDia = sanciones_(cfg, comps, { partidos: ps.filter(p => p.dia <= dia), fixture: datos.fixture || [], resolucionesTD: datos.resolucionesTD }, dia);
   const sitDia = situacionTarjetas_(cfg, ps, dia, etapa);
   const suspTxt = (club, cam, soloHoy) => {
     const ss = sancDia.filter(s => s.club === club && Number(s.camiseta) === Number(cam) && enEtapa_(cfg, s, etapa));
@@ -2567,7 +2567,7 @@ function htmlBoletin_(cfg, comps, datos, dia, numero, opts) {
   }
   S.suspendidas = su;
   // Historial de todas las suspensiones del torneo hasta este día (sección opcional)
-  const hist = historialSuspensiones_(cfg, comps, { partidos: ps.filter(p => p.dia <= dia), fixture: datos.fixture || [] }, dia);
+  const hist = historialSuspensiones_(cfg, comps, { partidos: ps.filter(p => p.dia <= dia), fixture: datos.fixture || [], resolucionesTD: datos.resolucionesTD }, dia);
   S.historial = !hist.length ? '' : '<div class="b-sec"><div class="b-h2">Historial de suspensiones</div><table class="b-gol"><tr><th class="b-eqh">Jugadora</th><th class="b-eqh">Club</th><th class="b-eqh">Sanción</th><th class="b-eqh">Estado</th></tr>' +
     hist.map((s, i) => '<tr class="' + (s.cumplida ? 'b-ok' : i % 2 ? 'b-z' : '') + '"><td class="b-eq">' + e(s.nombre || 'Sin nombre') + ' <span class="b-cam">#' + s.camiseta + '</span></td><td class="b-eq" style="font-weight:normal">' + e(s.club) + '</td>' +
       '<td class="b-eq" style="font-weight:normal">' + e(fmtCorto_(s.dia)) + ', fecha ' + s.fechaNro + '<br><small>' + e(s.motivo) + '</small></td><td class="b-eq">' +
@@ -4172,7 +4172,7 @@ const filaSuspension = x => {
 function renderHistSusp() {
   const el = $('hsLista');
   if (!el || !st.adm.datos) return;
-  const dat = datosBol(), h = historialSuspensiones_(CFG, CFG.categorias, { partidos: dat.partidos, fixture: dat.fixture }, '9999-12-31');
+  const dat = datosBol(), h = historialSuspensiones_(CFG, CFG.categorias, { partidos: dat.partidos, fixture: dat.fixture, resolucionesTD: dat.resolucionesTD }, '9999-12-31');
   const eqs = [...new Set(h.map(x => x.club))].sort((a, b) => a.localeCompare(b, 'es'));
   if (st.adm.hsEq && !eqs.includes(st.adm.hsEq)) st.adm.hsEq = '';
   $('hsEq').innerHTML = '<option value="">Todos los equipos</option>' + eqs.map(x => `<option${x === st.adm.hsEq ? ' selected' : ''}>${esc(x)}</option>`).join('');
@@ -4216,6 +4216,13 @@ function guardarFalloTD(clave) {
   const registro=store.get(key)||{};
   const anteriores=s.fallo && s.fallo.antecedentes || [];
   const antecedentes=[...new Set([...anteriores,...s.noCumplio.map(c=>'Fecha '+c.fechaNro+' contra '+c.rival)])];
+  if(IS_GAS){
+    const b=document.querySelector('#modal [data-act=guardarTD]');if(b){b.disabled=true;b.textContent='Guardando…';}
+    return llamar('comisionFalloTD',st.clave,{claveTD:clave,cantidad,inicio,desde,antecedentes}).then(r=>{
+      if(st.adm.datos)st.adm.datos.resolucionesTD=r;st.adm.res=null;st.pub=null;
+      closeModal();renderComision();cargarPublico();aviso('Fallo guardado. Las fechas se recalcularon.');
+    }).catch(e=>{if(b){b.disabled=false;b.textContent='Guardar fallo';}$('tdError').textContent=msgError(e);});
+  }
   registro[clave]={cantidad,inicio,desde,antecedentes};
   store.set(key,registro);
   if(JSON.stringify((store.get(key)||{})[clave])!==JSON.stringify(registro[clave])){
@@ -5716,7 +5723,7 @@ const bolsDemo = () => BOLETINES_DEMO || (BOLETINES_DEMO = diasDemo().slice(0, -
 function datosBol() {
   const d = st.adm.datos || {};
   if (IS_GAS) return { partidos: d.partidos || [], avisos: d.avisos || [], fixture: d.fixture || [], sedes: d.sedes || [], tribunal: d.tribunal || [], gavym: d.gavym || [], descuentos: d.descuentos || [],
-    sinPartidos: d.sinPartidos || [], actas: d.actas || [], listas: d.listas || [], boletines: d.boletines || [] };
+    sinPartidos: d.sinPartidos || [], actas: d.actas || [], listas: d.listas || [], boletines: d.boletines || [], resolucionesTD: d.resolucionesTD || {} };
   return { partidos: todos(), avisos: AVISOS_DEMO, fixture: FIXTURE_DEMO, sedes: SEDES_DEMO, tribunal: TRIBUNAL_DEMO, gavym: GAVYM_DEMO, descuentos: DESC_DEMO, sinPartidos: SIN_PARTIDOS_DEMO,
     actas: ACTAS_DEMO, listas: LISTAS_DEMO, boletines: bolsDemo() };
 }
@@ -6531,13 +6538,15 @@ function gavCommit(){
   gavPending=null;renderNovedades();renderFixture();renderProxima();gavOpen();aviso('Importación confirmada.');
 }
 function premios2027(){return Number((String(CFG.torneo||CFG.nombreApp).match(/20\d\d/)||[])[0])>=2027;}
-function premioConfig(){return store.get('premios-'+CFG.torneo)||{};}
-function premioAjustes(){if(IS_GAS){const g=$('gavAwards');if(g)g.innerHTML='';return;}
+function premioConfig(){if(IS_GAS)return (st.pub&&st.pub.premios)||{};return store.get('premios-'+CFG.torneo)||{};}
+function premioAjustes(){
  const box=$('gavAwards');if(!box)return;box.innerHTML='';
  if(!premios2027()||st.rol!=='comision')return;
  const conf=premioConfig();
  box.innerHTML='<details><summary>Premios del torneo</summary>'+['gol','valla'].map(k=>'<fieldset><legend>'+(k==='gol'?'Goleadoras':'Valla menos vencida')+'</legend>'+[['modo','Premiación',[['copa','Por copa'],['general','General']]],['base','Partidos considerados por copa',[['torneo','Todo el torneo'],['copas','Solo fase de copas']]]].map(([p,l,opts])=>'<label>'+l+'<select class="in" data-premio="'+k+p+'">'+opts.map(([v,n])=>'<option value="'+v+'"'+(conf[k+p]===v?' selected':'')+'>'+n+'</option>').join('')+'</select></label>').join('')+'</fieldset>').join('')+'</details>';
- box.onchange=e=>{if(st.rol!=='comision'||!e.target.dataset.premio)return;store.set('premios-'+CFG.torneo,{...premioConfig(),[e.target.dataset.premio]:e.target.value});renderInicio();};
+ box.onchange=e=>{if(st.rol!=='comision'||!e.target.dataset.premio)return;const nuevo={...premioConfig(),[e.target.dataset.premio]:e.target.value};
+  if(IS_GAS){e.target.disabled=true;return llamar('comisionPremios',st.clave,nuevo).then(c=>{if(st.pub)st.pub.premios=c;e.target.disabled=false;renderInicio();aviso('Listo: premios guardados.');}).catch(x=>{e.target.disabled=false;premioAjustes();aviso(msgError(x));});}
+  store.set('premios-'+CFG.torneo,nuevo);renderInicio();};
 }
 function premioIcon(k,c){
  const gold=/oro/i.test(c),t=(k==='gol'?'Goleadora':'Valla menos vencida')+' · '+c;
