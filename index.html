@@ -7372,6 +7372,7 @@ async function archivoTorneo(clave,registro){
 async function mostrarPdfTorneo(clave,c){
   const destino=$('oDocumentoActual');
   if(!destino)return;
+  if(IS_GAS){destino.innerHTML=c&&c.pdf?'<a class="ghost wide" target="_blank" rel="noopener" href="'+esc(c.pdf)+'">Ver PDF del torneo</a>':'';return;}   // app real: el PDF está en el Drive
   try{
     const doc=await archivoTorneo(clave);
     if(!doc||destino!==$('oDocumentoActual'))return;
@@ -7429,7 +7430,7 @@ function formOtras(k, equipo) {
   const f = {
     anotar: sev ? ['Anotar a un equipo en el ' + nom, campo('oEq', 'Equipo', selEquipo('oEq', '')) + campo('oOtro', 'Si no está en la lista, escribí el nombre', inp('oOtro', '', 'maxlength="40"'))]
       : ['¿Vamos al Nacional?', campo('oCat', 'Categoría', `<select class="in" id="oCat">${CATS_NAC.map(([k2, t]) => `<option value="${k2}"${k2 === st.otrasNac ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`) + campo('oEq', 'Equipo', selEquipo('oEq', ''))],
-    datos: [nom + ': datos', (IS_GAS ? '' : '<label class="ghost wide filebtn">Importar datos desde PDF<input type="file" id="oPdfTorneo" accept="application/pdf,.pdf"></label><p class="hint" id="oPdfEstado">Podés revisar los campos antes de guardar.</p>') + (sev ? campo('oDes', 'Fecha', inp('oDes', c.desde, 'type="date"')) : campo('oDes', 'Desde', inp('oDes', c.desde, 'type="date"')) + campo('oHas', 'Hasta', inp('oHas', c.hasta, 'type="date"'))) +
+    datos: [nom + ': datos', '<label class="ghost wide filebtn">Importar datos desde PDF<input type="file" id="oPdfTorneo" accept="application/pdf,.pdf"></label><p class="hint" id="oPdfEstado">Podés revisar los campos antes de guardar.</p>' + (sev ? campo('oDes', 'Fecha', inp('oDes', c.desde, 'type="date"')) : campo('oDes', 'Desde', inp('oDes', c.desde, 'type="date"')) + campo('oHas', 'Hasta', inp('oHas', c.hasta, 'type="date"'))) +
       campo('oCiu', 'Ciudad', inp('oCiu', c.ciudad, 'maxlength="60"')) + campo('oSede', 'Sede (cancha o club, opcional)', inp('oSede', c.sede, 'maxlength="80"')) +
       campo('oIns', 'Inscripciones hasta', inp('oIns', c.inscripcion, 'type="date"')) + campo('oInsta', 'Instagram del torneo (opcional)', inp('oInsta', c.instagram, 'maxlength="120" autocapitalize="off" placeholder="@cuenta o el link"')) +
       `<div class="field"><span class="lbl">Logo del torneo (opcional)</span><div class="otlogoed"><span class="otlogo chico" id="oLogoPrev">${c.logo ? `<img src="${esc(c.logo)}" alt="">` : ''}</span>` +
@@ -7501,6 +7502,12 @@ function guardarOtras(k) {
   if (!op) return;
   st.otrasLogoPend = null; st.otrasFotosPend = null;
   const adjunto=k==='datos' && borradorPdfTorneo;
+  if(IS_GAS && adjunto){   // app real: el PDF viaja con los datos y queda en el Drive
+    const b=document.querySelector('[data-act="otrasGuardar"][data-v="datos"]');if(b){b.disabled=true;b.textContent='Guardando…';}
+    return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>no(new Error('No se pudo leer el PDF.'));r.readAsDataURL(adjunto);})
+      .then(pdf=>enviarOtras(clave,Object.assign({},op,{pdf}))).then(()=>{borradorPdfTorneo=null;closeModal();renderOtras();aviso('Listo: guardado.');})
+      .catch(e=>{if(b){b.disabled=false;b.textContent='Guardar';}if($('oErr'))err(msgError(e));else aviso(msgError(e));});
+  }
   const guardarPdf=adjunto?archivoTorneo(clave,{file:adjunto}).then(()=>{const url=documentosTorneo.get(clave);if(url)URL.revokeObjectURL(url);documentosTorneo.delete(clave);}):Promise.resolve();
   guardarPdf.then(()=>enviarOtras(clave, op)).then(() => { if(!IS_GAS && k==='datos'){const {desde,hasta,ciudad,sede,inscripcion,instagram}=op;store.set('cp-ficha-'+clave,{desde,hasta,ciudad,sede,inscripcion,instagram});} closeModal(); renderOtras(); aviso('Listo: guardado.'); })
     .catch(e => { if ($('oErr')) err(msgError(e)); else modal(`<h3>No se pudo guardar</h3><ul class="errs"><li>${esc(msgError(e))}</li></ul><div class="btns"><button type="button" class="ghost" data-act="close">Volver</button></div>`); });
