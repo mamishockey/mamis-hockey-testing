@@ -18,6 +18,12 @@ window.addEventListener('error', function (e) {
   try { var ss = document.getElementsByTagName('script'), s = ss[ss.length - 1]; cola = ' | scripts=' + ss.length + ' largo=' + s.text.length + ' final=' + JSON.stringify(s.text.slice(-160)); } catch (x) {}
   try { google.script.run.registrarErrorCliente(msg + cola + ' | ' + navigator.userAgent); } catch (x) {}   /* en GitHub (pruebas) no hay google: no se manda nada */
 });
+// errores dentro de funciones que esperan una respuesta (no salen como los otros): también se anotan en Ejecuciones
+window.addEventListener('unhandledrejection', function (e) {
+  var r = e.reason, msg = 'Promesa: ' + ((r && (r.stack || r.message)) || String(r));
+  window.__errores.push(msg.slice(0, 200));
+  try { google.script.run.registrarErrorCliente(msg.slice(0, 500) + ' | ' + navigator.userAgent); } catch (x) {}
+});
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4007,7 +4013,7 @@ function entrar() {
   const q=st.quiere, intento=++intentoPerfil, campo=$('mClave');
   const vigente=()=>intento===intentoPerfil && $('mClave')===campo && !$('modal').hidden;
   api.rol(clave).then(r => {
-    if(!vigente())return;
+    if(!vigente()){ if(IS_GAS&&intento===intentoPerfil) try{google.script.run.registrarErrorCliente('entrar: respuesta descartada '+JSON.stringify({campo:$('mClave')===campo,modal:!$('modal').hidden}));}catch(x){} return; }
     if (q === 'comision' && r.rol !== 'comision') throw new Error('Esa es la clave de las delegadas. Para entrar a Administración poné la clave de la administradora.');
     if(q==='delegada' && r.rol!=='delegada') throw new Error('Para abrir el perfil de delegada, ingresá su clave.');
     activarPerfil(r.rol,clave);
@@ -4015,7 +4021,8 @@ function entrar() {
     closeModal(); mostrarTabs(); renderPublico(); renderPortada();
     if (q) ocultarPortada();
     setTab(r.rol === 'comision' ? 'comision' : 'cargar');
-  }).catch(err => { if(!vigente())return; $('mErr').innerHTML = `<li>${esc(msgError(err))}</li>`; $('mErr').hidden = false; });
+  }).catch(err => { if(!vigente())return; if(IS_GAS&&!/Clave incorrecta/.test(msgError(err))) try{google.script.run.registrarErrorCliente('entrar: '+String(err&&err.stack||msgError(err)).slice(0,500));}catch(x){}
+    $('mErr').innerHTML = `<li>${esc(msgError(err))}</li>`; $('mErr').hidden = false; });
 }
 function salir() { guardarPerfilPestana(null); ++intentoPerfil; if(st.rol)store.set('cp-acceso-'+st.rol,null); st.clave = null; st.rol = null; st.adm.datos = null; st.lst = null; store.set('cp-clave', null); store.set('cp-rol', null); mostrarTabs(); renderPublico(); st.omitirUso=true; setTab('inicio'); st.omitirUso=false; mostrarPortada(); }
 function mostrarTabs() {
