@@ -6750,13 +6750,15 @@ function renderProxima() {
   const cancha=f=>(f.sede||'').trim()||'Cancha a confirmar';
   const canchas=[...new Set(partidos.map(cancha))].sort((a,b)=>a.localeCompare(b,'es'));
   if(!canchas.includes(st.canchaProxima))st.canchaProxima='';
-  const visibles=partidos.filter(f=>!st.canchaProxima||cancha(f)===st.canchaProxima).sort((a,b)=>
+  const equipos=[...new Set(grupos.flatMap(k=>CFG.categorias[k.split('|')[0]]||[]).concat(partidos.flatMap(f=>[f.local,f.visitante])).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  if(!equipos.includes(st.equipoProximo))st.equipoProximo='';
+  const visibles=partidos.filter(f=>(!st.canchaProxima||cancha(f)===st.canchaProxima)&&(!st.equipoProximo||f.local===st.equipoProximo||f.visitante===st.equipoProximo)).sort((a,b)=>
     (a.dia||'9999').localeCompare(b.dia||'9999')||(a.hora||'99:99').padStart(5,'0').localeCompare((b.hora||'99:99').padStart(5,'0')));
   const dias=[...new Set(visibles.map(f=>f.dia||''))];
-  const filtro=canchas.length?filtroSel('canchaProxima','Cancha','Todas las canchas',canchas.map(v=>({v,t:v})),st.canchaProxima):'';
-  const libres=st.canchaProxima?'':grupos.map(k=>{const [cat,n]=k.split('|');const eq=libreFixture_(CFG.categorias,fc.length?fc:prox,cat,Number(n));return eq?'<p class="hint libre">'+esc(cat)+' · Fecha '+esc(n)+' · Libre: '+esc(eq)+'</p>':'';}).join('');
+  const filtro=partidos.length?'<div class="filtros">'+filtroSel('equipoProximo','Equipo','Todos los equipos',equipos.map(v=>({v,t:v})),st.equipoProximo)+filtroSel('canchaProxima','Cancha','Todas las canchas',canchas.map(v=>({v,t:v})),st.canchaProxima)+'</div>':'';
+  const libres=st.canchaProxima?'':grupos.map(k=>{const [cat,n]=k.split('|');const eq=libreFixture_(CFG.categorias,fc.length?fc:prox,cat,Number(n));return eq&&(!st.equipoProximo||st.equipoProximo===eq)?'<p class="hint libre">'+esc(cat)+' · Fecha '+esc(n)+' · Libre: '+esc(eq)+'</p>':'';}).join('');
   const cruces=filtro+dias.map(d=>'<section class="sec"><h2>'+esc(d?fmtLargo_(d):'Día a confirmar')+'</h2>'+visibles.filter(f=>(f.dia||'')===d).map(f=>'<p class="grupo">'+esc(f.categoria)+' · Fecha '+Number(f.fechaNro)+(rec.includes(f)?' · Recuperación':'')+'</p>'+fxCard(f,r.sedes)).join('')+'</section>').join('')+libres+
-    (!partidos.length?'<p class="empty">Todavía no hay partidos para la próxima fecha.</p>':'');
+    (!partidos.length?'<p class="empty">Todavía no hay partidos para la próxima fecha.</p>':!visibles.length&&!libres?'<p class="empty">No hay partidos con los filtros elegidos.</p>':'');
   $('pLista').innerHTML = avisoLibre + (sinP ? (encuentros.length ? '<details class="mas"><summary>Ver próximos cruces</summary>'+cruces+'</details>' : '') : cruces) +
     '<p class="hint">El fixture completo, con las fechas que vienen y las fechas para recuperar, está en la pestaña <b>Fixture</b>.</p>';
   if (!IS_GAS && prox.concat(rec).some(f => f.sede)) $('pLista').insertAdjacentHTML('beforeend', '<p class="hint">"Cómo llegar" abre la cancha en Google Maps. Si en esta vista de prueba no se abre, tocá "Copiar link" y pegalo en el navegador o en Maps. En la app instalada el botón es "Ver mapa y cómo llegar": el mapa se ve adentro de la app, con un botón para volver.</p>');
@@ -7420,10 +7422,39 @@ function formOtras(k, equipo) {
       (sev ? '' : campo('oCopa', '¿En qué copa quedaron?', `<select class="in" id="oCopa"><option value="">Elegí la copa</option>${COPAS_NAC.map(([k2, t]) => `<option value="${k2}">${t}</option>`).join('')}</select>`)) +
       campo('oPuesto', sev ? 'Puesto (1 = primero)' : 'Puesto en esa copa (1 = campeonas de la copa)', inp('oPuesto', '', 'type="number" min="1" max="300" inputmode="numeric"'))],
     fotos: ['Subir fotos del ' + nom, campo('oEq', 'Equipo de las fotos', selEquipo('oEq', equipo || '', c.equipos)) +
-      '<label class="ghost wide filebtn">📷 Elegir las fotos<input type="file" id="oFotosArch" accept="' + ACEPTA_IMG + '" multiple></label><label class="ghost wide filebtn">Sacar una foto<input id="oCamFoto" type="file" accept="image/'+'*" capture="environment"></label><p class="hint" id="oFotosN">Hasta ' + MAX_FOTOS_EQ + ' fotos por equipo.</p>']
+      '<label class="ghost wide filebtn">Elegir varias fotos de la galería<input type="file" id="oFotosArch" accept="' + ACEPTA_IMG + '" multiple></label><label class="ghost wide filebtn">Sacar una foto<input id="oCamFoto" type="file" accept="image/'+'*" capture="environment"></label><p class="hint" id="oFotosN">Podés elegir varias juntas o agregar más antes de guardar. Hasta ' + MAX_FOTOS_EQ + ' fotos por equipo.</p>']
   }[k];
   if (!f) return;
   modal(`<h3>${esc(f[0])}</h3>${f[1]}<ul class="errs" id="oErr" hidden></ul><div class="btns"><button type="button" class="ghost" data-act="close">Cancelar</button><button type="button" class="primary" data-act="otrasGuardar" data-v="${k}">Guardar</button></div>`);
+}
+async function prepararFotosAlbum(input) {
+  const archivos=Array.from(input.files||[]), estado=$('oFotosN'), equipo=$('oEq'), galeria=$('oFotosArch'), camara=$('oCamFoto');
+  const guardar=document.querySelector('#modal [data-act=otrasGuardar]');
+  input.value='';
+  if(!archivos.length||galeria.disabled)return;
+  if(!equipo.value){estado.textContent='Elegí el equipo antes de seleccionar las fotos.';return;}
+  const pendientes=st.otrasFotosPend||(st.otrasFotosPend=[]);
+  const existentes=compeActual().fotos.filter(f=>f.equipo===equipo.value).length;
+  const libres=Math.max(0,MAX_FOTOS_EQ-existentes-pendientes.length);
+  if(!libres){estado.textContent='Ya alcanzaste el máximo de '+MAX_FOTOS_EQ+' fotos para este equipo.';return;}
+  const botones=[galeria,camara,guardar,equipo],anteriores=botones.map(el=>el.disabled);
+  botones.forEach(el=>el.disabled=true);
+  const fallidas=[];let procesadas=0;
+  try{
+    for(const archivo of archivos){
+      if(pendientes.length+existentes>=MAX_FOTOS_EQ)break;
+      procesadas++;
+      estado.textContent='Preparando '+procesadas+' de '+archivos.length+'…';
+      try{
+        const imagen=await comprimir(archivo);
+        if(!estado.isConnected||$('modal').hidden||st.otrasFotosPend!==pendientes)return;
+        pendientes.push(imagen.dataUrl);
+      }catch(e){fallidas.push(archivo.name);}
+    }
+    estado.textContent=pendientes.length+' de '+MAX_FOTOS_EQ+' fotos listas para guardar.'+
+      (fallidas.length?' No se pudieron leer: '+fallidas.join(', ')+'.':'')+
+      (procesadas<archivos.length?' Se alcanzó el límite del álbum.':'');
+  }finally{botones.forEach((el,i)=>el.disabled=anteriores[i]);}
 }
 function guardarOtras(k) {
   const v = id => ($(id) && $(id).value || '').trim(), sev = st.otras === 'seven';
@@ -7955,7 +7986,17 @@ document.addEventListener('click', e => {
       return;
     }
     case 'delTarj': f.tarjetas.splice(i, 1); return renderTarj();
-    case 'eqTarj': { const t = f.tarjetas[i]; if (t.equipo !== b.dataset.v) Object.assign(t, { camiseta: '', nombre: '' }); t.equipo = b.dataset.v; return renderTarj(); }
+    case 'eqTarj': {
+      const fila=f.tarjetas[i], equipo=b.dataset.v;
+      if(fila.equipo===equipo)return;
+      const nueva={equipo,camiseta:'',nombre:'',c:{}};
+      if(totalTarj(fila)&&(fila.camiseta||fila.nombre)) f.tarjetas.splice(i+1,0,nueva);
+      else f.tarjetas[i]=nueva;
+      renderTarj();
+      const pos=f.tarjetas.indexOf(nueva);
+      $('tarjList').querySelectorAll('.row')[pos]?.querySelector('[data-k=jug],[data-k=camiseta]')?.focus();
+      return;
+    }
     case 'tMas': { const t = f.tarjetas[i]; t.c = t.c || {}; if (totalTarj(t) < 6) t.c[b.dataset.v] = (t.c[b.dataset.v] || 0) + 1; return renderTarj(); }
     case 'tMenos': { const t = f.tarjetas[i]; t.c = t.c || {}; t.c[b.dataset.v] = Math.max(0, (t.c[b.dataset.v] || 0) - 1); return renderTarj(); }
     case 'close': return closeModal();
@@ -8160,23 +8201,12 @@ document.addEventListener('change', e => {
       const jugadora=LISTAS_DEMO.find(j=>!j.baja&&j.equipo+'|'+j.camiseta===key);if(!jugadora)return;achicarLogo(t.files[0],220).then(src=>{mhState.retratos=mhState.retratos||{};mhState.retratos[key]=src;mhState.retratosAutorizados=mhState.retratosAutorizados||{};mhState.retratosAutorizados[key]=jugadora.nombre;mhSave();aviso('Foto guardada.');}).catch(e=>aviso(msgError(e)));return;
     }
     case 'selectorCorto': st.torneoCorto=t.value;return verCortos();
-    case 'canchaProxima': st.canchaProxima=t.value;renderProxima();if($('canchaProxima')?.closest('details'))$('canchaProxima').closest('details').open=true;return;
+    case 'equipoProximo': case 'canchaProxima': {
+      const id=t.id;st[id]=t.value;renderProxima();const select=$(id);const grupo=select?.closest('details');if(grupo)grupo.open=true;select?.focus({preventScroll:true});return;
+    }
     case 'oPdfTorneo': return importarPdfTorneo(t);
     case 'oLogoArch': { const fl = t.files && t.files[0]; achicarLogo(fl, 240).then(u => u.length > 47000 ? achicarLogo(fl, 170) : u).then(u => { st.otrasLogoPend = u; $('oLogoPrev').innerHTML = `<img src="${u}" alt="">`; }).catch(err => { $('oErr').innerHTML = `<li>${esc(msgError(err))}</li>`; $('oErr').hidden = false; }); t.value = ''; return; }
-    case 'oCamFoto':
-    case 'oFotosArch': {
-      const eqF = $('oEq') ? $('oEq').value : '', yaTiene = compeActual().fotos.filter(f => f.equipo === eqF).length, quedan = MAX_FOTOS_EQ - yaTiene - (st.otrasFotosPend || []).length;
-      const todas = [...(t.files || [])].filter(x => String(x.type || 'image/').indexOf('image/') === 0);
-      if (!eqF) { t.value = ''; $('oFotosN').textContent = 'Primero elegí de qué equipo son las fotos.'; return; }
-      if (quedan <= 0) { t.value = ''; $('oFotosN').textContent = `${eqF} ya tiene ${MAX_FOTOS_EQ} fotos (es el máximo). Para subir otra, quitá una.`; return; }
-      const fs = todas.slice(0, quedan);
-      if (!fs.length) return;
-      if (todas.length > fs.length) aviso(`Se pueden ${MAX_FOTOS_EQ} fotos por equipo: van las primeras ${fs.length}.`);
-      $('oFotosN').textContent = 'Preparando ' + (fs.length === 1 ? 'la foto' : fs.length + ' fotos') + '…';
-      Promise.all(fs.map(comprimir)).then(r => { st.otrasFotosPend = (st.otrasFotosPend || []).concat(r.map(x => x.dataUrl)).slice(0, MAX_FOTOS_EQ); const n = st.otrasFotosPend.length; $('oFotosN').textContent = n === 1 ? '1 foto lista para subir.' : n + ' fotos listas para subir.'; })
-        .catch(err => { $('oFotosN').textContent = msgError(err); });
-      t.value = ''; return;
-    }
+    case 'oCamFoto': case 'oFotosArch': return prepararFotosAlbum(t);
     case 'rArch': leerAdjunto(t.files && t.files[0]).then(x => { if (x.mime !== 'application/pdf') throw new Error('El reglamento tiene que ser un PDF.'); st.reglArch = x; $('rArchNom').textContent = 'Adjunto: ' + x.nombre; }).catch(err => { st.reglArch = null; $('rArchNom').textContent = msgError(err); }); return;
     case 'dArch': leerAdjunto(t.files && t.files[0]).then(x => { st.reu.arch = x; $('dArchNom').textContent = 'Adjunto: ' + x.nombre; }).catch(err => { st.reu.arch = null; $('dArchNom').textContent = msgError(err); }); t.value = ''; break;
     case 'tArch': leerArchivo(t.files && t.files[0]).then(x => { st.adm.tArch = x; $('tArchNom').textContent = 'Adjunto: ' + x.nombre; }).catch(err => { st.adm.tArch = null; $('tArchNom').textContent = msgError(err); }); t.value = ''; break;
