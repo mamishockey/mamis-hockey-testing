@@ -6489,7 +6489,7 @@ function premioIcon(k,c){
  return '<svg width="23" height="23" viewBox="0 0 28 28" style="vertical-align:middle" role="img" aria-label="'+esc(t)+'"><title>'+esc(t)+'</title><g fill="'+(gold?'#efc452':'#c4ced9')+'" stroke="'+(gold?'#8f6418':'#536577')+'" stroke-width="1.5">'+(k==='gol'?'<path d="m20 2 3 2-12 18q-4 6-8 1-2-4 2-5l2 2z"/><circle cx="20" cy="23" r="3"/>':'<path d="M4 15C3 0 23 0 24 14l-3 9-9 2-5-7z"/><path d="m9 13 14-1-3 9-7 1z" fill="white"/><path d="m12 14 3 7m2-8 1 8m-6-4 10-1" fill="none"/>')+'</g></svg>';
 }
 function premioTablas(ps,r){
- const cups=(CFG.copas||[]).map(c=>c.nombre).filter(c=>/oro|plata/i.test(c)), active=ps.some(p=>cups.includes(p.categoria))||(r.fixtureCompleto||[]).some(f=>cups.includes(f.categoria)&&!f.suspendido&&f.dia&&f.dia<=(IS_GAS?hoy():hoyDemo()));
+ const cups=(CFG.copas||[]).map(c=>c.nombre).filter(c=>/oro|plata/i.test(c)), active=ps.some(p=>cups.includes(p.categoria))||(r.fixtureCompleto||[]).some(f=>cups.includes(f.categoria)&&(f.res||f.enVerif||!f.suspendido&&f.dia&&f.dia<=(IS_GAS?hoy():hoyDemo())));
  const conf=premioConfig(),end='9999-12-31';
  for(const k of ['gol','valla']){
   const g=k==='gol',key=x=>g?x.club+'|'+x.camiseta:x.equipo,rank=matches=>g?goleadoras_(matches,end):vallaMenosVencida_(matches,[...new Set(matches.map(p=>p.categoria))],end);
@@ -6574,6 +6574,7 @@ async function guardarFichaArbitro(modo,boton){
       if(!nombre)throw Error('Ingresá tu nombre.');
       const a=modo==='editar'?d.personas.find(x=>x.id===arbitroActivo):{id:crypto.randomUUID()};
       if(!a)return;
+      if(d.personas.some(x=>x.id!==a.id&&gavNorm(x.nombre)===gavNorm(nombre)))throw Error('Ya existe una ficha con ese nombre. Consultá a la Comisión.');
       if(modo==='alta'){
         const clave=$('arbClave').value;
         if(clave.length<6)throw Error('Elegí una clave de al menos seis caracteres.');
@@ -8053,7 +8054,7 @@ document.addEventListener('change', e => {
       if(st.rol!=='comision'||!t.files[0])return;
       if(!$('gavPermiso').checked){t.value='';return aviso('Confirmá la autorización para mostrar la foto.');}const key=$('mhJugadora').value;
       if(!key)return aviso('Elegí la jugadora.');
-      achicarLogo(t.files[0],160).then(src=>{mhState.retratos=mhState.retratos||{};mhState.retratos[key]=src;mhSave();aviso('Foto guardada.');}).catch(e=>aviso(msgError(e)));return;
+      const jugadora=LISTAS_DEMO.find(j=>!j.baja&&j.equipo+'|'+j.camiseta===key);if(!jugadora)return;achicarLogo(t.files[0],220).then(src=>{mhState.retratos=mhState.retratos||{};mhState.retratos[key]=src;mhState.retratosAutorizados=mhState.retratosAutorizados||{};mhState.retratosAutorizados[key]=jugadora.nombre;mhSave();aviso('Foto guardada.');}).catch(e=>aviso(msgError(e)));return;
     }
     case 'selectorCorto': st.torneoCorto=t.value;return verCortos();
     case 'canchaProxima': st.canchaProxima=t.value;renderProxima();if($('canchaProxima')?.closest('details'))$('canchaProxima').closest('details').open=true;return;
@@ -8209,7 +8210,7 @@ function mhEventosCumple(day) {
   if(day.endsWith('-08-24') && !personas.some(j=>j.team==='Panteras' && Number(j.num)===7))personas.push({nombre:mhState.alias||'Casandra',team:'Panteras',num:7});
   return personas.length?[{type:'birthday',title:'¡Feliz cumpleaños!',personas}]:[];
 }
-function mhEvents(){const day=mhDate(), out=mhEventosCumple(day);const sp=mhSpecial();if(sp)out.push({title:sp[1],text:sp[2],icon:sp[0]}); const p=st.pub||{}, fx=(p.fixtureCompleto||[]).filter(f=>f.dia&&!f.suspendido);const primera=fx.filter(f=>f.categoria===CFG.faseRegular).map(f=>f.dia).sort()[0];if(primera===day)out.push({type:'inicio',title:'Inicio del torneo',text:'¡Vuelve el hockey!'});if(fx.some(f=>f.dia===day&&/\b(?:final|finales)\b/i.test([f.etapa,f.instancia,f.categoria].join(' '))))out.push({type:'final',title:'Jornada de finales',text:'Hoy se juega la final.'}); (p.sinPartidos||[]).filter(f=>f.dia===day).forEach(f=>{if(!mhFixture().some(x=>x.dia===day))out.push({title:'Jornada libre',text:f.motivo||'¡A recargar energías!',icon:'☀️'});});return out;}
+function mhEvents(){const day=mhDate(), out=mhEventosCumple(day);const sp=mhSpecial();if(sp)out.push({title:sp[1],text:sp[2],icon:sp[0]}); const p=st.pub||{}, fx=(p.fixtureCompleto||[]).filter(f=>f.dia&&!f.suspendido);const primera=[...fx,...(p.partidos||[])].filter(f=>f.dia&&f.categoria===CFG.faseRegular).map(f=>f.dia).sort()[0];if(primera===day)out.push({type:'inicio',title:'Inicio del torneo',text:'¡Vuelve el hockey!'});if(fx.some(f=>f.dia===day&&/\b(?:final|finales)\b/i.test([f.etapa,f.instancia,f.categoria].join(' '))))out.push({type:'final',title:'Jornada de finales',text:'Hoy se juega la final.'}); (p.sinPartidos||[]).filter(f=>f.dia===day).forEach(f=>{if(!mhFixture().some(x=>x.dia===day))out.push({title:'Jornada libre',text:f.motivo||'¡A recargar energías!',icon:'☀️'});});return out;}
 function mhUpdate(){const b=$('mhFloat'), c=$('mhCountdown');if(!b||!c)return;$('mhCountButton').hidden=!mhState.enabled;if(!mhState.enabled&&$('mhCountDialog').open)$('mhCountDialog').close();b.hidden=!mhState.enabled;c.hidden=!mhState.enabled;$('mhDock').hidden=!mhState.enabled; if(!mhState.enabled){$('mhOverlay').hidden=true;return;}const events=mhEvents();$('mhBadge').textContent=events.length||'✦';b.dataset.new='true';b.setAttribute('aria-label',events.length?'Abrir Mamis Hub, '+events.length+' novedades':'Abrir Mamis Hub');
   const f=mhFixture()[0];$('mhCountButton').hidden=!f;
   let detail='<b>Próxima fecha</b><span> A confirmar</span>';
@@ -8271,7 +8272,7 @@ function mhCards(events) {
   return events.map(e=>{
     const cumple=e.type==='birthday';
     const lista=cumple ? '<ul class="mh-cumples">'+e.personas.map(j=>{
-      const foto=!j.privada&&((mhState.retratos||{})[j.team+'|'+j.num]||(j.permiso&&j.foto));
+      const key=j.team+'|'+j.num, permiso=mhState.retratosAutorizados?.[key]===j.nombre;const foto=!j.privada&&((permiso&&mhState.retratos?.[key])||(j.permiso&&j.foto));
       return '<li>'+(foto?'<img class="gav-portrait" src="'+esc(foto)+'" alt="">':gavArt('gift','gav-portrait'))+'<b>'+esc(j.nombre)+'</b> · #'+esc(j.num)+' · '+esc(j.team)+'</li>';
     }).join('')+'</ul>' : '';
     const mensaje=cumple ? 'Desde la comisión les deseamos un feliz cumpleaños a' : esc(e.text||'');
