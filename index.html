@@ -1012,7 +1012,11 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 .gav-particle.gav-shape1{clip-path:polygon(50% 0,61% 34%,99% 35%,69% 58%,80% 98%,50% 75%,20% 98%,31% 58%,1% 35%,39% 34%)}.gav-shape2{border-radius:50% 50% 46% 46%}.gav-shape3{clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
 #gavGames,#gavPreview,#gavRoster{max-height:32vh;overflow:auto}#gavGames p,#gavRoster p,#gavPreview p{padding:6px 0;border-bottom:1px solid var(--line)}
 @media(prefers-reduced-motion:reduce){.mh-cumples img.gav-portrait,.gav-particle{animation:none!important}}
-</style><style>.premio-punto{display:inline-block;width:.65em;height:.65em;border-radius:50%;margin-right:.35em;box-shadow:inset 0 0 0 1px #332b3338}.premio-punto.oro{background:#e7b83c}.premio-punto.plata{background:#cbd3de}</style></head>
+</style><style>.premio-punto{display:inline-block;width:.65em;height:.65em;border-radius:50%;margin-right:.35em;box-shadow:inset 0 0 0 1px #332b3338}.premio-punto.oro{background:#e7b83c}.premio-punto.plata{background:#cbd3de}</style><style>
+.birthday-film{position:relative;isolation:isolate;overflow:hidden;border-radius:17px;background:#102338;color:#fbf6e9;width:min(100%,420px);margin:.5rem auto;text-align:center;container-type:inline-size}
+.birthday-film video{position:absolute;bottom:0;left:0;width:100%;height:auto;display:block;z-index:-1}
+.birthday-copy{padding:6% 5% 58%;pointer-events:none}.birthday-copy h3{font:600 clamp(1.55rem,8.4cqw,2.35rem)/1.1 Georgia,serif;margin:.25em 0;color:#faf4e3}.birthday-copy ul{list-style:none;padding:0;margin:.65em 0}.birthday-copy li{display:flex;align-items:center;justify-content:center;gap:.45em;font:500 clamp(.85rem,4cqw,1.07rem)/1.3 system-ui;color:#b6dac6;overflow-wrap:anywhere;padding:2px}.birthday-copy img{width:52px;height:60px;object-fit:cover;border:1px solid #e7e5d4;border-radius:42%}.birthday-copy p{margin:.65em auto 0;max-width:32ch;color:#f5f4e7;font:400 clamp(.9rem,4.05cqw,1.08rem)/1.4 system-ui}.birthday-copy small{color:#c2d7ce}
+</style></head>
 <body>
 <svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none"><defs><filter id="tinta-escudo-octubre" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.1529 0.4275 0.6667 0.8745 1.0000 1.0000"/><feFuncG type="table" tableValues="0.0314 0.0667 0.1569 0.4118 0.8549 1.0000"/><feFuncB type="table" tableValues="0.1137 0.2392 0.3647 0.6078 0.9137 1.0000"/></feComponentTransfer></filter></defs></svg>
 <section class="portada" id="portada" hidden aria-label="Menú principal">
@@ -8267,20 +8271,25 @@ function mhEstiloAviso(e) {
   if (e.type==='birthday') return 'cumple';
   return ({'☀️':'sol','✨':'sol','🇦🇷':'patria','🎄':'fiesta','💐':'fiesta','💜':'afecto','💙':'afecto','🤝':'afecto'})[e.icon] || 'comision';
 }
+function mhBirthdayCard(e) {
+  const people=e.personas||[], plural=people.length>1;
+  const names=people.map(j=>{
+    const key=j.team+'|'+j.num;
+    const approved=mhState.retratosAutorizados?.[key]===j.nombre;
+    const photo=!e.demo&&!j.privada&&((approved&&mhState.retratos?.[key])||(j.permiso&&j.foto));
+    return '<li>'+(photo?'<img src="'+esc(photo)+'" alt="" onerror="this.hidden=true">':'')+'<span><b>'+esc(j.nombre)+'</b>'+esc([j.num?'#'+j.num:'',j.team].filter(Boolean).map(v=>' · '+v).join(''))+'</span></li>';
+  }).join('');
+  const wish='Desde la Comisión de Mamis Neuquén '+(plural?'les deseamos':'te deseamos')+' un hermoso día, dentro y fuera de la cancha.';
+  return '<article class="birthday-film"><video muted playsinline controls preload="none" aria-label="Animación de cumpleaños" poster="revision-celebraciones/cumple-v2.jpg" src="revision-celebraciones/cumple-v2.mp4"></video><div class="birthday-copy">'+(e.demo?'<small>Demostración</small>':'')+'<h3>¡Feliz cumpleaños!</h3><ul>'+names+'</ul><p>'+wish+'</p></div></article>';
+}
+function mhPlayBirthday(){
+  const v=$('mhEvents').querySelector('.birthday-film video');
+  if(v&&!matchMedia('(prefers-reduced-motion: reduce)').matches){v.muted=true;v.play().catch(()=>{});}
+}
 function mhCards(events) {
   if(!events.length)return '<article class="mh-event"><h3>Nada nuevo por aquí</h3><p>Cuando haya novedades, las vas a encontrar acá.</p></article>';
-  return events.map(e=>{
-    const cumple=e.type==='birthday';
-    const lista=cumple ? '<ul class="mh-cumples">'+e.personas.map(j=>{
-      const key=j.team+'|'+j.num, permiso=mhState.retratosAutorizados?.[key]===j.nombre;const foto=!j.privada&&((permiso&&mhState.retratos?.[key])||(j.permiso&&j.foto));
-      return '<li>'+(foto?'<img class="gav-portrait" src="'+esc(foto)+'" alt="">':gavArt('gift','gav-portrait'))+'<b>'+esc(j.nombre)+'</b> · #'+esc(j.num)+' · '+esc(j.team)+'</li>';
-    }).join('')+'</ul>' : '';
-    const mensaje=cumple ? 'Desde la comisión les deseamos un feliz cumpleaños a' : esc(e.text||'');
-    return '<article class="mh-event mh-aviso mh-tono-'+mhEstiloAviso(e)+'"><div class="mh-cancha">'+mhEmojiAnuncio(e)+'</div><div class="mh-cuerpo">'+
-      (e.demo?'<small class="mh-demo-mark">Demostración</small>':'')+
-      '<h3>'+esc(e.title)+'</h3><p>'+mensaje+'</p>'+lista+
-      (cumple?'<p>¡Que sea un gran día dentro y fuera de la cancha!</p>':'')+'</div></article>';
-  }).join('');
+  return events.map(e=>e.type==='birthday'?mhBirthdayCard(e):
+    '<article class="mh-event mh-aviso mh-tono-'+mhEstiloAviso(e)+'"><div class="mh-cancha">'+mhEmojiAnuncio(e)+'</div><div class="mh-cuerpo">'+(e.demo?'<small class="mh-demo-mark">Demostración</small>':'')+'<h3>'+esc(e.title)+'</h3><p>'+esc(e.text||'')+'</p></div></article>').join('');
 }
 function mhOpen(examples = false) {
   const preview = examples === true;
@@ -8291,11 +8300,12 @@ function mhOpen(examples = false) {
   } else {
     cards=mhEvents();
   }
-  $('mhEvents').innerHTML = preview ? cards.map((e,i)=>'<button type="button" class="mh-ejemplo mh-tono-'+mhEstiloAviso(e)+'" data-mh-example="'+i+'"><span aria-hidden="true">'+gavArt(gavPic(e))+'</span><b>'+esc(e.title)+'</b><i aria-hidden="true">›</i></button>').join('') : mhCards(cards);
+  $('mhEvents').innerHTML = preview ? cards.map((e,i)=>'<button type="button" class="mh-ejemplo mh-tono-'+mhEstiloAviso(e)+'" data-mh-example="'+i+'"><span aria-hidden="true">'+(e.type==='birthday'?'<img class="gav-art" src="revision-celebraciones/cumple-v2.jpg" alt="">':gavArt(gavPic(e)))+'</span><b>'+esc(e.title)+'</b><i aria-hidden="true">›</i></button>').join('') : mhCards(cards);
   $('mhTabToday').setAttribute('aria-pressed', String(!preview));
   $('mhTabExamples').setAttribute('aria-pressed', String(preview));
   $('mhOverlay').hidden = false;
-  if (!preview && cards.length) mhCelebrate(gavTheme(cards.find(e=>e.icon==='🇦🇷')||cards[0]));
+  if(!preview)mhPlayBirthday();
+  if (!preview && cards.length && cards[0].type!=='birthday') mhCelebrate(gavTheme(cards.find(e=>e.icon==='🇦🇷')||cards[0]));
   if (preview) $('mhConfetti').replaceChildren();
   $('mhOverlay').querySelector('.mh-panel').scrollTop = 0;
 }
@@ -8319,14 +8329,15 @@ $('mhEvents').addEventListener('click',ev=>{
   $('mhVolverEjemplos').onclick=()=>mhOpen(true);
   $('mhVolverEjemplos').focus({preventScroll:true});
   $('mhOverlay').querySelector('.mh-panel').scrollTop=0;
-  mhCelebrate(gavTheme(evento));
+  if(evento.type==='birthday')mhPlayBirthday();else mhCelebrate(gavTheme(evento));
 });
 function openAnnouncementExamplesFromLink() {
   if (location.hash === '#anuncios') mhOpen(true);
+  if(location.hash==='#cumpleanos'){mhOpen(true);$('mhEvents').querySelector('[data-mh-example="0"]')?.click();}
 }
 window.addEventListener('hashchange', openAnnouncementExamplesFromLink);
 window.addEventListener('load', openAnnouncementExamplesFromLink);
-$('mhFloat').onclick=mhOpen;$('mhClose').onclick=()=>{$('mhOverlay').hidden=true;$('mhFloat').focus();};$('mhOverlay').addEventListener('click',e=>{if(e.target===$('mhOverlay'))$('mhClose').click();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mhOverlay').hidden)$('mhClose').click();});
+$('mhFloat').onclick=mhOpen;$('mhClose').onclick=()=>{$('mhEvents').querySelector('video')?.pause();$('mhOverlay').hidden=true;$('mhFloat').focus();};$('mhOverlay').addEventListener('click',e=>{if(e.target===$('mhOverlay'))$('mhClose').click();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mhOverlay').hidden)$('mhClose').click();});
 $('mhBirthdayTest').onclick=()=>{mhState.alias=$('mhAlias').value.trim()||'Casandra';mhState.date=hoy().slice(0,4)+'-08-24';mhSave();mhAdmin();renderNovedades();mhUpdate();mhOpen();};$('mhResetDate').onclick=()=>{mhState.date='';mhSave();mhAdmin();mhUpdate();};$('mhEnabled').onchange=e=>{mhState.enabled=e.target.checked;mhSave();mhUpdate();};$('mhTestDate').onchange=e=>{mhState.date=e.target.value;mhSave();mhUpdate();};$('mhNoticeSave').onclick=()=>{if(st.rol!=='comision')return;const date=$('mhNoticeDate').value,title=$('mhNoticeTitle').value.trim(),text=$('mhNoticeText').value.trim();if(!date||!title||!text)return aviso('Completá fecha, título y mensaje.');mhState.notices.push({date,title,text,icon:'📢'});mhSave();mhAdmin();mhUpdate();};$('mhNotices').onclick=e=>{if(st.rol!=='comision')return;const t=e.target.closest('[data-mh-delete]');if(t){mhState.notices.splice(Number(t.dataset.mhDelete),1);mhSave();mhAdmin();mhUpdate();}};
 const mhOriginalPortada=mostrarPortada;mostrarPortada=function(...args){const r=mhOriginalPortada.apply(this,args);try{mhUpdate();}catch(e){}return r;};const mhOriginalOcultar=ocultarPortada;ocultarPortada=function(...args){const r=mhOriginalOcultar.apply(this,args);try{mhUpdate();}catch(e){}return r;};const mhOriginalRender=renderPublico;renderPublico=function(...args){const r=mhOriginalRender.apply(this,args);try{mhUpdate();}catch(e){console.warn('Hub testing',e);}return r;};const mhOriginalAdmin=renderComision;renderComision=function(...args){const r=mhOriginalAdmin.apply(this,args);try{mhAdmin();}catch(e){console.warn('Hub testing',e);}return r;};setInterval(()=>{try{mhUpdate();}catch(e){}},1000);
 }
