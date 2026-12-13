@@ -602,6 +602,15 @@ body.con-hub .pt-in,body.con-hub main .wrap{padding-bottom:96px}
 .hub-cumples li{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;background:var(--bg)}
 .hub-foto{flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;overflow:hidden;background:#f6a5c4;color:#fff;font-weight:800;font-size:20px}
 .hub-foto img{width:100%;height:100%;object-fit:cover}
+.hub-foto.sin{background:#fde3ee;padding:8px}
+.hub-foto.sin .hub-svg{width:100%;height:100%;display:block}
+.hub-cumples li{flex-wrap:wrap}
+.hub-pers{flex:1;min-width:0}
+.hub-subir{flex-basis:100%;padding:8px 2px 2px;border-top:1px dashed var(--line)}
+.hub-subir .hub-perm{margin:0 0 8px}
+.hub-subir .filebtn{position:relative;height:48px;font-size:16px}
+.hub-subir .filebtn.off{opacity:.45}
+.hub-msg{display:block;margin-top:6px;font-size:14px;font-weight:600;color:var(--accent)}
 .hub-pers b{display:block;font-size:18px}
 .hub-pers small{display:flex;align-items:center;gap:5px;font-size:14px;color:var(--muted)}
 .hub-pers .esc{width:18px;height:18px}
@@ -7607,6 +7616,8 @@ document.addEventListener('toggle', e => {
 }, true);
 document.addEventListener('change', e => {
   const t = e.target, f = st.form;
+  if (t.classList.contains('hubPermC')) { const w = t.closest('.hub-subir'), i = w && w.querySelector('.hubFotoC'); if (i) { i.disabled = !t.checked; i.parentNode.classList.toggle('off', !t.checked); } return; }
+  if (t.classList.contains('hubFotoC')) return hubFotoCumple(t);
   if (t.classList.contains('iEqT')) { st.iEqT = t.value; const y = window.scrollY; renderSanciones(); window.scrollTo(0, y); const o = $(t.id); if (o) o.focus(); return; }
   if (st.bol && t.classList.contains('bsel')) {
     const l = st.bol.sel[t.dataset.k] = (st.bol.sel[t.dataset.k] || []).filter(c => c !== t.value);
@@ -7812,6 +7823,7 @@ function hubEspecial_(dia) {
 const HUB_DEMO = { activo: true, anuncios: [], retratos: [] };
 function hubDemoInit_() {
   if (HUB_DEMO.listo) return; HUB_DEMO.listo = true;
+  const guardadas = store.get('cp-hub-retratos'); if (Array.isArray(guardadas)) HUB_DEMO.retratos = guardadas;   // las fotos quedan en este celular
   const d = hoyDemo(), dm = d.slice(8, 10) + '/' + d.slice(5, 7);
   const a = LISTAS_DEMO.find(j => j.equipo === EQ_CASI && !j.baja), b = LISTAS_DEMO.find(j => j.equipo !== EQ_CASI && !j.baja);
   if (a) a.nac = dm + '/1984'; if (b) b.nac = dm + '/1979';
@@ -7858,8 +7870,12 @@ function hubTarjetas(evs, ejemplo) {
     const marca = ejemplo ? '<small class="hub-ej">Ejemplo</small>' : '';
     if (e.tema === 'cumple') {
       const pers = e.personas.map(x => {
-        const ini = String(x.nombre).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-        return `<li><span class="hub-foto">${x.foto ? `<img src="${esc(x.foto)}" alt="" loading="lazy">` : esc(ini)}</span><span class="hub-pers"><b>${esc(x.nombre)}</b><small>${escudo(x.equipo)}${esc(x.equipo)}${x.num ? ' · N.º ' + esc(x.num) : ''}</small></span></li>`;
+        // sin foto: el dibujo de la torta (nada de iniciales)
+        const foto = x.foto ? `<span class="hub-foto"><img src="${esc(x.foto)}" alt="" loading="lazy"></span>` : `<span class="hub-foto sin">${hubIcono('cumple')}</span>`;
+        // la administración sube la foto desde el mismo saludo, una sola vez: queda guardada para los próximos cumpleaños
+        const subir = !ejemplo && !x.foto && st.rol === 'comision'
+          ? `<div class="hub-subir"><label class="hub-perm"><input type="checkbox" class="hubPermC"> La jugadora me dio permiso para mostrar su foto.</label><label class="ghost filebtn off">📷 Subir su foto<input type="file" class="hubFotoC" accept="image/${'*'}" data-v="${esc(x.equipo + '|' + x.num + '|' + x.nombre)}" disabled></label><small class="hub-msg" hidden></small></div>` : '';
+        return `<li>${foto}<span class="hub-pers"><b>${esc(x.nombre)}</b><small>${escudo(x.equipo)}${esc(x.equipo)}${x.num ? ' · N.º ' + esc(x.num) : ''}</small></span>${subir}</li>`;
       }).join('');
       return `<article class="hub-card hub-t-cumple"><div class="hub-cab"><span class="hub-ic">${hubIcono('cumple')}</span><div class="hub-tx">${marca}<h3>${esc(e.titulo)}</h3><p>${e.personas.length === 1 ? 'Hoy cumple años:' : 'Hoy cumplen años:'}</p></div></div><ul class="hub-cumples">${pers}</ul></article>`;
     }
@@ -7952,6 +7968,7 @@ function enviarHub(op) {
       HUB_DEMO.retratos = HUB_DEMO.retratos.filter(x => !(x.equipo === op.equipo && x.num === op.num));
       HUB_DEMO.retratos.push({ id: 'd' + Date.now(), equipo: op.equipo, num: op.num, nombre: op.nombre, foto: 'data:image/jpeg;base64,' + op.data });
     } else if (op.accion === 'quitarRetrato') HUB_DEMO.retratos = HUB_DEMO.retratos.filter(x => x.id !== op.id);
+    if (op.accion === 'retrato' || op.accion === 'quitarRetrato') store.set('cp-hub-retratos', HUB_DEMO.retratos);
     st.adm.hub = { activo: HUB_DEMO.activo, anuncios: HUB_DEMO.anuncios.filter(a => a.fecha >= hoyDemo()), retratos: HUB_DEMO.retratos.slice() };
     hubRefrescar();
     return st.adm.hub;
@@ -7979,7 +7996,7 @@ function verHubAdmin(cargando) {
       <button type="button" class="primary wide" data-act="hubAnuncio">Programar anuncio</button>
       ${h.anuncios.length ? `<p class="hub-sub">Anuncios programados</p><ul class="hub-alist">${h.anuncios.map(a => `<li><span><b>${esc(fmtCorto_(a.fecha))}</b> · ${esc(a.titulo)}</span><button type="button" class="linkc" data-act="hubQuitarAnuncio" data-v="${esc(a.id)}">Quitar</button></li>`).join('')}</ul>` : ''}
     </section>
-    <section class="sec"><h2>Fotos para los cumpleaños</h2><p class="hint">El día del cumpleaños sale la foto de la jugadora. Si no tiene foto, salen sus iniciales.</p>
+    <section class="sec"><h2>Fotos para los cumpleaños</h2><p class="hint">Se carga una sola vez: cada año, el día de su cumpleaños, sale la foto de la jugadora con el saludo. Si no tiene foto, sale el dibujo de una torta. También la podés subir desde el saludo del día.</p>
       <div class="field"><label for="hubEq">Equipo</label><select class="in" id="hubEq"><option value="">Elegí el equipo</option>${eqs.map(e => `<option${e === eqSel ? ' selected' : ''}>${esc(e)}</option>`).join('')}</select></div>
       ${eqSel ? `<div class="field"><label for="hubJug">Jugadora</label><select class="in" id="hubJug"><option value="">Elegí la jugadora</option>${deEq.map(j => `<option value="${esc(j.camiseta + '|' + j.nombre)}">${esc('N.º ' + j.camiseta + ' · ' + j.nombre)}</option>`).join('')}</select></div>
       <div class="field"><label for="hubFoto">Foto</label><input class="in" type="file" id="hubFoto" accept="image/${'*'}"></div>
@@ -8026,6 +8043,25 @@ function hubGuardarRetrato() {
   hubRecorte(file).then(data => enviarHub({ accion: 'retrato', equipo: st.adm.hubEq, num: num, nombre: nombre, data: data, permiso: true }))
     .then(() => { verHubAdmin(); aviso('Listo: foto guardada.'); })
     .catch(err => { hubBoton('hubRetrato', ''); hubErr('hubErrF', msgError(err)); });
+}
+// foto subida desde el saludo de cumpleaños (solo administración, con el permiso marcado)
+function hubFotoCumple(inp) {
+  const w = inp.closest('.hub-subir'), msg = w && w.querySelector('.hub-msg'), file = inp.files && inp.files[0];
+  const decir = txt => { if (msg) { msg.textContent = txt; msg.hidden = !txt; } };
+  if (!file) return;
+  if (st.rol !== 'comision') { inp.value = ''; return decir('Solo la administración puede subir fotos.'); }
+  const perm = w && w.querySelector('.hubPermC');
+  if (!perm || !perm.checked) { inp.value = ''; return decir('Marcá que la jugadora dio permiso para mostrar su foto.'); }
+  const p = String(inp.dataset.v).split('|'), equipo = p[0], num = p[1] === '' ? '' : Number(p[1]), nombre = p.slice(2).join('|');
+  inp.disabled = true; perm.disabled = true; decir('Subiendo la foto…');
+  hubRecorte(file).then(data => enviarHub({ accion: 'retrato', equipo: equipo, num: num, nombre: nombre, data: data, permiso: true }))
+    .then(() => (IS_GAS ? cargarHub() : null))
+    .then(() => {
+      const l = $('hubPanel') && $('hubPanel').querySelector('.hub-lista');
+      if (l && !$('hub').hidden) l.innerHTML = hubTarjetas(hubEventos(), false);
+      if ($('hubAdm') && !$('admHub').hidden) verHubAdmin();
+    })
+    .catch(err => { inp.disabled = false; perm.disabled = false; inp.value = ''; decir(msgError(err)); });
 }
 function hubQuitar(accion, id) {
   enviarHub({ accion: accion, id: id }).then(() => { verHubAdmin(); aviso(accion === 'quitarAnuncio' ? 'Listo: se quitó el anuncio.' : 'Listo: se quitó la foto.'); })
