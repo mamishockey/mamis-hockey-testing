@@ -552,9 +552,11 @@ ol.inst li{margin:4px 0}
 .tabs button[aria-pressed=true]{background:var(--lima);color:#1e1d4a}
 .tabs button span{display:block;line-height:1.08}
 @media (max-width:340px){.tabs button{padding:0 1px;letter-spacing:-.03em}}
-#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;border-radius:22px;padding:4px;overflow:visible}
+#tabs{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;border-radius:22px;padding:4px;overflow:visible}
 #tabs button{min-width:0;height:42px;padding:0 2px;font-size:clamp(13px,3.75vw,16px);letter-spacing:-.01em;white-space:normal;line-height:1.1}
 #tabs button span{display:inline}
+#tabs>button{grid-column:span 3}
+#tabs>button:nth-child(n+5){grid-column:span 4}
 .sdesc{color:var(--err);font-weight:800;margin-left:6px}
 h1{font:700 clamp(32px,8vw,44px)/1.05 "Barlow Condensed",sans-serif;margin:4px 0 0;letter-spacing:-.01em}
 .meta{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1.1fr);gap:10px;margin-top:14px}
@@ -1030,7 +1032,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
 #mhDock .mh-digits,#mhCountDetail .mh-digits{display:grid;justify-items:center;gap:5px}
 .mh-dia-grande{font:700 30px/1 "Barlow Condensed",sans-serif;color:#eff887}.mh-hora{display:flex;gap:5px}
 .mh-cumples{list-style:none;padding:0;margin:12px 0}.mh-cumples li{padding:5px}.mh-cumples img,.arb-foto{width:38px;height:38px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:7px}
-</style><style>.tabmenu{position:relative;display:flex;min-width:0}.tabmenu>button{flex:1;min-width:0}#tabs .tabmenu .flecha{display:inline;font-size:.75em;margin-left:4px;opacity:.85}.tabpop{position:absolute;top:calc(100% + 6px);left:0;z-index:45;min-width:200px;display:grid;gap:5px;padding:7px;background:#fff;border-radius:18px;box-shadow:0 14px 34px rgba(20,18,70,.3)}.tabpop[hidden]{display:none}#tabs .tabpop button{height:48px;border-radius:13px;background:#f1f0fb;color:#1e1d4a;font-size:17px;padding:0 16px;text-align:left;white-space:nowrap}#tabs .tabpop button[aria-pressed=true]{background:var(--lima);color:#1e1d4a}.arbav{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--line);color:var(--muted);font:700 15px/1 "Barlow",sans-serif;overflow:hidden}.arbav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.arbav.grande{width:128px;height:128px;font-size:40px;margin:4px auto 12px;box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--lima)}.arbav.chica{width:34px;height:34px;font-size:12px}.arbficha{text-align:center}.arbficha h3{margin:4px 0 2px}.arbedad{font-size:18px;font-weight:600;color:var(--muted);margin:0 0 8px}.arbchip{min-height:64px}.arblista{display:grid;gap:8px;margin-top:12px}.arbfila{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft)}.arbfila .eqt{display:flex;flex-direction:column;flex:1;min-width:0}.arbpart{padding:10px 0;border-top:1px solid var(--line)}.arbpart p{margin:0 0 4px}.arbpart small{display:block;color:var(--muted)}.arbchecks{display:grid;gap:6px;margin:8px 0}.arbcheck{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;font-weight:600}.arbcheck input,.pdfop input{width:24px;height:24px;flex:none;accent-color:var(--pitch)}.arbcheck:has(input:checked),.pdfop:has(input:checked){border-color:var(--pitch);background:var(--soft)}.arbnom{font-weight:700}.arbpor{color:var(--muted)}.pdfgrupo{border:0;padding:0;margin:0 0 14px;min-width:0}.pdfgrupo legend{font-weight:700;margin-bottom:6px;padding:0}#pdfFechas{display:grid;gap:6px;max-height:44vh;overflow:auto;padding:2px}.pdfop{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1.5px solid var(--line);border-radius:12px;margin:0 0 6px}#pdfFechas .pdfop{margin:0}.pdfop span{display:flex;flex-direction:column}.pdfop small{color:var(--muted);font-weight:500}.pdfbtn{margin:4px 0 12px}body:has(#modal:not([hidden])) #mhFloat{visibility:hidden}</style><style>.uso-fila{margin:.65rem 0}.uso-fila>div{display:flex;justify-content:space-between;gap:12px}.uso-fila progress{width:100%;height:9px;accent-color:var(--accent)}</style><style>
+</style><style>.tabmenu{position:relative;display:flex;min-width:0}.tabmenu>button{flex:1;min-width:0}#tabs .tabmenu .flecha{display:inline;font-size:.75em;margin-left:4px;opacity:.85}.tabpop{position:absolute;top:calc(100% + 6px);left:0;z-index:45;min-width:200px;display:grid;gap:5px;padding:7px;background:#fff;border-radius:18px;box-shadow:0 14px 34px rgba(20,18,70,.3)}.tabpop[hidden]{display:none}#tabs .tabpop button{height:48px;border-radius:13px;background:#f1f0fb;color:#1e1d4a;font-size:17px;padding:0 16px;text-align:left;white-space:nowrap}#tabs .tabpop button[aria-pressed=true]{background:var(--lima);color:#1e1d4a}.arbav{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--line);color:var(--muted);font:700 15px/1 "Barlow",sans-serif;overflow:hidden}.arbav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.arbav.grande{width:128px;height:128px;font-size:40px;margin:4px auto 12px;box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--lima)}.arbav.ficha{width:84px;height:84px;font-size:28px;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--lima)}.arbdato{display:flex;justify-content:space-between;gap:10px;margin:0;padding:5px 0;font-size:16px}.arbdato+.arbdato{border-top:1px solid var(--line)}.arbdato span{color:var(--muted)}.arbproxt{margin:10px 0 4px;font-weight:700}.arbprox{list-style:none;margin:0 0 8px;padding:0}.arbprox li{padding:6px 0;border-top:1px solid var(--line)}.arbprox small{display:block;color:var(--muted)}.arbasig{margin-top:2px}.arbav.chica{width:34px;height:34px;font-size:12px}.arbficha{text-align:center}.arbficha h3{margin:4px 0 2px}.arbedad{font-size:18px;font-weight:600;color:var(--muted);margin:0 0 8px}.arbchip{min-height:64px}.arblista{display:grid;gap:8px;margin-top:12px}.arbfila{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft)}.arbfila .eqt{display:flex;flex-direction:column;flex:1;min-width:0}.arbpart{padding:10px 0;border-top:1px solid var(--line)}.arbpart p{margin:0 0 4px}.arbpart small{display:block;color:var(--muted)}.arbchecks{display:grid;gap:6px;margin:8px 0}.arbcheck{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;font-weight:600}.arbcheck input,.pdfop input{width:24px;height:24px;flex:none;accent-color:var(--pitch)}.arbcheck:has(input:checked),.pdfop:has(input:checked){border-color:var(--pitch);background:var(--soft)}.arbnom{font-weight:700}.arbpor{color:var(--muted)}.pdfgrupo{border:0;padding:0;margin:0 0 14px;min-width:0}.pdfgrupo legend{font-weight:700;margin-bottom:6px;padding:0}#pdfFechas{display:grid;gap:6px;max-height:44vh;overflow:auto;padding:2px}.pdfop{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1.5px solid var(--line);border-radius:12px;margin:0 0 6px}#pdfFechas .pdfop{margin:0}.pdfop span{display:flex;flex-direction:column}.pdfop small{color:var(--muted);font-weight:500}.pdfbtn{margin:4px 0 12px}body:has(#modal:not([hidden])) #mhFloat{visibility:hidden}</style><style>.uso-fila{margin:.65rem 0}.uso-fila>div{display:flex;justify-content:space-between;gap:12px}.uso-fila progress{width:100%;height:9px;accent-color:var(--accent)}</style><style>
 .pt-ic .gav-art{width:83%;height:83%;object-fit:contain}.mh-emblema .gav-art{width:90%;height:90%;object-fit:contain}.mh-ejemplo .gav-art{width:32px;height:32px;object-fit:contain}
 #mhDock .mh-date small{font-size:14.5px;font-weight:600;color:#f6f4fc;line-height:14.4px}
 #gavClock{position:sticky;top:0;z-index:8;display:flex;justify-content:center;background:var(--bg);padding:3px 0;border-bottom:1px solid var(--line)}body.con-portada #gavClock,#gavClock:has(button[hidden]){display:none}
@@ -1175,12 +1177,12 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
     </div>
     <h1 id="h1">Actualidad</h1>
     <nav class="tabs" id="tabs" aria-label="Secciones">
-      <div class="tabmenu" id="tabEqArb"><button type="button" id="bEqArb" data-act="eqArbMenu" aria-haspopup="true" aria-expanded="false" aria-pressed="false"><span id="bEqArbTx">Equipos</span><span class="flecha" aria-hidden="true">▾</span></button>
-        <div class="tabpop" id="eqArbPop" hidden><button type="button" data-tab="equipos" aria-pressed="false">Equipos</button><button type="button" data-tab="arbitros" aria-pressed="false">Árbitros</button></div></div>
       <button type="button" data-tab="inicio" aria-pressed="true">Actualidad</button>
       <button type="button" data-tab="proxima" aria-pressed="false"><span>Próximas</span> <span>fechas</span></button>
-      <button type="button" data-tab="fixture" aria-pressed="false">Fixture</button>
       <button type="button" data-tab="sanciones" aria-pressed="false">Sanciones</button>
+      <button type="button" data-tab="fixture" aria-pressed="false">Fixture</button>
+      <button type="button" data-tab="equipos" aria-pressed="false">Equipos</button>
+      <button type="button" data-tab="arbitros" aria-pressed="false">Árbitros</button>
       <button type="button" data-tab="actas" id="tabDisp" aria-pressed="false">Disposiciones</button>
     </nav>
     <nav class="tabs tabs2" id="tabs2" aria-label="Lo que pueden cargar las delegadas" hidden>
@@ -6606,8 +6608,8 @@ function premioTablas(ps,r){
  }
 }
 
-// ---------- Árbitros: los carga y los designa Administración; el público ve foto, nombre y edad ----------
-// (la fecha de nacimiento no se muestra: solo sirve para calcular la edad; la forma de pago la ven delegadas y Comisión)
+// ---------- Árbitros: los carga Administración; designan Administración y las delegadas (desde la ficha) ----------
+// (todos ven foto, nombre, edad y fecha de nacimiento; la forma de pago la ven delegadas y Comisión)
 const PAGOS_ARB = ['Sin preferencia', 'Efectivo', 'Transferencia', 'Tarjeta'];
 const arbNombre = a => [a.nombre, a.apellido].map(x => String(x || '').trim()).filter(Boolean).join(' ');
 function edadDe(nac, ref) {
@@ -6647,7 +6649,7 @@ function datosArbitraje() {
   d.personas = (d.personas || []).filter(a => a && a.id); d.partidos = d.partidos || {};
   return d;
 }
-// app real: los árbitros de la planilla (delegadas y Comisión reciben también la forma de pago; la Comisión, la fecha de nacimiento)
+// app real: los árbitros de la planilla (delegadas y Comisión reciben también la forma de pago)
 function cargarArbGAS() {
   if (!IS_GAS) return Promise.resolve();
   return llamar('obtenerArbitraje', st.rol ? st.clave : '').then(r => { st.arbGAS = r; refrescarArb(); }).catch(() => {});
@@ -6671,16 +6673,70 @@ function arbitrajeHtml(f) {
   if (!l.length) return f.res || f.enVerif ? '' : '<span class="arbpor">Árbitro por designar</span>';
   return (l.length > 1 ? 'Árbitros: ' : 'Árbitro: ') + l.map(a => '<button type="button" class="linkc arbnom" data-act="verArbitro" data-v="' + esc(a.id) + '">' + esc(arbNombre(a)) + '</button>').join(' · ');
 }
+const fmtNac = n => { const m = String(n || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
+const puedeAsignarArb = () => st.rol === 'delegada' || st.rol === 'comision';
+// los partidos por jugar en los que está designado
+function proxDeArbitro(id) {
+  const d = datosArbitraje();
+  return ((st.pub || {}).fixtureCompleto || []).filter(f => f.id && !f.res && !f.enVerif && (d.partidos[f.id] || []).includes(id)).sort(ordenPartido);
+}
+// Ficha del árbitro, como la de un equipo: foto, nombre, edad y fecha de nacimiento (delegadas y Comisión: forma de pago y Asignar)
 function verArbitro(id) {
   const a = datosArbitraje().personas.find(x => x.id === id);
   if (!a) return;
-  const staff = st.rol === 'delegada' || st.rol === 'comision';
-  modal('<div class="arbficha">' + arbFoto(a, 'grande') + '<h3>' + esc(arbNombre(a)) + '</h3>' + (arbEdadTxt(a) ? '<p class="arbedad">' + esc(arbEdadTxt(a)) + '</p>' : '') +
-    (staff && a.pago ? '<p class="hint">Forma de pago preferida: <b>' + esc(a.pago) + '</b></p>' : '') + '</div>' +
+  const staff = puedeAsignarArb(), edad = arbEdadTxt(a), nac = fmtNac(a.nacimiento), prox = proxDeArbitro(a.id);
+  const dato = (t, v) => '<p class="arbdato"><span>' + t + '</span><b>' + esc(v) + '</b></p>';
+  const datos = (nac ? dato('Fecha de nacimiento', nac) : '') + (staff && a.pago ? dato('Forma de pago preferida', a.pago) : '');
+  modal('<div class="eqhead eqmod">' + arbFoto(a, 'ficha') + '<div class="eqhb"><h3>' + esc(arbNombre(a)) + '</h3>' + (edad ? '<small class="muted">' + esc(edad) + '</small>' : '') + '</div></div>' +
+    (datos ? '<div class="eqdatos arbdatos">' + datos + '</div>' : '') +
+    (prox.length ? '<p class="arbproxt">Próximos partidos</p><ul class="arbprox">' + prox.slice(0, 6).map(f => '<li><b>' + esc(f.local + ' vs ' + f.visitante) + '</b><small>' +
+      esc([f.categoria + ' · Fecha ' + Number(f.fechaNro), cuandoTexto_(f)].filter(Boolean).join(' · ')) + '</small></li>').join('') + '</ul>' : '') +
     '<div class="btns">' + (st.rol === 'comision' ? '<button type="button" class="ghost" data-act="arbFicha" data-v="' + esc(a.id) + '">Editar ficha</button>' : '') +
-    '<button type="button" class="primary" data-act="close">Cerrar</button></div>');
+    '<button type="button" class="ghost" data-act="close">Cerrar</button>' +
+    (staff ? '<button type="button" class="primary" data-act="arbAsignar" data-v="' + esc(a.id) + '">Asignar a un partido</button>' : '') + '</div>');
 }
-// Pestaña Árbitros (se elige desde "Equipos ▾"): tarjetas como las de los equipos
+// Asignar al árbitro a partidos por jugar: se elige la fecha y se toca Asignar (o Quitar) en cada partido
+function arbAsignar(id) {
+  if (!puedeAsignarArb()) return;
+  const d = datosArbitraje(), a = d.personas.find(x => x.id === id);
+  if (!a) return;
+  if (!st.pub) { modal('<h3>Cargando el fixture…</h3>'); return Promise.resolve(cargarPublico()).then(() => { if (st.pub && !$('modal').hidden) arbAsignar(id); }); }
+  const fc = (st.pub.fixtureCompleto || []).filter(f => f.id && !f.res && !f.enVerif);
+  const fechas = fechasFx(fc), porDia = fechas.slice().sort((x, y) => (x.dia || '9999').localeCompare(y.dia || '9999'));
+  if (!fechas.some(g => g.k === st.arbAsigFecha)) st.arbAsigFecha = (porDia[0] || {}).k || '';
+  const g = fechas.find(x => x.k === st.arbAsigFecha);
+  const partidos = g ? fc.filter(f => f.categoria === g.cat && Number(f.fechaNro) === g.n).sort(ordenPartido) : [];
+  modal('<h3>Asignar a ' + esc(arbNombre(a)) + '</h3>' + (fechas.length ?
+    '<label class="sr" for="arbAsigSel">Fecha</label><select class="in" id="arbAsigSel">' + fechas.map(x => '<option value="' + esc(x.k) + '"' + (x.k === st.arbAsigFecha ? ' selected' : '') + '>' +
+      esc(x.cat + ' · Fecha ' + x.n + (x.dia ? ' · ' + fmtDia(x.dia) : '')) + '</option>').join('') + '</select>' +
+    partidos.map(f => {
+      const ya = (d.partidos[f.id] || []).includes(id), otros = designados(f.id).filter(x => x.id !== id).map(arbNombre);
+      return '<div class="arbpart"><p><b>' + esc(f.local + ' vs ' + f.visitante) + '</b><small>' + esc([cuandoTexto_(f) || 'Día y hora a confirmar', f.sede || 'Cancha a confirmar'].join(' · ')) + '</small></p>' +
+        (otros.length ? '<p class="hint">' + (otros.length > 1 ? 'Ya están: ' : 'Ya está: ') + esc(otros.join(' · ')) + '</p>' : '') +
+        '<button type="button" class="' + (ya ? 'primary' : 'ghost') + ' sm arbasig" aria-pressed="' + ya + '" data-act="arbAsignarSi" data-id="' + esc(f.id) + '" data-v="' + esc(id) + '">' +
+        (ya ? '✓ Asignado · tocá para quitar' : 'Asignar') + '</button></div>';
+    }).join('') : '<p class="empty">No hay partidos por jugar.</p>') +
+    '<p role="status" id="arbError" class="hint"></p><div class="btns"><button type="button" class="ghost" data-act="verArbitro" data-v="' + esc(id) + '">Volver a la ficha</button>' +
+    '<button type="button" class="primary" data-act="close">Listo</button></div>');
+  const sel = $('arbAsigSel');
+  if (sel) sel.onchange = () => { st.arbAsigFecha = sel.value; arbAsignar(id); };
+}
+async function arbAsignarSi(partido, id, boton) {
+  if (!puedeAsignarArb() || boton.disabled) return;
+  const d = datosArbitraje(), antes = d.partidos[partido] || [], asignar = !antes.includes(id);
+  boton.disabled = true; $('arbError').textContent = 'Guardando…';
+  try {
+    if (IS_GAS) st.arbGAS = await llamar('designarArbitro', st.clave, partido, id, asignar);
+    else {
+      const ids = asignar ? antes.concat([id]) : antes.filter(x => x !== id);
+      gavNotice(d, [{ f: fxPub(partido), replaced: antes.length > 0 }]);
+      if (ids.length) d.partidos[partido] = ids; else delete d.partidos[partido];
+      guardarArbitraje(d);
+    }
+    refrescarArb(); arbAsignar(id); aviso(asignar ? 'Listo: árbitro asignado.' : 'Listo: se quitó del partido.');
+  } catch (e) { boton.disabled = false; $('arbError').textContent = msgError(e); }
+}
+// Pestaña Árbitros: tarjetas como las de los equipos
 function renderArbitros() {
   const box = $('arbBox');
   if (!box) return;
@@ -6690,23 +6746,6 @@ function renderArbitros() {
     '<span class="eqt"><b>' + esc(arbNombre(a)) + '</b>' + (arbEdadTxt(a) ? '<small>' + esc(arbEdadTxt(a)) + '</small>' : '') + '</span></button>').join('') + '</div><p class="hint">Tocá un árbitro para ver su ficha.</p>'
     : '<p class="empty">Todavía no hay árbitros cargados.' + (st.rol === 'comision' ? ' Se cargan en Administración › Árbitros.' : '') + '</p>';
 }
-// Menú compartido "Equipos ▾" (Equipos o Árbitros), sin agregar otra pestaña
-function eqArbMenu(abrir) {
-  const pop = $('eqArbPop'), b = $('bEqArb');
-  if (!pop) return;
-  const ver = abrir === undefined ? pop.hidden : abrir;
-  pop.hidden = !ver; b.setAttribute('aria-expanded', String(ver));
-}
-function eqArbMarcar(t) {
-  const b = $('bEqArb');
-  if (!b) return;
-  eqArbMenu(false);
-  b.setAttribute('aria-pressed', String(t === 'equipos' || t === 'arbitros'));
-  $('bEqArbTx').textContent = t === 'arbitros' ? 'Árbitros' : 'Equipos';
-  if (t === 'equipos' || t === 'arbitros') $('h1').hidden = true;
-}
-document.addEventListener('click', e => { const p = $('eqArbPop'); if (p && !p.hidden && !e.target.closest('#tabEqArb')) eqArbMenu(false); }, true);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') eqArbMenu(false); });
 
 // ---------- Administración › Árbitros: fichas y designaciones ----------
 function renderAdmArbitros() {
@@ -6743,7 +6782,7 @@ function arbFicha(id) {
     '<label>Nombre<input class="in" id="arbNom" maxlength="40" autocomplete="off" value="' + esc(a ? a.nombre || '' : '') + '"></label>' +
     '<label>Apellido<input class="in" id="arbApe" maxlength="40" autocomplete="off" value="' + esc(a ? a.apellido || '' : '') + '"></label>' +
     '<label>Fecha de nacimiento<input class="in" id="arbNac" type="date" min="1920-01-01" max="' + hoy() + '" value="' + esc(a ? a.nacimiento || '' : '') + '"></label>' +
-    '<p class="hint">No se muestra: la app calcula la edad y la actualiza sola en cada cumpleaños.</p>' +
+    '<p class="hint">Se ve en la ficha del árbitro, con la edad (que se actualiza sola en cada cumpleaños).</p>' +
     '<label>Forma de pago preferida<select class="in" id="arbPago">' + PAGOS_ARB.map(p => '<option' + (((a && a.pago) || 'Sin preferencia') === p ? ' selected' : '') + '>' + p + '</option>').join('') + '</select></label>' +
     '<p class="hint">La ven solo las delegadas y la Comisión.</p>' +
     '<label>Foto' + (a && a.foto ? ' (elegí otra para cambiarla)' : ' (opcional)') + '<input type="file" id="arbFotoIn" accept="image/' + '*"></label>' +
@@ -7076,9 +7115,9 @@ async function pdfGenerar(boton) {
       texto: (tipo === 'oficial' ? 'Programación oficial' : 'Solicitud de árbitros') + ' · Torneo 2027 - Mamis Hockey Neuquén' };
     let comparte = false;
     try { comparte = !!(navigator.canShare && navigator.canShare({ files: [st.pdfProg.file] })); } catch (e) { comparte = false; }
-    est.innerHTML = '<b>Listo:</b> ' + esc(nombre) + ' (' + res.hojas + (res.hojas === 1 ? ' hoja' : ' hojas') + ').';
+    est.innerHTML = '<b>Listo:</b> ' + esc(nombre) + ' (' + res.hojas + (res.hojas === 1 ? ' hoja' : ' hojas') + ').' + (comparte ? '<br>Para guardarlo, tocá Compartir y elegí Guardar en Archivos.' : '');
     $('pdfBtns').innerHTML = '<button type="button" class="ghost" data-act="close">Cerrar</button>' +
-      (comparte ? '<button type="button" class="ghost" data-act="pdfDescargar">Descargar</button><button type="button" class="primary" data-act="pdfCompartir">Compartir (WhatsApp, correo…)</button>'
+      (comparte ? '<button type="button" class="primary" data-act="pdfCompartir">Compartir (WhatsApp, correo…)</button>'
         : '<button type="button" class="primary" data-act="pdfDescargar">Descargar PDF</button>');
   } catch (e) { est.textContent = 'No se pudo armar el PDF. ' + msgError(e); boton.disabled = false; }
 }
@@ -7519,7 +7558,6 @@ function setTab(t, desdeAdministracion = false) {
   // el título grande solo hace falta si la pantalla no tiene su pestaña marcada (Reglamento, Otras competencias…)
   $('h1').hidden = [...document.querySelectorAll('[data-tab]')].some(b => b.dataset.tab === t && !b.hidden && !b.closest('[hidden]'));
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === t)));
-  eqArbMarcar(t);
   const activa = document.querySelector('#tabs [aria-pressed=true], #tabs2 [aria-pressed=true]');
   if (activa && activa.scrollIntoView) try { activa.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* navegadores viejos */ }
   if (t === 'comision') { mostrarAdm(); if (st.adm.datos) renderComision(); cargarComision(); }
@@ -8432,8 +8470,9 @@ document.addEventListener('click', e => {
     case 'admSec': if(st.rol==='comision')registrarUso('comision',areasAdm[b.dataset.v]?b.dataset.v:null); mostrarAdm(b.dataset.v); return window.scrollTo(0, 0);
     case 'visActualizar': return cargarVisitas();
     case 'actualizar': return actualizar();
-    case 'eqArbMenu': return eqArbMenu();
     case 'verArbitro': return verArbitro(b.dataset.v);
+    case 'arbAsignar': return arbAsignar(b.dataset.v);
+    case 'arbAsignarSi': return arbAsignarSi(b.dataset.id, b.dataset.v, b);
     case 'arbFicha': return arbFicha(b.dataset.v || '');
     case 'arbGuardar': return guardarArbitro(b.dataset.v || '', b);
     case 'arbQuitar': return arbQuitar(b.dataset.v);
