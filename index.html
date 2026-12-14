@@ -8853,7 +8853,7 @@ function mhCards(events) {
     '<article class="mh-event mh-aviso mh-tono-'+mhEstiloAviso(e)+'"><div class="mh-cancha">'+mhEmojiAnuncio(e)+'</div><div class="mh-cuerpo">'+(e.demo?'<small class="mh-demo-mark">Demostración</small>':'')+'<h3>'+esc(e.title)+'</h3><p>'+esc(e.text||'')+'</p></div></article>').join('');
 }
 function mhOpen(examples = false) {
-  const preview = examples === true;
+  const preview = examples === true && !IS_GAS;
   let cards;
   if (preview) {
     cards = [{type:'birthday',title:'¡Feliz cumpleaños!',personas:[{nombre:mhState.alias||'Casandra',team:'Panteras',num:7},{nombre:'Ana',team:'Los Canales',num:12}]}, ...mhExampleCards()];
@@ -8876,12 +8876,21 @@ document.querySelector('header.top').insertAdjacentHTML('afterend','<div id="gav
 document.body.insertAdjacentHTML('beforeend','<dialog id="mhCountDialog" aria-label="Cuenta regresiva"><div id="mhCountDetail"></div><form method="dialog"><button class="ghost" type="submit">Cerrar</button></form></dialog>');
 $('mhCountButton').onclick=()=>setTab('proxima');
 $('ptBanda').insertAdjacentHTML('afterend','<div id="mhDock"><div id="mhCountdown" class="mh-count" aria-live="off"></div></div>');
-document.body.insertAdjacentHTML('beforeend','<button id="mhFloat" type="button" aria-label="Abrir Mamis Hub">'+mhIcon+'<span id="mhBadge"></span></button><div id="mhOverlay" hidden><section class="mh-panel" role="dialog" aria-modal="true" aria-labelledby="mhTitle"><button id="mhClose" type="button" aria-label="Cerrar">×</button><h2 id="mhTitle">Novedades</h2><small class="solo-pruebas">TESTING · datos ficticios</small><div class="mh-modes" role="group" aria-label="Vista de anuncios"><button id="mhTabToday" type="button" class="ghost">Hoy</button><button id="mhTabExamples" type="button" class="ghost">Ver ejemplos</button></div><div id="mhEvents"></div></section><div id="mhConfetti" aria-hidden="true"></div></div>');
+document.body.insertAdjacentHTML('beforeend','<button id="mhFloat" type="button" aria-label="Abrir Mamis Hub">'+mhIcon+'<span id="mhBadge"></span></button><div id="mhOverlay" hidden><section class="mh-panel" role="dialog" aria-modal="true" aria-labelledby="mhTitle"><button id="mhClose" type="button" aria-label="Cerrar">×</button><h2 id="mhTitle">Novedades</h2><small class="solo-pruebas">TESTING · datos ficticios</small><div class="mh-modes solo-pruebas" role="group" aria-label="Vista de anuncios"><button id="mhTabToday" type="button" class="ghost">Hoy</button><button id="mhTabExamples" type="button" class="ghost">Ver ejemplos</button></div><div id="mhEvents"></div></section><div id="mhConfetti" aria-hidden="true"></div></div>');
 $('admMenu').insertAdjacentHTML('beforeend','<button type="button" class="hub-admin-acceso" data-act="admSec" data-v="hub" aria-controls="mhAdmin">Mamis Hub <span aria-hidden="true">›</span></button>');
 $('admMenu').insertAdjacentHTML('afterend','<section id="mhAdmin" class="admgrupo sec" hidden><button type="button" class="linkc volver" data-act="admSec" data-v="">← Volver a Administración</button><h2>Mamis Hub</h2><label><input id="mhEnabled" type="checkbox"> Activar Mamis Hub</label><div class="field"><label>Simular fecha (vacío = hoy)</label><input id="mhTestDate" type="date" class="in"></div><div class="field"><label>Nombre de prueba (solo en este navegador)</label><input id="mhAlias" class="in" maxlength="40" placeholder="Nombre ficticio"><button id="mhBirthdayTest" class="ghost" type="button">Probar cumpleaños del 24/08</button><button id="mhResetDate" class="ghost" type="button">Volver a fecha real</button></div><div class="field"><label>Fecha del anuncio</label><input id="mhNoticeDate" type="date" class="in"><input id="mhNoticeTitle" class="in" maxlength="80" placeholder="Título"><textarea id="mhNoticeText" class="in" maxlength="1000" placeholder="Mensaje"></textarea><button id="mhNoticeSave" class="ghost" type="button">Programar anuncio local</button></div><div id="mhNotices"></div></section>');
 $('mhAdmin').insertAdjacentHTML('beforeend','<div class="field"><label>Fotos para los cumpleaños</label><p class="hint">Las suben las delegadas, con el permiso de cada jugadora: desde la LBF de su equipo o desde el saludo del día. Si una jugadora no tiene foto, sale el dibujo de una torta.</p><div id="mhFotosAdm"></div></div>');
 $('mhTabToday').onclick = () => mhOpen();
 $('mhTabExamples').onclick = () => mhOpen(true);
+function mhAuto(){
+  if(window.__sinHubAuto||!mhState.enabled||!$('mhOverlay').hidden||!$('modal').hidden)return;
+  if(IS_GAS&&!(st.hubGAS&&st.hubGAS.hoy===mhDate()))return;
+  const ev=mhEvents();if(!ev.length)return;
+  const clave=mhDate()+'|'+ev.map(e=>e.type||e.title).join(',');
+  if(store.get('cp-hub-visto')===clave)return;
+  store.set('cp-hub-visto',clave);mhOpen();
+}
+{const mhUpdateBase=mhUpdate;mhUpdate=function(...a){const r=mhUpdateBase.apply(this,a);try{mhAuto();}catch(e){}return r;};}
 $('mhEvents').addEventListener('click',ev=>{
   const boton=ev.target.closest('[data-mh-example]');
   if(!boton)return;
@@ -8956,6 +8965,7 @@ function cargarHubAdmGAS(){
   llamar('comisionHub',st.clave,{accion:'leer'}).then(r=>{st.hubAdmGAS=r;mhState.enabled=r.activo;mhState.notices=r.anuncios.map(a=>({id:a.id,date:a.fecha,title:a.titulo,text:a.texto,icon:'📢'}));mhAdmin();mhUpdate();renderNovedades();}).catch(e=>aviso(msgError(e)));
 }
 function openAnnouncementExamplesFromLink() {
+  if (IS_GAS) return;
   if (location.hash === '#anuncios') mhOpen(true);
   if(location.hash==='#cumpleanos'){mhOpen(true);$('mhEvents').querySelector('[data-mh-example="0"]')?.click();}
 }
