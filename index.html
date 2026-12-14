@@ -1222,6 +1222,7 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
   <div class="wrap">
     <div id="iAcciones"></div>
     <div id="iResultados"><p class="hint">Cargando…</p></div>
+    <div id="iPremios"></div>
     <div id="iTablas"></div>
     <div id="iGol"></div>
     <div id="iValla"></div>
@@ -7442,6 +7443,7 @@ function renderInicio() {
     (tablaCats.length ? '<p class="hint tref">PJ jugados · PG ganados · PE empatados · PP perdidos · GF goles a favor · GC goles en contra · DG diferencia · Pts puntos</p>' : '');
   const desc = (r.descuentos || []).filter(d => tablaCats.includes(d.categoria));
   if (desc.length) $('iTablas').insertAdjacentHTML('beforeend', '<p class="hint">' + desc.map(d => `${esc(d.equipo)}: −${d.puntos} ${d.puntos === 1 ? 'punto' : 'puntos'}${d.motivo ? ' (' + esc(d.motivo) + ')' : ''}`).join('. ') + '.</p>');
+  renderPremiosActuales(ps, tablaCats, r);
   if(premios2027())return premioTablas(ps,r);
   // Goleadoras, valla menos vencida y tarjetas: se ven las 3 primeras y un botón despliega la lista completa (para que Actualidad no quede tan larga)
   const TOP = 3, vt = st.verTodo || (st.verTodo = {});
@@ -7453,6 +7455,48 @@ function renderInicio() {
   $('iValla').innerHTML = valla.length ? '<section class="sec" id="secValla"><h2>Valla menos vencida</h2><table class="tpos"><tr><th>#</th><th style="text-align:left">Equipo</th><th>PJ</th><th>Goles en contra</th></tr>' +
     valla.map(x => `<tr><td>${x.pos}</td><td class="e">${escudo(x.equipo)}${esc(x.equipo)}</td><td>${x.pj}</td><td class="p">${x.gc}</td></tr>`).join('') + '</table>' +
     btnMas('valla', vallaT.length, 'Ver todos los equipos', 'Ver solo los 3 primeros') + '</section>' : '';
+}
+// Actualidad, como Resultados anteriores: tarjetas con quién va primera, la goleadora y la valla menos vencida de cada competencia
+function renderPremiosActuales(ps, tablaCats, r) {
+  const box = $('iPremios');
+  if (!box) return;
+  const fin = '9999-12-31', conf = premioConfig(), copas = (CFG.copas || []).map(c => c.nombre);
+  const golTotal = goleadoras_(ps, fin), vallaTotal = vallaMenosVencida_(ps, [...new Set(ps.map(p => p.categoria))], fin);
+  const plural = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
+  const varios = ns => ns.length <= 2 ? ns.join(' y ') : ns.slice(0, 2).join(', ') + ' y ' + (ns.length - 2) + ' más';
+  const nom = x => { const j = ((r.listas || {})[x.club] || []).find(j => String(j.camiseta) === String(x.camiseta)); return (!x.nombre || /^jugadora de ejemplo/i.test(x.nombre) ? j && j.nombre : x.nombre) || '#' + x.camiseta; };
+  const tarjeta = (tipo, cat, titulo, quien, detalle, camp) => `<div class="premf${camp ? ' camp' + (/plata/i.test(cat) ? ' plata' : '') : ''}"><span class="premi" aria-hidden="true">${premioIcon(tipo, cat, 'copa')}</span>` +
+    `<span class="premt"><small>${esc(titulo)}</small><b>${quien}</b>${detalle ? `<small class="muted">${esc(detalle)}</small>` : ''}</span></div>`;
+  const grupos = tablaCats.map(cat => {
+    const jugados = ps.filter(p => p.categoria === cat);
+    if (!jugados.length) return '';
+    const esCopa = copas.includes(cat);
+    const equipos = new Set([...(CFG.categorias[cat] || []), ...jugados.flatMap(p => [p.local, p.visitante])]);
+    let html = '';
+    // va primera (empatadas en todo: van primeras)
+    const tabla = tablaPosiciones_(CFG, CFG.categorias, ps, cat, fin, r.descuentos), t0 = tabla[0];
+    if (t0 && t0.pj) {
+      const pri = tabla.filter(t => t.pts === t0.pts && t.dg === t0.dg && t.gf === t0.gf && t.gc === t0.gc);
+      html += tarjeta('copa', cat, pri.length > 1 ? 'Van primeras' : 'Va primera', pri.length > 1 ? esc(varios(pri.map(t => t.equipo))) : escudo(t0.equipo) + esc(t0.equipo),
+        plural(t0.pts, 'punto', 'puntos') + ' · ' + plural(t0.pj, 'partido jugado', 'partidos jugados'), true);
+    }
+    // goleadora
+    const gl = (esCopa && conf.golbase === 'copas' ? goleadoras_(jugados, fin) : golTotal).filter(x => equipos.has(x.club));
+    if (gl.length && gl[0].goles > 0) {
+      const g = gl.filter(x => x.goles === gl[0].goles);
+      html += tarjeta('gol', cat, g.length > 1 ? 'Goleadoras' : 'Goleadora', g.length > 1 ? esc(varios(g.map(nom))) : esc(nom(g[0]) + ' (' + g[0].club + ')'),
+        g.length > 1 ? plural(g[0].goles, 'gol', 'goles') + ' cada una' : '#' + g[0].camiseta + ' · ' + plural(g[0].goles, 'gol', 'goles'));
+    }
+    // valla menos vencida
+    const vl = esCopa ? (conf.vallabase === 'copas' ? vallaMenosVencida_(jugados, [cat], fin) : vallaTotal.filter(x => equipos.has(x.equipo))) : vallaMenosVencida_(ps, [cat], fin);
+    if (vl.length) {
+      const v = vl.filter(x => x.gc === vl[0].gc && x.pj === vl[0].pj);
+      html += tarjeta('valla', cat, 'Valla menos vencida', v.length > 1 ? esc(varios(v.map(x => x.equipo))) : escudo(v[0].equipo) + esc(v[0].equipo),
+        plural(v[0].gc, 'gol', 'goles') + ' en contra en ' + plural(v[0].pj, 'partido', 'partidos'));
+    }
+    return html ? `<div class="prem"><p class="grupo">${esc(cat)}</p>${html}</div>` : '';
+  }).join('');
+  box.innerHTML = grupos ? `<section class="sec"><h2>Cómo va el torneo</h2>${grupos}</section>` : '';
 }
 // Pestaña Sanciones (para todo el mundo): tarjetas acumuladas, suspensiones con su estado (no se borran)
 // y descuentos de puntos, si hay. Filtro por equipo.
