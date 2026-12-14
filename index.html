@@ -3987,6 +3987,13 @@ async function elegirPerfil(rol) {
   const intento=++intentoPerfil;
   if (!rol) { activarPerfil(null,null); ocultarPortada(); return setTab('equipos'); }
   const clave=(st.rol===rol && st.clave)||store.get('cp-acceso-'+rol);
+  // si este dispositivo ya entró con esa clave, abre enseguida y la confirma de fondo (antes esperaba al servidor)
+  if(clave && IS_GAS && store.get('cp-acceso-'+rol)===clave){
+    activarPerfil(rol,clave); ocultarPortada(); setTab(rol==='comision'?'comision':'cargar');
+    api.rol(clave).then(acceso=>{ if(intento===intentoPerfil && acceso.rol!==rol){ salir(); pedirClave(rol); } })
+      .catch(e=>{ if(intento===intentoPerfil && /clave/i.test(msgError(e))){ salir(); pedirClave(rol); } });
+    return;
+  }
   if(clave){
     try {
       const acceso=await api.rol(clave);
@@ -4024,7 +4031,7 @@ function entrar() {
   }).catch(err => { if(!vigente())return; if(IS_GAS&&!/Clave incorrecta/.test(msgError(err))) try{google.script.run.registrarErrorCliente('entrar: '+String(err&&err.stack||msgError(err)).slice(0,500));}catch(x){}
     $('mErr').innerHTML = `<li>${esc(msgError(err))}</li>`; $('mErr').hidden = false; });
 }
-function salir() { guardarPerfilPestana(null); ++intentoPerfil; if(st.rol)store.set('cp-acceso-'+st.rol,null); st.clave = null; st.rol = null; st.adm.datos = null; st.lst = null; store.set('cp-clave', null); store.set('cp-rol', null); mostrarTabs(); renderPublico(); st.omitirUso=true; setTab('inicio'); st.omitirUso=false; mostrarPortada(); }
+function salir() { guardarPerfilPestana(null); ++intentoPerfil; if(st.rol)store.set('cp-acceso-'+st.rol,null); store.set('cp-adm', null); st.clave = null; st.rol = null; st.adm.datos = null; st.lst = null; store.set('cp-clave', null); store.set('cp-rol', null); mostrarTabs(); renderPublico(); st.omitirUso=true; setTab('inicio'); st.omitirUso=false; mostrarPortada(); }
 function mostrarTabs() {
   // la fila de arriba es igual para todas; con clave aparece abajo la fila de lo que pueden cargar (otro tono).
   // Próxima va resaltada para delegadas y administradora porque ahí cargan día, hora y cancha.
@@ -4206,8 +4213,13 @@ function mostrarAdm(sec) {
   if (s === 'arbitros') { renderAdmArbitros(); if (!st.pub) cargarPublico(); if (IS_GAS) cargarArbGAS(); }
 }
 function cargarComision() {
-  $('aEstado').textContent = 'Cargando…';
-  return api.datos(st.clave).then(d => { st.adm.datos = d; renderComision(); })
+  // muestra enseguida lo último que se vio en este dispositivo y lo actualiza cuando contesta la planilla
+  if (!st.adm.datos && IS_GAS) {
+    const c = store.get('cp-adm');
+    if (c && c.r && Array.isArray(c.r.partidos)) { st.adm.datos = c.r; try { renderComision(); } catch (e) { st.adm.datos = null; store.set('cp-adm', null); } }
+  }
+  $('aEstado').textContent = st.adm.datos ? 'Actualizando…' : 'Cargando…';
+  return api.datos(st.clave).then(d => { st.adm.datos = d; if (IS_GAS && st.rol === 'comision') store.set('cp-adm', { t: Date.now(), r: d }); renderComision(); })
     .catch(err => { if (/clave/i.test(msgError(err))) { salir(); pedirClave(); } else $('aEstado').textContent = msgError(err); });
 }
 function renderComision() {
