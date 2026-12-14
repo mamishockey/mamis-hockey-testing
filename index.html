@@ -555,8 +555,7 @@ ol.inst li{margin:4px 0}
 #tabs{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;border-radius:22px;padding:4px;overflow:visible}
 #tabs button{min-width:0;height:42px;padding:0 2px;font-size:clamp(13px,3.75vw,16px);letter-spacing:-.01em;white-space:normal;line-height:1.1}
 #tabs button span{display:inline}
-#tabs>button{grid-column:span 3}
-#tabs>button:nth-child(n+5){grid-column:span 4}
+#tabs>button{grid-column:span 4}
 .sdesc{color:var(--err);font-weight:800;margin-left:6px}
 h1{font:700 clamp(32px,8vw,44px)/1.05 "Barlow Condensed",sans-serif;margin:4px 0 0;letter-spacing:-.01em}
 .meta{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1.1fr);gap:10px;margin-top:14px}
@@ -1182,7 +1181,6 @@ body:not(.con-portada) #mhFloat{right:12px;bottom:calc(12px + env(safe-area-inse
       <button type="button" data-tab="sanciones" aria-pressed="false">Sanciones</button>
       <button type="button" data-tab="fixture" aria-pressed="false">Fixture</button>
       <button type="button" data-tab="equipos" aria-pressed="false">Equipos</button>
-      <button type="button" data-tab="arbitros" aria-pressed="false">Árbitros</button>
       <button type="button" data-tab="actas" id="tabDisp" aria-pressed="false">Disposiciones</button>
     </nav>
     <nav class="tabs tabs2" id="tabs2" aria-label="Lo que pueden cargar las delegadas" hidden>
@@ -6608,7 +6606,7 @@ function premioTablas(ps,r){
  }
 }
 
-// ---------- Árbitros: los carga Administración; designan Administración y las delegadas (desde la ficha) ----------
+// ---------- Árbitros: los cargan y los designan solo las administradoras (Administración) ----------
 // (todos ven foto, nombre, edad y fecha de nacimiento; la forma de pago la ven delegadas y Comisión)
 const PAGOS_ARB = ['Sin preferencia', 'Efectivo', 'Transferencia', 'Tarjeta'];
 const arbNombre = a => [a.nombre, a.apellido].map(x => String(x || '').trim()).filter(Boolean).join(' ');
@@ -6674,17 +6672,17 @@ function arbitrajeHtml(f) {
   return (l.length > 1 ? 'Árbitros: ' : 'Árbitro: ') + l.map(a => '<button type="button" class="linkc arbnom" data-act="verArbitro" data-v="' + esc(a.id) + '">' + esc(arbNombre(a)) + '</button>').join(' · ');
 }
 const fmtNac = n => { const m = String(n || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
-const puedeAsignarArb = () => st.rol === 'delegada' || st.rol === 'comision';
+const puedeAsignarArb = () => st.rol === 'comision';   // delegadas: en pausa (para volver, agregar st.rol === 'delegada')
 // los partidos por jugar en los que está designado
 function proxDeArbitro(id) {
   const d = datosArbitraje();
   return ((st.pub || {}).fixtureCompleto || []).filter(f => f.id && !f.res && !f.enVerif && (d.partidos[f.id] || []).includes(id)).sort(ordenPartido);
 }
-// Ficha del árbitro, como la de un equipo: foto, nombre, edad y fecha de nacimiento (delegadas y Comisión: forma de pago y Asignar)
+// Ficha del árbitro, como la de un equipo: foto, nombre, edad y fecha de nacimiento (delegadas y Comisión: forma de pago; Comisión: Asignar)
 function verArbitro(id) {
   const a = datosArbitraje().personas.find(x => x.id === id);
   if (!a) return;
-  const staff = puedeAsignarArb(), edad = arbEdadTxt(a), nac = fmtNac(a.nacimiento), prox = proxDeArbitro(a.id);
+  const staff = st.rol === 'delegada' || st.rol === 'comision', edad = arbEdadTxt(a), nac = fmtNac(a.nacimiento), prox = proxDeArbitro(a.id);
   const dato = (t, v) => '<p class="arbdato"><span>' + t + '</span><b>' + esc(v) + '</b></p>';
   const datos = (nac ? dato('Fecha de nacimiento', nac) : '') + (staff && a.pago ? dato('Forma de pago preferida', a.pago) : '');
   modal('<div class="eqhead eqmod">' + arbFoto(a, 'ficha') + '<div class="eqhb"><h3>' + esc(arbNombre(a)) + '</h3>' + (edad ? '<small class="muted">' + esc(edad) + '</small>' : '') + '</div></div>' +
@@ -6693,7 +6691,7 @@ function verArbitro(id) {
       esc([f.categoria + ' · Fecha ' + Number(f.fechaNro), cuandoTexto_(f)].filter(Boolean).join(' · ')) + '</small></li>').join('') + '</ul>' : '') +
     '<div class="btns">' + (st.rol === 'comision' ? '<button type="button" class="ghost" data-act="arbFicha" data-v="' + esc(a.id) + '">Editar ficha</button>' : '') +
     '<button type="button" class="ghost" data-act="close">Cerrar</button>' +
-    (staff ? '<button type="button" class="primary" data-act="arbAsignar" data-v="' + esc(a.id) + '">Asignar a un partido</button>' : '') + '</div>');
+    (puedeAsignarArb() ? '<button type="button" class="primary" data-act="arbAsignar" data-v="' + esc(a.id) + '">Asignar a un partido</button>' : '') + '</div>');
 }
 // Asignar al árbitro a partidos por jugar: se elige la fecha y se toca Asignar (o Quitar) en cada partido
 function arbAsignar(id) {
@@ -7541,6 +7539,7 @@ function perfilDeVista(t) {
   return null;
 }
 function setTab(t, desdeAdministracion = false) {
+  if (t === 'arbitros') t = 'equipos';                      // Árbitros en pausa: se ven y se cargan en Administración
   if (t === 'boletines') t = 'inicio';                      // la pestaña Boletines ya no está: la app reemplaza al boletín
   const requerido = perfilDeVista(t);
   const correccion = desdeAdministracion === true && st.rol === 'comision' && t === 'cargar';
