@@ -6620,8 +6620,20 @@ function gavNotice(d,changes,now=Date.now()){
   d.avisos=(d.avisos||[]).filter(a=>a.vence>now&&!groups.has(a.jornada));
   groups.forEach((updated,jornada)=>d.avisos.push({jornada, titulo:updated?'Actualización de designaciones arbitrales':'Designaciones arbitrales',vence:now+72*3600000}));
 }
+// cada aviso de árbitros se reconoce por la fecha y su vencimiento: si se vuelve a designar, es otro aviso y aparece de nuevo
+const avisoArbClave = a => a.jornada + '|' + a.vence;
+function avisosArbVistos(){const v=store.get('cp-arb-vistos');return Array.isArray(v)?v:[];}
+// cuando la persona abre el aviso (ve los partidos con sus árbitros), en este celular no vuelve a salir
+function marcarAvisoArbVisto(j){
+  const nuevos=(datosArbitraje().avisos||[]).filter(a=>a.jornada===j&&a.vence>Date.now()).map(avisoArbClave);
+  if(!nuevos.length)return;
+  const vivos=new Set((datosArbitraje().avisos||[]).filter(a=>a.vence>Date.now()).map(avisoArbClave));
+  store.set('cp-arb-vistos',[...new Set(avisosArbVistos().filter(k=>vivos.has(k)).concat(nuevos))]);
+  renderNovedades();
+}
 function gavNews(){
-  return (datosArbitraje().avisos||[]).filter(a=>a.vence>Date.now()).map(a=>'<button type="button" class="novs" data-act="verDesignaciones" data-v="'+esc(a.jornada)+'"><span class="nvi" aria-hidden="true">'+icono3d('silbato','',{chico:true})+'</span>'+esc(a.titulo+' · '+a.jornada)+' ›</button>').join('');
+  const vistos=new Set(avisosArbVistos());
+  return (datosArbitraje().avisos||[]).filter(a=>a.vence>Date.now()&&!vistos.has(avisoArbClave(a))).map(a=>'<button type="button" class="novs" data-act="verDesignaciones" data-v="'+esc(a.jornada)+'"><span class="nvi" aria-hidden="true">'+icono3d('silbato','',{chico:true})+'</span>'+esc(a.titulo+' · '+a.jornada)+' ›</button>').join('');
 }
 function premios2027(){return Number((String(CFG.torneo||CFG.nombreApp).match(/20\d\d/)||[])[0])>=2027;}
 function premioConfig(){if(IS_GAS)return (st.pub&&st.pub.premios)||{};return store.get('premios-'+CFG.torneo)||{};}
@@ -6813,7 +6825,11 @@ function renderAdmArbitros() {
     st.arbFecha = (sig || fechas[fechas.length - 1] || {}).k || '';
   }
   const g = fechas.find(x => x.k === st.arbFecha), partidos = g ? deFecha(g).sort(ordenPartido) : [];
-  box.innerHTML = '<section class="sec"><h2>Fichas de los árbitros</h2><button type="button" class="primary wide" data-act="arbFicha" data-v="">Agregar árbitro</button>' +
+  const avArb = (datosArbitraje().avisos || []).filter(a => a.vence > Date.now());
+  const htmlAvArb = !avArb.length ? '' : '<section class="sec arbavisos"><h2>Aviso en Novedades</h2><p class="hint">Este aviso lo ven todas arriba de la app. Se va solo a los 3 días, y a cada una le desaparece cuando lo abre. Si querés, sacalo ahora para todas.</p>' +
+    avArb.map(a => '<div class="arbpart"><p><b>' + esc(a.titulo) + '</b><small>' + esc(a.jornada) + '</small></p><button type="button" class="ghost sm" data-act="arbAvisoSacar" data-v="' + esc(a.jornada) + '">Sacar este aviso</button></div>').join('') +
+    (avArb.length > 1 ? '<button type="button" class="ghost wide" data-act="arbAvisoSacar" data-v="">Sacar todos los avisos de árbitros</button>' : '') + '</section>';
+  box.innerHTML = htmlAvArb + '<section class="sec"><h2>Fichas de los árbitros</h2><button type="button" class="primary wide" data-act="arbFicha" data-v="">Agregar árbitro</button>' +
     '<div class="arbarch"><label class="ghost wide filebtn">📄 Subir la lista de árbitros (Excel)<input type="file" id="arbArchLista" accept=".xlsx,.csv"></label>' +
     '<button type="button" class="linkc" data-act="arbModelo" data-v="lista">Bajar la planilla modelo</button><p class="hint">Nombre, apellido, fecha de nacimiento y forma de pago. Los que ya están se actualizan.</p></div>' +
     (l.length ? '<div class="arblista">' + l.map(a => '<div class="arbfila">' + arbFoto(a) + '<span class="eqt"><b>' + esc(arbNombre(a)) + '</b><small>' +
@@ -7206,7 +7222,19 @@ async function arbDesignarOk(id, boton) {
   } catch (e) { boton.disabled = false; $('arbError').textContent = msgError(e); }
 }
 // el aviso de Novedades "Designaciones arbitrales · <competencia> · Fecha N" abre los partidos de esa fecha
+// Administración: sacar de Novedades el aviso de árbitros de una fecha (o todos) para todo el mundo
+async function arbAvisoSacar(b, j) {
+  if (st.rol !== 'comision') return;
+  const libre = ocupado(b, 'Sacando…');
+  try {
+    if (IS_GAS) st.arbGAS = await llamar('comisionSacarAvisoArb', st.clave, j);
+    else { const d = datosArbitraje(); d.avisos = (d.avisos || []).filter(a => j !== '' && a.jornada !== j); guardarArbitraje(d); }
+    refrescarArb();
+    aviso(j ? 'Listo: sacamos ese aviso de Novedades.' : 'Listo: sacamos los avisos de árbitros de Novedades.');
+  } catch (e) { libre(); aviso(msgError(e)); }
+}
 function verDesignaciones(j) {
+  marcarAvisoArbVisto(j);
   const fc = ((st.pub || {}).fixtureCompleto || []).filter(f => f.id && f.categoria + ' · Fecha ' + f.fechaNro === j).sort(ordenPartido);
   modal('<h3>Designaciones arbitrales</h3><p class="hint">' + esc(j) + '</p>' + (fc.map(f => '<div class="arbpart"><p><b>' + esc(f.local + ' vs ' + f.visitante) + '</b><small>' +
     esc([cuandoTexto_(f), f.sede].filter(Boolean).join(' · ')) + '</small></p><p class="hint">' + (arbitrajeHtml(f) || 'Sin árbitros cargados') + '</p></div>').join('') ||
@@ -8870,6 +8898,7 @@ document.addEventListener('click', e => {
     case 'arbDesignar': return arbDesignar(b.dataset.id);
     case 'arbDesignarOk': return arbDesignarOk(b.dataset.id, b);
     case 'verDesignaciones': return verDesignaciones(b.dataset.v || '');
+    case 'arbAvisoSacar': return arbAvisoSacar(b, b.dataset.v || '');
     case 'pdfProg': return pdfProgramacion();
     case 'pdfGenerar': return pdfGenerar(b);
     case 'pdfCompartir': return pdfCompartir();
