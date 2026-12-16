@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="480" height="480">
+  <defs>
+    <linearGradient id="jA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a5cf0"/><stop offset="1" stop-color="#4a2fb4"/></linearGradient>
+    <linearGradient id="jB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c6b5fb"/><stop offset="1" stop-color="#8f74e6"/></linearGradient>
+    <linearGradient id="fal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a33b8"/><stop offset="1" stop-color="#2e1f86"/></linearGradient>
+    <linearGradient id="piel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6d0ae"/><stop offset="1" stop-color="#dca67e"/></linearGradient>
+    <radialGradient id="peloA" cx="0.38" cy="0.3" r="0.8"><stop offset="0" stop-color="#7b5240"/><stop offset="1" stop-color="#3e2620"/></radialGradient>
+    <radialGradient id="peloB" cx="0.38" cy="0.3" r="0.8"><stop offset="0" stop-color="#f6d27a"/><stop offset="1" stop-color="#c98f2a"/></radialGradient>
+    <linearGradient id="oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#e0a127"/></linearGradient>
+    <linearGradient id="palo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a40c8"/><stop offset="1" stop-color="#33218f"/></linearGradient>
+    <filter id="som" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <!-- sombra en el piso -->
+  <ellipse cx="120" cy="228" rx="86" ry="7" fill="#2a1d70" opacity=".22" filter="url(#som)"/>
+  <!-- palos (en las manos de afuera) -->
+  <path d="M41 146 L37 212 Q36 226 25 227 Q15 228 13 220" fill="none" stroke="url(#palo)" stroke-width="9" stroke-linecap="round"/><path d="M40 160 L39 176" stroke="#b9a6f7" stroke-width="9" opacity=".9"/>
+  <path d="M199 146 L203 212 Q204 226 215 227 Q225 228 227 220" fill="none" stroke="url(#palo)" stroke-width="9" stroke-linecap="round"/><path d="M200 160 L201 176" stroke="#b9a6f7" stroke-width="9" opacity=".9"/>
+  <!-- piernas y zapatillas -->
+  <g fill="url(#piel)"><rect x="66" y="196" width="13" height="24" rx="5"/><rect x="92" y="196" width="13" height="24" rx="5"/><rect x="135" y="196" width="13" height="24" rx="5"/><rect x="161" y="196" width="13" height="24" rx="5"/></g>
+  <g fill="#2b1f6e"><rect x="63" y="214" width="18" height="11" rx="5"/><rect x="90" y="214" width="18" height="11" rx="5"/><rect x="133" y="214" width="18" height="11" rx="5"/><rect x="159" y="214" width="18" height="11" rx="5"/></g>
+  <!-- polleras -->
+  <path d="M54 168 L118 168 L124 204 Q86 210 48 204 Z" fill="url(#fal)"/>
+  <path d="M122 168 L186 168 L192 204 Q154 210 116 204 Z" fill="url(#fal)"/>
+  <g stroke="#6b55d6" stroke-width="2" opacity=".55"><path d="M70 170 L67 205M86 170 L86 207M102 170 L105 205"/><path d="M138 170 L135 205M154 170 L154 207M170 170 L173 205"/></g>
+  <!-- brazos de afuera (caen al costado y agarran el palo) -->
+  <path d="M56 112 Q44 128 41 150" fill="none" stroke="url(#piel)" stroke-width="14" stroke-linecap="round"/>
+  <path d="M184 112 Q196 128 199 150" fill="none" stroke="url(#piel)" stroke-width="14" stroke-linecap="round"/>
+  <!-- camisetas (de espaldas) -->
+  <path d="M60 108 Q62 96 78 94 L104 94 Q120 96 122 108 L120 172 L56 172 Z" fill="url(#jA)"/>
+  <path d="M118 108 Q120 96 136 94 L162 94 Q178 96 180 108 L184 172 L120 172 Z" fill="url(#jB)"/>
+  <path d="M66 110 Q68 100 80 99 L86 99 L74 168 L62 168 Z" fill="#ffffff" opacity=".12"/>
+  <path d="M124 110 Q126 100 138 99 L144 99 L132 168 L124 168 Z" fill="#ffffff" opacity=".22"/>
+  <!-- mangas de afuera -->
+  <path d="M60 104 Q50 108 48 122 L62 126 Z" fill="#5b40d0"/>
+  <path d="M180 104 Q190 108 192 122 L178 126 Z" fill="#a690ef"/>
+  <!-- números -->
+  <text x="89" y="152" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="34" text-anchor="middle" fill="#ffffff" opacity=".95">7</text>
+  <text x="151" y="152" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="30" text-anchor="middle" fill="#3b27a3" opacity=".9">10</text>
+  <!-- abrazo: el brazo de la izquierda sobre los hombros de la otra -->
+  <path d="M108 106 Q140 94 172 104" fill="none" stroke="#5b40d0" stroke-width="15" stroke-linecap="round"/>
+  <path d="M136 99 Q156 96 172 104" fill="none" stroke="url(#piel)" stroke-width="13" stroke-linecap="round"/>
+  <circle cx="174" cy="106" r="8" fill="url(#piel)"/>
+  <!-- y el de la derecha por la cintura de la otra -->
+  <path d="M132 160 Q100 168 70 160" fill="none" stroke="#a690ef" stroke-width="14" stroke-linecap="round"/>
+  <path d="M104 165 Q86 166 70 160" fill="none" stroke="url(#piel)" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="68" cy="159" r="7.5" fill="url(#piel)"/>
+  <!-- cabezas de atrás (sin cara) -->
+  <rect x="82" y="80" width="14" height="16" rx="5" fill="url(#piel)"/>
+  <rect x="142" y="80" width="14" height="16" rx="5" fill="url(#piel)"/>
+  <circle cx="88" cy="62" r="24" fill="url(#peloA)"/>
+  <path d="M89 76 Q80 96 86 116 Q94 98 92 76 Z" fill="#4a2e25"/>
+  <rect x="84" y="73" width="10" height="7" rx="3" fill="#b9a6f7"/>
+  <circle cx="151" cy="62" r="24" fill="url(#peloB)"/>
+  <circle cx="151" cy="37" r="10" fill="url(#peloB)"/>
+  <rect x="145" y="44" width="12" height="6" rx="3" fill="#6a4fd8"/>
+  <ellipse cx="80" cy="50" rx="9" ry="6" fill="#ffffff" opacity=".18"/>
+  <ellipse cx="143" cy="52" rx="9" ry="6" fill="#ffffff" opacity=".28"/>
+  <!-- corazón -->
+  <g transform="translate(120 4) scale(.8) translate(-120 0)"><path d="M120 12 C120 4 108 0 104 8 C100 16 110 24 120 32 C130 24 140 16 136 8 C132 0 120 4 120 12 Z" fill="url(#oro)"/><path d="M110 7 Q112 4 116 6" fill="none" stroke="#fff6cf" stroke-width="2.5" stroke-linecap="round"/></g>
+  
+</svg>
