@@ -453,6 +453,18 @@ ol.inst li{margin:4px 0}
 .cambio{padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
 .cambio small{display:block;color:var(--muted);font-size:13.5px}
 .cambio .ca{color:#0b6b3a}.cambio .cb{color:#a3161e}
+/* Equipos: lista pública de altas y bajas */
+.eqsec{padding-top:12px}
+.abdia{font:600 15px Barlow,sans-serif;color:var(--muted);text-transform:capitalize;margin:14px 0 6px}
+.abfila{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:0 0 8px;border:1.5px solid var(--line);border-radius:14px;background:var(--soft)}
+.abfila .ec,.abfila .ini{flex:none}
+.abfila .eqt{flex:1;min-width:0}
+.abfila .eqt b{display:block;font-size:17px;line-height:1.2}
+.abfila .eqt small{display:block;color:var(--muted);font-size:14.5px}
+.abtag{flex:none;font-weight:700;font-size:14px;padding:4px 10px;border-radius:999px}
+.abtag.alta{background:#dcf5e4;color:#0b6b3a}.abtag.baja{background:#fde2e3;color:#a3161e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .abtag.alta{background:#123d27;color:#8ee0a6}:root:not([data-theme=light]) .abtag.baja{background:#4a1a20;color:#ffb3b8}}
+:root[data-theme=dark] .abtag.alta{background:#123d27;color:#8ee0a6}:root[data-theme=dark] .abtag.baja{background:#4a1a20;color:#ffb3b8}
 .res{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 8px;background:var(--soft)}
 .res .rm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;font-weight:700;font-size:16px}
 .res .rm .l{text-align:right}
@@ -2830,6 +2842,12 @@ function movimientosListas_(cfg, comps, listas) {
   const tipo = { Lista: 0, Alta: 1, Baja: 2 };
   return out.sort((a, b) => ordenL(a.equipo) - ordenL(b.equipo) || a.equipo.localeCompare(b.equipo, 'es') || tipo[a.tipo] - tipo[b.tipo] || (Number(a.j.camiseta) || 0) - (Number(b.j.camiseta) || 0));
 }
+// Altas y bajas de jugadoras para la pestaña Equipos (para todas): sin la primera carga de cada lista ni datos personales, lo más nuevo primero
+function altasBajasPub_(cfg, comps, listas) {
+  return movimientosListas_(cfg, comps, listas || []).filter(m => m.tipo === 'Alta' || m.tipo === 'Baja')
+    .map(m => ({ tipo: m.tipo, equipo: m.equipo, fecha: m.fecha, camiseta: m.j.camiseta, nombre: m.j.nombre }))
+    .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+}
 // En qué boletín salió cada documento y cada movimiento. Los boletines armados antes de poder elegir (sin "contenido")
 // publicaban lo cargado hasta su día. "excluir": el boletín que se está rehaciendo.
 function publicados_(boletines, excluir) {
@@ -3668,7 +3686,7 @@ const demoPublico = () => {
   verif.forEach(p => { res[k(p)] = p.golesLocal + ' - ' + p.golesVisitante; });
   todos().forEach(p => { if (!res[k(p)]) enVerif[k(p)] = true; });
   return { proxima: siguienteFecha_(CFG, CFG.categorias, base), pendientes: paraRecargar_(base).concat(proximos_(CFG.categorias, base).filter(f => !(armadas && f.categoria === CFG.faseRegular))),
-    sedes: SEDES_DEMO.slice(), actas: ACTAS_DEMO.slice().sort((a, b) => (a.fecha < b.fecha ? 1 : -1)), listas: listasActivasDemo(),
+    sedes: SEDES_DEMO.slice(), actas: ACTAS_DEMO.slice().sort((a, b) => (a.fecha < b.fecha ? 1 : -1)), listas: listasActivasDemo(), altasBajas: altasBajasPub_(CFG, CFG.categorias, LISTAS_DEMO),
     recuperar: recuperar_(base), fechasRecuperar: RECUP_DEMO.slice(), sinPartidos: SIN_PARTIDOS_DEMO.filter(x => x.dia >= hoyDemo()), partidos: verif.map(p => Object.assign({}, p, { aVerificar: false })), sinVerificar: todos().length - verif.length, boletines: diasDemo().map((d, k) => Object.assign({ numero: k + 1, dia: d, pdf: '' }, SIN_PARTIDOS_DEMO.some(x => x.dia === d) ? { sinPartidos: SIN_PARTIDOS_DEMO.find(x => x.dia === d).motivo || 'Sin partidos' } : {})).reverse(),
     tribunal: TRIBUNAL_DEMO.slice().sort((x, y) => (x.fecha < y.fecha ? 1 : -1)), gavym: GAVYM_DEMO.slice().sort((x, y) => (x.fecha < y.fecha ? 1 : -1)), descuentos: DESC_DEMO.slice(), equiposInfo: infoDemo(),
     suspendidas: sanciones_(CFG, CFG.categorias, { partidos: todos(), fixture: FIXTURE_DEMO }, '9999-12-31').filter(s => !s.cumplida),
@@ -6531,9 +6549,24 @@ function renderEquiposPublico() {
   const eqs = todosLosEquipos();
   // la cantidad de jugadoras de la lista de buena fe, como en Administración
   const cant = eq => { const n = jugadorasDe(eq); return n ? n + (n === 1 ? ' jugadora' : ' jugadoras') : 'Sin lista'; };
-  el.innerHTML = eqs.length ? `<div class="eqgrid eqpub">${eqs.map(eq => `<button type="button" class="eqchip" data-act="verInfoEquipo" data-v="${esc(eq)}">` +
+  const grilla = eqs.length ? `<div class="eqgrid eqpub">${eqs.map(eq => `<button type="button" class="eqchip" data-act="verInfoEquipo" data-v="${esc(eq)}">` +
     `${escudo(eq, 'ec') || `<span class="ini">${esc(iniciales(eq))}</span>`}<span class="eqt"><b>${esc(eq)}</b><small>${cant(eq)}</small></span></button>`).join('')}</div>` +
     '<p class="hint">Tocá un equipo para ver sus datos.</p>' : '<p class="empty">Todavía no están cargados los equipos.</p>';
+  el.innerHTML = `<section class="sec eqsec"><h2>Equipos participantes</h2>${grilla}</section>` +
+    `<section class="sec eqsec" id="eqAltasBajas"><h2>Altas y Bajas</h2>${altasBajasHtml(st.pub.altasBajas)}</section>`;
+}
+// Altas y bajas de jugadoras (después de la primera lista de cada equipo), agrupadas por día, lo más nuevo arriba
+function altasBajasHtml(l) {
+  if (!Array.isArray(l)) return '<p class="hint">Cargando…</p>';
+  if (!l.length) return '<p class="empty">Todavía no hubo altas ni bajas de jugadoras.</p>';
+  const fila = m => `<div class="abfila">${escudo(m.equipo, 'ec') || `<span class="ini">${esc(iniciales(m.equipo))}</span>`}` +
+    `<span class="eqt"><b>${m.camiseta ? '#' + esc(m.camiseta) + ' ' : ''}${esc(m.nombre)}</b><small>${esc(m.equipo)}</small></span>` +
+    `<span class="abtag ${m.tipo === 'Baja' ? 'baja' : 'alta'}">${m.tipo}</span></div>`;
+  const porDia = lista => { const g = []; lista.forEach(m => { const u = g[g.length - 1]; if (u && u.dia === m.fecha) u.l.push(m); else g.push({ dia: m.fecha, l: [m] }); });
+    return g.map(x => `<h3 class="abdia">${esc(fmtDia(x.dia))}</h3>` + x.l.map(fila).join('')).join(''); };
+  const MAX = 30, primeros = l.slice(0, MAX), resto = l.slice(MAX);
+  return `<p class="hint">Las jugadoras que se sumaron o salieron de las listas de buena fe después de la primera carga.</p>` + porDia(primeros) +
+    (resto.length ? `<details class="mas"><summary>Ver anteriores (${resto.length})</summary>${porDia(resto)}</details>` : '');
 }
 // Jugadoras de alta en la lista de buena fe de un equipo (la parte pública recibe las listas por equipo)
 const jugadorasDe = eq => (((st.pub && st.pub.listas) || {})[eq] || []).length;
