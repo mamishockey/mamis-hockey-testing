@@ -456,7 +456,6 @@ ol.inst li{margin:4px 0}
 /* Equipos: lista pública de altas y bajas */
 .eqsec{padding-top:12px}
 
-#abLista{margin-top:6px}
 .abdia{font:600 15px Barlow,sans-serif;color:var(--muted);text-transform:capitalize;margin:14px 0 6px}
 .abfila{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:0 0 8px;border:1.5px solid var(--line);border-radius:14px;background:var(--soft)}
 .abfila .ec,.abfila .ini{flex:none}
@@ -4849,7 +4848,7 @@ function renderEquipos() {
   const datos = j => [j.dni ? 'DNI ' + dniTxt(j.dni) : '', j.nac ? 'Nac. ' + j.nac : '', j.carnet ? 'Carnet ' + j.carnet : '', j.men ? 'Men: ' + j.men : ''].filter(Boolean).map(esc).join(' · ');
   const puede = c.lista;          // la lista la cargan las delegadas; la administradora la ve
   const susp = j => j.baja ? '' : suspendidaDe(j.equipo,j.camiseta).map(s=>`<em class="suspb">${esc(s.motivo)} · ${esc(textoMedidaTD(s))}</em>`).join('');
-  const fila = (j, conBaja) => `<div class="jrow${/^s/i.test(String(j.ex || '').trim()) ? ' exjug' : ''}${conBaja && st.lstNueva && st.lstNueva === j.fila ? ' jnueva' : ''}"><span class="jn">${j.camiseta}</span><span class="jt"><b>${esc(j.nombre)}</b>${conBaja && st.lstNueva && st.lstNueva === j.fila ? '<em class="exb nuevab">Nueva</em>' : ''}${/^s/i.test(String(j.ex || '').trim()) ? '<em class="exb">Ex jugadora</em>' : ''}${susp(j)}${datos(j) ? `<small>${datos(j)}</small>` : ''}<small>${j.alta ? 'Alta ' + quien(j.alta, j.altaPor) : ''}${j.baja ? ' · Baja ' + quien(j.baja, j.bajaPor) : ''}</small></span>` +
+  const fila = (j, conBaja) => `<div class="jrow${/^s/i.test(String(j.ex || '').trim()) ? ' exjug' : ''}"${conBaja && st.lstNueva && st.lstNueva === j.fila ? ' data-nueva="1"' : ''}><span class="jn">${j.camiseta}</span><span class="jt"><b>${esc(j.nombre)}</b>${/^s/i.test(String(j.ex || '').trim()) ? '<em class="exb">Ex jugadora</em>' : ''}${susp(j)}${datos(j) ? `<small>${datos(j)}</small>` : ''}<small>${j.alta ? 'Alta ' + quien(j.alta, j.altaPor) : ''}${j.baja ? ' · Baja ' + quien(j.baja, j.bajaPor) : ''}</small></span>` +
     (conBaja && puede ? `<span class="jbt"><button type="button" class="verp" data-act="aEqEditar" data-v="${j.fila}">Editar</button><button type="button" class="borrar" data-act="aEqBaja" data-v="${j.fila}">Dar de baja</button></span>` : '') + '</div>';
   if (c.lista) { $(c.det).innerHTML = listaDelegadaHtml(eq, d, act, bajas, fila, movHtml()); return; }
   $(c.det).innerHTML = `<div class="eqdet" id="eqDetBox">
@@ -5271,8 +5270,8 @@ function accionEquipos(a, b) {
       const nueva = ((r && r.listas) || []).filter(j => j.equipo === eq && !j.baja && Number(j.camiseta) === Number(num)).sort((x, y) => y.fila - x.fila)[0];
       st.lstNueva = nueva ? nueva.fila : 0;
       nuevasListas(r);
-      listoLista('<b>' + esc(nueva ? nueva.nombre : nombre) + '</b> (#' + esc(String(num).trim()) + ') quedó dada de alta en ' + esc(eq) + '. Ya está en la lista, marcada como Nueva.');
-      const fila = document.querySelector('.jrow.jnueva');
+      listoLista('<b>' + esc(nueva ? nueva.nombre : nombre) + '</b> (#' + esc(String(num).trim()) + ') quedó dada de alta en ' + esc(eq) + '. Ya está en la lista.');
+      const fila = document.querySelector('.jrow[data-nueva]');
       if (fila) try { fila.scrollIntoView({ block: 'center' }); } catch (e) { /* navegadores viejos */ }
     }).catch(err => { listo(); modal('<h3>No se pudo dar de alta</h3><ul class="errs"><li>' + esc(msgError(err)) + '</li></ul><div class="btns"><button type="button" class="primary" data-act="close">Volver</button></div>'); });
     return;
@@ -6555,36 +6554,34 @@ function renderEquiposPublico() {
     `${escudo(eq, 'ec') || `<span class="ini">${esc(iniciales(eq))}</span>`}<span class="eqt"><b>${esc(eq)}</b><small>${cant(eq)}</small></span></button>`).join('')}</div>` +
     '<p class="hint">Tocá un equipo para ver sus datos.</p>' : '<p class="empty">Todavía no están cargados los equipos.</p>';
   el.innerHTML = `<section class="sec eqsec"><h2>Equipos participantes</h2>${grilla}</section>` +
-    `<section class="sec eqsec" id="eqAltasBajas"><button type="button" class="primary wide abbtn" data-act="verAltasBajas">Altas y Bajas</button>` +
-    '<p class="hint">Las jugadoras que se sumaron o salieron de cada equipo.</p></section>';
+    `<section class="sec eqsec" id="eqAltasBajas">${altasBajasSec()}</section>`;
+  const sel = $('abEq');
+  if (sel) sel.onchange = () => { st.abEq = sel.value; renderEquiposPublico(); const s = $('abEq'); if (s) s.focus(); };
 }
-// Altas y Bajas: se abren con el botón, con un filtro por equipo (queda elegido mientras la app esté abierta)
-function verAltasBajas() {
+// Altas y Bajas en Equipos: filtro por equipo; sin filtro se ven las 3 últimas y un botón despliega todas (como las tarjetas)
+function altasBajasSec() {
   const l = Array.isArray(st.pub && st.pub.altasBajas) ? st.pub.altasBajas : null;
   const eqs = todosLosEquipos().slice().sort((a, b) => a.localeCompare(b, 'es'));
   if (st.abEq && !eqs.includes(st.abEq)) st.abEq = '';
-  modal(`<h3>Altas y Bajas</h3>
-    <div class="field"><label for="abEq">Equipo</label><select class="in" id="abEq"><option value="">Todos los equipos</option>` +
-    eqs.map(eq => `<option value="${esc(eq)}"${eq === st.abEq ? ' selected' : ''}>${esc(eq)}</option>`).join('') + `</select></div>
-    <div id="abLista"></div>
-    <div class="btns"><button type="button" class="ghost" data-act="close">Cerrar</button></div>`);
-  const pintar = () => { const box = $('abLista'); if (box) box.innerHTML = altasBajasHtml(l && st.abEq ? l.filter(m => m.equipo === st.abEq) : l, st.abEq); };
-  const sel = $('abEq');
-  if (sel) sel.onchange = () => { st.abEq = sel.value; pintar(); };
-  pintar();
+  const eq = st.abEq || '', vt = st.verTodo || (st.verTodo = {}), TOP = 3;
+  let h = '<h2>Altas y Bajas</h2><div class="field"><label for="abEq">Equipo</label><select class="in" id="abEq"><option value="">Todos los equipos</option>' +
+    eqs.map(e => `<option value="${esc(e)}"${e === eq ? ' selected' : ''}>${esc(e)}</option>`).join('') + '</select></div>';
+  if (!l) return h + '<p class="hint">Cargando…</p>';
+  const lista = eq ? l.filter(m => m.equipo === eq) : l;
+  if (!lista.length) return h + `<p class="empty">${eq ? esc(eq) + ' todavía no tuvo altas ni bajas.' : 'Todavía no hubo altas ni bajas de jugadoras.'}</p>`;
+  const corta = !eq && !vt.ab && lista.length > TOP;
+  h += '<p class="hint">' + (corta ? 'Las 3 más recientes. Abajo está el botón para ver todas.' : 'Las jugadoras que se sumaron o salieron después de la primera lista de cada equipo.') + '</p>';
+  h += altasBajasHtml(corta ? lista.slice(0, TOP) : lista);
+  if (!eq && lista.length > TOP) h += `<button type="button" class="ghost vermas" data-act="iVerMas" data-v="ab">${vt.ab ? '▲ Ver solo las 3 últimas' : '▼ Ver todas las altas y bajas (' + lista.length + ')'}</button>`;
+  return h;
 }
-// Altas y bajas de jugadoras (después de la primera lista de cada equipo), agrupadas por día, lo más nuevo arriba
-function altasBajasHtml(l, eq) {
-  if (!Array.isArray(l)) return '<p class="hint">Cargando…</p>';
-  if (!l.length) return `<p class="empty">${eq ? esc(eq) + ' todavía no tuvo altas ni bajas.' : 'Todavía no hubo altas ni bajas de jugadoras.'}</p>`;
+// Altas y bajas de jugadoras, agrupadas por día, lo más nuevo arriba
+function altasBajasHtml(l) {
   const fila = m => `<div class="abfila">${escudo(m.equipo, 'ec') || `<span class="ini">${esc(iniciales(m.equipo))}</span>`}` +
     `<span class="eqt"><b>${m.camiseta ? '#' + esc(m.camiseta) + ' ' : ''}${esc(m.nombre)}</b><small>${esc(m.equipo)}</small></span>` +
     `<span class="abtag ${m.tipo === 'Baja' ? 'baja' : 'alta'}">${m.tipo}</span></div>`;
-  const porDia = lista => { const g = []; lista.forEach(m => { const u = g[g.length - 1]; if (u && u.dia === m.fecha) u.l.push(m); else g.push({ dia: m.fecha, l: [m] }); });
-    return g.map(x => `<p class="abdia">${esc(fmtDia(x.dia))}</p>` + x.l.map(fila).join('')).join(''); };
-  const MAX = 30, primeros = l.slice(0, MAX), resto = l.slice(MAX);
-  return `<p class="hint">Las jugadoras que se sumaron o salieron de las listas de buena fe después de la primera carga.</p>` + porDia(primeros) +
-    (resto.length ? `<details class="mas"><summary>Ver anteriores (${resto.length})</summary>${porDia(resto)}</details>` : '');
+  const g = []; l.forEach(m => { const u = g[g.length - 1]; if (u && u.dia === m.fecha) u.l.push(m); else g.push({ dia: m.fecha, l: [m] }); });
+  return g.map(x => `<p class="abdia">${esc(fmtDia(x.dia))}</p>` + x.l.map(fila).join('')).join('');
 }
 // Jugadoras de alta en la lista de buena fe de un equipo (la parte pública recibe las listas por equipo)
 const jugadorasDe = eq => (((st.pub && st.pub.listas) || {})[eq] || []).length;
@@ -6719,8 +6716,8 @@ function premioTablas(ps,r){
    const name=g?((!x.nombre||/^jugadora de ejemplo/i.test(x.nombre)?j?.nombre:x.nombre)||'#'+x.camiseta):x.equipo;
    return '<tr><td>'+x.pos+'</td><td class="e">'+esc(name)+(g?' <small>'+esc(x.club)+'</small>':'')+(leaders.has(key(x))?' '+premioIcon(k,leaders.get(key(x))):'')+'</td>'+(g?'':'<td>'+x.pj+'</td>')+'<td class="p">'+(g?x.goles:x.gc)+'</td></tr>';
   });
-  const expanded=active||st.verTodo?.[k], visible=expanded?rows:rows.slice(0,3);
-  $(g?'iGol':'iValla').innerHTML='<section class="sec" id="'+(g?'secGol':'secValla')+'"><h2>'+title+'</h2>'+(active?'<div class="btns">'+['',...cups].map(c=>'<button type="button" class="'+(filter===c?'primary':'ghost')+' sm" aria-pressed="'+(filter===c)+'" data-act="gavPremio" data-k="'+k+'" data-v="'+esc(c)+'">'+(c?'<span aria-hidden="true" class="premio-punto '+(/oro/i.test(c)?'oro':'plata')+'"></span>':'')+esc(c||'General')+'</button>').join('')+'</div>':'')+(visible.length?'<table class="tpos"><tr><th>#</th><th>'+(g?'Jugadora':'Equipo')+'</th>'+(g?'<th>Goles</th>':'<th>PJ</th><th>GC</th>')+'</tr>'+visible.join('')+'</table>':'<p class="hint">Todavía no hay estadísticas verificadas.</p>')+(!active&&rows.length>3?'<button class="ghost" data-act="iVerMas" data-v="'+k+'">'+(expanded?'Ver menos':'Ver todas')+'</button>':'')+'</section>';
+  const expanded=!!st.verTodo?.[k], visible=expanded?rows:rows.slice(0,3);   // las 3 primeras y el botón despliega todas
+  $(g?'iGol':'iValla').innerHTML='<section class="sec" id="'+(g?'secGol':'secValla')+'"><h2>'+title+'</h2>'+(active?'<div class="btns">'+['',...cups].map(c=>'<button type="button" class="'+(filter===c?'primary':'ghost')+' sm" aria-pressed="'+(filter===c)+'" data-act="gavPremio" data-k="'+k+'" data-v="'+esc(c)+'">'+(c?'<span aria-hidden="true" class="premio-punto '+(/oro/i.test(c)?'oro':'plata')+'"></span>':'')+esc(c||'General')+'</button>').join('')+'</div>':'')+(visible.length?'<table class="tpos"><tr><th>#</th><th>'+(g?'Jugadora':'Equipo')+'</th>'+(g?'<th>Goles</th>':'<th>PJ</th><th>GC</th>')+'</tr>'+visible.join('')+'</table>':'<p class="hint">Todavía no hay estadísticas verificadas.</p>')+(rows.length>3?'<button type="button" class="ghost vermas" data-act="iVerMas" data-v="'+k+'">'+(expanded?'▲ '+(g?'Ver solo las 3 primeras':'Ver solo los 3 primeros'):'▼ '+(g?'Ver todas las goleadoras':'Ver todos los equipos')+' ('+rows.length+')')+'</button>':'')+'</section>';
  }
 }
 
@@ -7924,8 +7921,12 @@ function renderSanciones() {
   }
   $('iTarj').innerHTML = ht + '</section>';
   const hs = (r.suspensiones || []).filter(x => !eqF || x.club === eqF);
-  $('iSusp').innerHTML = '<section class="sec"><h2>Suspensiones <small>por acumulación de tarjetas</small></h2>' + selEq('iEqT2') +
-    (hs.length ? hs.map(filaSuspension).join('') : `<p class="empty">${eqF ? esc(eqF) + ' no tuvo suspensiones.' : 'Todavía no hubo suspensiones.'}</p>`) +
+  // sin filtro: las 3 más recientes y el botón para ver todas (como las tarjetas); con un equipo elegido, todas las de ese equipo
+  const hsCorta = !eqF && !vt.susp && hs.length > TOP;
+  $('iSusp').innerHTML = '<section class="sec" id="secSusp"><h2>Suspensiones <small>por acumulación de tarjetas</small></h2>' + selEq('iEqT2') +
+    (hs.length ? (hsCorta ? '<p class="hint">Las 3 más recientes. Abajo está el botón para ver todas.</p>' : '') + (hsCorta ? hs.slice(0, TOP) : hs).map(filaSuspension).join('') +
+      (!eqF ? btnMas('susp', hs.length, 'Ver todas las suspensiones', 'Ver solo las 3 más recientes') : '')
+      : `<p class="empty">${eqF ? esc(eqF) + ' no tuvo suspensiones.' : 'Todavía no hubo suspensiones.'}</p>`) +
     '</section>';
   // Otras sanciones: descuentos de puntos de los equipos (las disposiciones del Tribunal quedan solo en Disposiciones)
   const desc = (r.descuentos || []).filter(d => !eqF || d.equipo === eqF);
@@ -8962,13 +8963,12 @@ document.addEventListener('click', e => {
     case 'antTorneo': st.ant = { torneo: b.dataset.v, eq: '' }; return cargarAnterior(true);
     case 'verEquipo': closeModal(); st.fil = { eq: b.dataset.v, fx: '' }; return setTab('inicio');
     case 'verInfoEquipo': return verInfoEquipo(b.dataset.v);
-    case 'verAltasBajas': return verAltasBajas();
     case 'ptDelegada': return elegirPerfil('delegada');
     case 'ptAdmin': return elegirPerfil('comision');
     case 'reuSec': st.reu = st.reu || {}; st.reu.sec = b.dataset.v; renderReunion(); return window.scrollTo(0, 0);
     case 'iVerMas': {
-      const k = b.dataset.v, vt = st.verTodo || (st.verTodo = {}), y = window.scrollY; vt[k] = !vt[k]; if (k === 'tarj') renderSanciones(); else renderInicio();
-      const sec = $({ gol: 'secGol', valla: 'secValla', tarj: 'secTarj' }[k]);
+      const k = b.dataset.v, vt = st.verTodo || (st.verTodo = {}), y = window.scrollY; vt[k] = !vt[k]; if (k === 'tarj' || k === 'susp') renderSanciones(); else if (k === 'ab') renderEquiposPublico(); else renderInicio();
+      const sec = $({ gol: 'secGol', valla: 'secValla', tarj: 'secTarj', susp: 'secSusp', ab: 'eqAltasBajas' }[k]);
       if (!vt[k] && sec && sec.getBoundingClientRect().top < 0) sec.scrollIntoView({ block: 'start' }); else window.scrollTo(0, y);
       return;
     }
